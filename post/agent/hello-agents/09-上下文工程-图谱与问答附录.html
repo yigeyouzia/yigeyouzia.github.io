@@ -1,0 +1,776 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>上下文工程：图谱与问答附录 | cyt的笔记屋</title><meta name="author" content="cyt"><meta name="copyright" content="cyt"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="上下文工程：图谱与问答附录学习笔记。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="上下文工程：图谱与问答附录">
+<meta property="og:url" content="https://youcyt.ltd/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B-%E5%9B%BE%E8%B0%B1%E4%B8%8E%E9%97%AE%E7%AD%94%E9%99%84%E5%BD%95.html">
+<meta property="og:site_name" content="cyt的笔记屋">
+<meta property="og:description" content="上下文工程：图谱与问答附录学习笔记。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://youcyt.ltd/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png">
+<meta property="article:published_time" content="2026-09-15T07:32:42.000Z">
+<meta property="article:modified_time" content="2026-12-05T09:24:05.925Z">
+<meta property="article:author" content="cyt">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="上下文工程">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://youcyt.ltd/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "上下文工程：图谱与问答附录",
+  "url": "https://youcyt.ltd/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B-%E5%9B%BE%E8%B0%B1%E4%B8%8E%E9%97%AE%E7%AD%94%E9%99%84%E5%BD%95.html",
+  "image": "https://youcyt.ltd/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png",
+  "datePublished": "2026-09-15T07:32:42.000Z",
+  "dateModified": "2026-12-05T09:24:05.925Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "cyt",
+      "url": "https://youcyt.ltd"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://youcyt.ltd/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B-%E5%9B%BE%E8%B0%B1%E4%B8%8E%E9%97%AE%E7%AD%94%E9%99%84%E5%BD%95.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '上下文工程：图谱与问答附录',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/background.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/agent-categories.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg" style="background-image: url(/img/bg/gongga.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">cyt的笔记屋</span></a><a class="nav-page-title" href="/"><span class="site-name">上下文工程：图谱与问答附录</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">上下文工程：图谱与问答附录</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-09-15T07:32:42.000Z" title="发表于 2026-09-15 15:32:42">2026-09-15</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T09:24:05.925Z" title="更新于 2026-12-05 17:24:05">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/">agent</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/Hello-Agents/">hello-agents</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">4.2k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>15分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="第九章-上下文工程：图谱与问答附录"><a href="#第九章-上下文工程：图谱与问答附录" class="headerlink" title="第九章 上下文工程：图谱与问答附录"></a>第九章 上下文工程：图谱与问答附录</h1><blockquote>
+<p>创建时间：2026-09-14 20:42:19 +08:00<br>更新时间：2026-09-14 21:25:27 +08:00<br>对应主笔记：<a href="./09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B.md">09-上下文工程.md</a><br>来源：Hello-Agents Chapter 9 + 本轮源码阅读 &#x2F; Debug &#x2F; 问答整理<br>目的：把本轮专门要求绘制的 5 张核心图与对应文字说明集中在一起，作为 Chapter 9 的视觉复习入口。<br>状态：<strong>概念 &#x2F; 架构图谱已完成；官方长程三天工作流尚未完整复现</strong></p>
+</blockquote>
+<blockquote>
+<p>图片说明：以下均为本轮对话中实际生成的图，用户已替换为 PNG 原图并推送到仓库；本笔记直接引用 <code>assets/ch09/</code> 下对应 PNG 文件。</p>
+</blockquote>
+<hr>
+<h2 id="0-先看哪几张图"><a href="#0-先看哪几张图" class="headerlink" title="0. 先看哪几张图"></a>0. 先看哪几张图</h2><table>
+<thead>
+<tr>
+<th>图</th>
+<th>核心问题</th>
+<th>推荐程度</th>
+<th>最适合的图类型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GSSC Pipeline</td>
+<td>Context 如何从杂乱候选信息变成 Final Context？</td>
+<td>★★★★★</td>
+<td>流程图 + 数据流图</td>
+</tr>
+<tr>
+<td>Select + Token Budget</td>
+<td>哪些信息真正进入 Context？</td>
+<td>★★★★★</td>
+<td>算法流程图 + 预算图</td>
+</tr>
+<tr>
+<td>JIT + Progressive Disclosure</td>
+<td>Agent 如何运行时按需探索？</td>
+<td>★★★★★</td>
+<td>时序图</td>
+</tr>
+<tr>
+<td>Full Context Lifecycle</td>
+<td>Ch8 Memory&#x2F;RAG 如何与 Ch9 串起来？</td>
+<td>★★★★★</td>
+<td>端到端时序图</td>
+</tr>
+<tr>
+<td><code>CodebaseMaintainer.run()</code></td>
+<td>长程 Agent 一次请求到底如何执行？</td>
+<td>★★★★★</td>
+<td>项目级时序图</td>
+</tr>
+</tbody></table>
+<p>建议复习顺序：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">GSSC</span><br><span class="line">  ↓</span><br><span class="line">Select + Token Budget</span><br><span class="line">  ↓</span><br><span class="line">JIT Context + Progressive Disclosure</span><br><span class="line">  ↓</span><br><span class="line">Ch8 → Ch9 Full Context Lifecycle</span><br><span class="line">  ↓</span><br><span class="line">CodebaseMaintainer.run()</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="1-GSSC：Gather-→-Select-→-Structure-→-Compress"><a href="#1-GSSC：Gather-→-Select-→-Structure-→-Compress" class="headerlink" title="1. GSSC：Gather → Select → Structure → Compress"></a>1. GSSC：Gather → Select → Structure → Compress</h1><p><img src="/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png" alt="GSSC Pipeline"></p>
+<h2 id="1-1-这张图重点看什么"><a href="#1-1-这张图重点看什么" class="headerlink" title="1.1 这张图重点看什么"></a>1.1 这张图重点看什么</h2><p>GSSC 是 Chapter 9 最核心的 Context Pipeline：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">History ────────┐</span><br><span class="line">Memory ─────────┤</span><br><span class="line">RAG ────────────┤</span><br><span class="line">Tool Result ────┤</span><br><span class="line">Notes / State ──┤</span><br><span class="line">System Prompt ──┘</span><br><span class="line">       ↓</span><br><span class="line">     Gather</span><br><span class="line">       ↓</span><br><span class="line">     Select</span><br><span class="line">       ↓</span><br><span class="line">   Structure</span><br><span class="line">       ↓</span><br><span class="line">   Compress</span><br><span class="line">       ↓</span><br><span class="line"> Final Context</span><br><span class="line">       ↓</span><br><span class="line">      LLM</span><br></pre></td></tr></table></figure>
+
+<p>它的核心不是“把所有信息拼起来”，而是：</p>
+<blockquote>
+<p><strong>在有限 Context Window &#x2F; Token Budget 下，把候选信息逐步加工成高信号、低噪声、结构明确的 Final Context。</strong></p>
+</blockquote>
+<h2 id="1-2-四个阶段如何理解"><a href="#1-2-四个阶段如何理解" class="headerlink" title="1.2 四个阶段如何理解"></a>1.2 四个阶段如何理解</h2><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要问题</th>
+<th>当前 HelloAgents 教学实现的主要行为</th>
+<th>常见 Failure</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gather</td>
+<td>有哪些候选信息？</td>
+<td>收集 System &#x2F; Memory &#x2F; RAG &#x2F; History &#x2F; Additional Packet</td>
+<td>Source 没取到、候选集缺失</td>
+</tr>
+<tr>
+<td>Select</td>
+<td>哪些值得留下？</td>
+<td>Relevance + Recency + Threshold + Token Budget</td>
+<td>正确证据在候选里却没选中</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>信息怎样组织？</td>
+<td>Role &#x2F; Task &#x2F; State &#x2F; Evidence &#x2F; Context &#x2F; Output</td>
+<td>内容选对但语义分区混乱</td>
+</tr>
+<tr>
+<td>Compress</td>
+<td>超预算怎么办？</td>
+<td>当前教学版主要做结构化截断</td>
+<td>关键证据被压掉</td>
+</tr>
+</tbody></table>
+<h3 id="Gather"><a href="#Gather" class="headerlink" title="Gather"></a>Gather</h3><p>Gather 的目标是扩大“候选信息池”，不是保证所有内容最后都进入 LLM：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Context Source</span><br><span class="line">     ↓</span><br><span class="line">Candidate ContextPacket[]</span><br></pre></td></tr></table></figure>
+
+<p>因此：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Retrieved ≠ Selected</span><br><span class="line">Selected ≠ Final Context</span><br></pre></td></tr></table></figure>
+
+<h3 id="Select"><a href="#Select" class="headerlink" title="Select"></a>Select</h3><p>Select 是 GSSC 中最值得深入的一步。它负责解决：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Memory 找到很多</span><br><span class="line">RAG 找到很多</span><br><span class="line">History 很长</span><br><span class="line">Tool Result 也很长</span><br><span class="line">        ↓</span><br><span class="line">到底谁最值得占用有限 Token？</span><br></pre></td></tr></table></figure>
+
+<h3 id="Structure"><a href="#Structure" class="headerlink" title="Structure"></a>Structure</h3><p>Structure 把散乱文本转成显式语义分区，例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">[Role &amp; Policies]</span><br><span class="line">[Task]</span><br><span class="line">[State]</span><br><span class="line">[Evidence]</span><br><span class="line">[Context]</span><br><span class="line">[Output]</span><br></pre></td></tr></table></figure>
+
+<p>它主要改善可读性、可调试性和模型对不同信息职责的区分。</p>
+<h3 id="Compress"><a href="#Compress" class="headerlink" title="Compress"></a>Compress</h3><p>Compress 是预算超限后的兜底，不等于“统一用 LLM 摘要”。不同信息应使用不同策略：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Tool / Log → head / tail / truncate</span><br><span class="line">History    → summary / sliding window</span><br><span class="line">RAG        → rerank / deduplicate</span><br><span class="line">Policy     → 尽量不压缩</span><br></pre></td></tr></table></figure>
+
+<h2 id="1-3-设计模式-架构模式"><a href="#1-3-设计模式-架构模式" class="headerlink" title="1.3 设计模式 &#x2F; 架构模式"></a>1.3 设计模式 &#x2F; 架构模式</h2><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>代码位置</th>
+<th>解决的问题</th>
+<th>好处</th>
+<th>代价 &#x2F; 边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pipeline &#x2F; Pipes-and-Filters</td>
+<td><code>ContextBuilder.build()</code> → <code>_gather/_select/_structure/_compress</code></td>
+<td>把复杂 Context 构造拆成阶段</td>
+<td>每阶段可独立理解、测试和演进</td>
+<td>阶段增多后需要更好的 Tracing &#x2F; Error Propagation</td>
+</tr>
+<tr>
+<td>Orchestrator &#x2F; Service Layer</td>
+<td><code>ContextBuilder</code></td>
+<td>谁来协调 Memory &#x2F; RAG &#x2F; History &#x2F; Packet</td>
+<td>Agent 不直接耦合每个 Source</td>
+<td>逻辑堆积后可能成为 God Object</td>
+</tr>
+<tr>
+<td>Canonical Data Model &#x2F; DTO-like</td>
+<td><code>ContextPacket</code></td>
+<td>不同 Source 数据结构不同</td>
+<td>后续 Select &#x2F; Budget 可以统一处理</td>
+<td><code>metadata</code> 过于自由会削弱类型约束</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="2-Select：Relevance-Recency-Token-Budget-Greedy-Fill"><a href="#2-Select：Relevance-Recency-Token-Budget-Greedy-Fill" class="headerlink" title="2. Select：Relevance + Recency + Token Budget + Greedy Fill"></a>2. Select：Relevance + Recency + Token Budget + Greedy Fill</h1><p><img src="/img/notes/hello-agents-context-appendix/local/f4ba13f34c79-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%20Select%20%E7%AE%97%E6%B3%95%E4%BF%A1%E6%81%AF%E5%9B%BE.png" alt="Select + Token Budget"></p>
+<h2 id="2-1-为什么-Select-是-GSSC-的重点"><a href="#2-1-为什么-Select-是-GSSC-的重点" class="headerlink" title="2.1 为什么 Select 是 GSSC 的重点"></a>2.1 为什么 Select 是 GSSC 的重点</h2><p>Context Engineering 最难的往往不是“能不能找到信息”，而是：</p>
+<blockquote>
+<p><strong>正确的信息和大量无关信息同时存在时，怎样用有限 Token 选择最有价值的一组。</strong></p>
+</blockquote>
+<p>教学版可以压成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Gather 输出 ContextPacket[]</span><br><span class="line">        ↓</span><br><span class="line">计算 Relevance</span><br><span class="line">        ↓</span><br><span class="line">计算 Recency</span><br><span class="line">        ↓</span><br><span class="line">综合排序</span><br><span class="line">        ↓</span><br><span class="line">min_relevance 过滤</span><br><span class="line">        ↓</span><br><span class="line">初始化 Token Budget</span><br><span class="line">        ↓</span><br><span class="line">按得分从高到低 Greedy Fill</span><br><span class="line">        ↓</span><br><span class="line">Selected Packets</span><br></pre></td></tr></table></figure>
+
+<p>当前教学源码的复合评分近似：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">score = 0.7 × relevance + 0.3 × recency</span><br></pre></td></tr></table></figure>
+
+<p>其中第一版 Relevance 还是简单关键词重叠，Recency 使用时间衰减；这属于教学实现，不应直接视为生产最优方案。</p>
+<h2 id="2-2-Token-Budget-怎么理解"><a href="#2-2-Token-Budget-怎么理解" class="headerlink" title="2.2 Token Budget 怎么理解"></a>2.2 Token Budget 怎么理解</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Model Context Window</span><br><span class="line">┌─────────────────────────────────────────┐</span><br><span class="line">│ System │ Query │ History │ Memory │ RAG │</span><br><span class="line">│ Tool Results │ ... │ Reserved Output   │</span><br><span class="line">└─────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+
+<p>关键区别：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Context Window = 模型容量上限</span><br><span class="line">Input Budget   = 本轮允许放入的输入量</span><br><span class="line">Output Reserve = 必须提前给生成结果留出的空间</span><br></pre></td></tr></table></figure>
+
+<p>HelloAgents 的 <code>reserve_ratio</code> 本质上是在做：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Available Input Tokens</span><br><span class="line">= Max Context Tokens × (1 - Reserve Ratio)</span><br></pre></td></tr></table></figure>
+
+<p>所以 Token Budget 应当被当成 Runtime Resource，而不是一个 Prompt 参数。</p>
+<h2 id="2-3-Greedy-Fill-怎么理解"><a href="#2-3-Greedy-Fill-怎么理解" class="headerlink" title="2.3 Greedy Fill 怎么理解"></a>2.3 Greedy Fill 怎么理解</h2><p>排序后依次尝试装入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Packet A score=0.95 tokens=600  → 放入</span><br><span class="line">Packet B score=0.90 tokens=500  → 放入</span><br><span class="line">Packet C score=0.88 tokens=5000 → 剩余预算不足，跳过</span><br><span class="line">Packet D score=0.80 tokens=300  → 仍可放入</span><br></pre></td></tr></table></figure>
+
+<p>优点：实现简单、速度快、容易解释。</p>
+<p>边界：它不是全局最优。一个“大但极其重要”的 Packet 可能因为长度被跳过，而若拆 Chunk &#x2F; 压缩后其实值得保留。因此生产系统可能进一步加入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Per-source quota</span><br><span class="line">MMR</span><br><span class="line">Reranker</span><br><span class="line">Packet splitting</span><br><span class="line">Utility / token ratio</span><br><span class="line">Critical-evidence pinning</span><br></pre></td></tr></table></figure>
+
+<p>源码观察：当前 <code>ContextConfig</code> 虽然有 <code>enable_mmr / mmr_lambda</code>，但当前教学 <code>_select()</code> 并未完整实现真正的 MMR，不要只根据配置名判断行为。</p>
+<h2 id="2-4-对-Agent-Backend-的意义"><a href="#2-4-对-Agent-Backend-的意义" class="headerlink" title="2.4 对 Agent Backend 的意义"></a>2.4 对 Agent Backend 的意义</h2><p>Select 最值得补的 Trace：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">packet_id</span><br><span class="line">source</span><br><span class="line">relevance</span><br><span class="line">recency</span><br><span class="line">combined_score</span><br><span class="line">token_count</span><br><span class="line">selected / dropped</span><br><span class="line">drop_reason</span><br><span class="line">remaining_budget</span><br></pre></td></tr></table></figure>
+
+<p>否则模型答错时，你无法知道是 Retrieval Failure 还是 Selection Failure。</p>
+<hr>
+<h1 id="3-JIT-Context-Progressive-Disclosure"><a href="#3-JIT-Context-Progressive-Disclosure" class="headerlink" title="3. JIT Context + Progressive Disclosure"></a>3. JIT Context + Progressive Disclosure</h1><p><img src="/img/notes/hello-agents-context-appendix/local/58fe7e65d673-JIT%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E%E6%B8%90%E8%BF%9B%E5%BC%8F%E6%8A%AB%E9%9C%B2%E6%97%B6%E5%BA%8F%E5%9B%BE.png" alt="JIT Context + Progressive Disclosure"></p>
+<h2 id="3-1-JIT-Context-一句话理解"><a href="#3-1-JIT-Context-一句话理解" class="headerlink" title="3.1 JIT Context 一句话理解"></a>3.1 JIT Context 一句话理解</h2><blockquote>
+<p><strong>Agent 不在任务开始前加载所有可能有用的信息，而是在推理过程中发现信息缺口后，通过 Tool &#x2F; Retrieval 按需获取，再加入后续 Context。</strong></p>
+</blockquote>
+<p>它和 Lazy Loading 很像。</p>
+<p>代码 Agent 示例：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">用户：为什么登录失败？</span><br><span class="line">       ↓</span><br><span class="line">Agent 当前信息不足</span><br><span class="line">       ↓</span><br><span class="line">ls src/</span><br><span class="line">       ↓</span><br><span class="line">发现 auth/</span><br><span class="line">       ↓</span><br><span class="line">grep login</span><br><span class="line">       ↓</span><br><span class="line">发现 auth/service.py</span><br><span class="line">       ↓</span><br><span class="line">read service.py</span><br><span class="line">       ↓</span><br><span class="line">发现依赖 token.py</span><br><span class="line">       ↓</span><br><span class="line">再读 token.py</span><br><span class="line">       ↓</span><br><span class="line">信息足够 → 回答</span><br></pre></td></tr></table></figure>
+
+<p>所以 JIT Context 不是一种数据库，也不是 Memory 类型，而是一种：</p>
+<blockquote>
+<p><strong>上下文获取策略。</strong></p>
+</blockquote>
+<h2 id="3-2-Progressive-Disclosure-一句话理解"><a href="#3-2-Progressive-Disclosure-一句话理解" class="headerlink" title="3.2 Progressive Disclosure 一句话理解"></a>3.2 Progressive Disclosure 一句话理解</h2><blockquote>
+<p><strong>不要一次展开整个信息空间，而是让每一步 Observation 暴露下一层线索，再决定下一步看哪里。</strong></p>
+</blockquote>
+<p>两者的区别可以记成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">JIT Context</span><br><span class="line">= 什么时候拿？</span><br><span class="line">= 需要时再拿</span><br><span class="line"></span><br><span class="line">Progressive Disclosure</span><br><span class="line">= 怎么拿？</span><br><span class="line">= 一层层展开</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-3-为什么是现代-Coding-Agent-长程-Agent-的核心方式"><a href="#3-3-为什么是现代-Coding-Agent-长程-Agent-的核心方式" class="headerlink" title="3.3 为什么是现代 Coding Agent &#x2F; 长程 Agent 的核心方式"></a>3.3 为什么是现代 Coding Agent &#x2F; 长程 Agent 的核心方式</h2><p>大型代码库通常远超单次 Context Window：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Search → Read → Reason → Search Again</span><br></pre></td></tr></table></figure>
+
+<p>比：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">把整个 Repo 一次性塞进 Prompt</span><br></pre></td></tr></table></figure>
+
+<p>更可扩展。</p>
+<p>TerminalTool 在 Chapter 9 中就是一种 JIT Context Sensor：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ls / find / grep / cat / head / tail</span><br></pre></td></tr></table></figure>
+
+<p>实时去“现场”取代码、日志和文件状态。</p>
+<h2 id="3-4-JIT-与-RAG-的区别"><a href="#3-4-JIT-与-RAG-的区别" class="headerlink" title="3.4 JIT 与 RAG 的区别"></a>3.4 JIT 与 RAG 的区别</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>RAG</th>
+<th>JIT Context</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主要对象</td>
+<td>已建立索引的知识</td>
+<td>当前运行环境 &#x2F; 实时状态</td>
+</tr>
+<tr>
+<td>典型入口</td>
+<td>Retriever</td>
+<td>Tool</td>
+</tr>
+<tr>
+<td>是否通常预索引</td>
+<td>是</td>
+<td>不一定</td>
+</tr>
+<tr>
+<td>典型任务</td>
+<td>文档语义检索</td>
+<td>代码 &#x2F; 日志 &#x2F; 文件现场探索</td>
+</tr>
+<tr>
+<td>记忆法</td>
+<td>去“索引”里找</td>
+<td>去“现场”看</td>
+</tr>
+</tbody></table>
+<p>两者并不互斥。真实系统往往是 Hybrid：稳定知识走 RAG，实时环境走 JIT。</p>
+<h2 id="3-5-与-ReAct-Agentic-Loop-的关系"><a href="#3-5-与-ReAct-Agentic-Loop-的关系" class="headerlink" title="3.5 与 ReAct &#x2F; Agentic Loop 的关系"></a>3.5 与 ReAct &#x2F; Agentic Loop 的关系</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">Reason</span><br><span class="line">  ↓</span><br><span class="line">Need More Context?</span><br><span class="line">  ├── No → Final Answer</span><br><span class="line">  └── Yes</span><br><span class="line">       ↓</span><br><span class="line">     Tool Call</span><br><span class="line">       ↓</span><br><span class="line">     Observation</span><br><span class="line">       ↓</span><br><span class="line">     Update Context</span><br><span class="line">       ↓</span><br><span class="line">     Reason Again</span><br></pre></td></tr></table></figure>
+
+<p>ReAct 关注：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Reason → Action → Observation</span><br></pre></td></tr></table></figure>
+
+<p>JIT Context 关注：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Observation 如何成为下一轮真正有价值的 Context</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-6-代价-边界"><a href="#3-6-代价-边界" class="headerlink" title="3.6 代价 &#x2F; 边界"></a>3.6 代价 &#x2F; 边界</h2><p>JIT 不是免费午餐：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Tool Round Trip ↑</span><br><span class="line">Latency ↑</span><br><span class="line">Cost ↑</span><br><span class="line">探索走偏风险 ↑</span><br><span class="line">权限面 ↑</span><br></pre></td></tr></table></figure>
+
+<p>生产系统至少要考虑：<code>max tool iterations</code>、Search Budget、Timeout、Cost Limit、Stop Condition、Tracing、Permission。</p>
+<hr>
+<h1 id="4-一次-Agent-请求的完整-Context-Lifecycle：Ch8-→-Ch9"><a href="#4-一次-Agent-请求的完整-Context-Lifecycle：Ch8-→-Ch9" class="headerlink" title="4. 一次 Agent 请求的完整 Context Lifecycle：Ch8 → Ch9"></a>4. 一次 Agent 请求的完整 Context Lifecycle：Ch8 → Ch9</h1><p><img src="/img/notes/hello-agents-context-appendix/local/25fc92f262ef-Agent%20%E4%B8%8A%E4%B8%8B%E6%96%87%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%85%A8%E6%99%AF%E5%9B%BE.png" alt="Full Context Lifecycle"></p>
+<h2 id="4-1-这张图是-Ch8-和-Ch9-的总连接图"><a href="#4-1-这张图是-Ch8-和-Ch9-的总连接图" class="headerlink" title="4.1 这张图是 Ch8 和 Ch9 的总连接图"></a>4.1 这张图是 Ch8 和 Ch9 的总连接图</h2><p>Ch8 主要解决：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">信息从哪里来？</span><br><span class="line">怎么存？</span><br><span class="line">怎么检索？</span><br></pre></td></tr></table></figure>
+
+<p>Ch9 主要解决：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">这些信息里哪些真正进入本轮 LLM？</span><br></pre></td></tr></table></figure>
+
+<p>完整生命周期：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">User Query</span><br><span class="line">    ↓</span><br><span class="line">Agent 判断当前缺哪些信息</span><br><span class="line">    ↓</span><br><span class="line">┌──────── Memory：历史 / 经验</span><br><span class="line">├──────── RAG：知识库 Evidence</span><br><span class="line">└──────── Terminal：实时 JIT 信息</span><br><span class="line">    ↓</span><br><span class="line">Candidate ContextPacket[]</span><br><span class="line">    ↓</span><br><span class="line">GSSC</span><br><span class="line">Gather → Select → Structure → Compress</span><br><span class="line">    ↓</span><br><span class="line">Final Context</span><br><span class="line">    ↓</span><br><span class="line">LLM</span><br><span class="line">    ↓</span><br><span class="line">Response</span><br><span class="line">    ↓</span><br><span class="line">History 更新</span><br><span class="line">    +</span><br><span class="line">重要信息选择性写回 Memory / Note</span><br><span class="line">    ↓</span><br><span class="line">下一次请求继续使用</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-2-最容易混的四个概念"><a href="#4-2-最容易混的四个概念" class="headerlink" title="4.2 最容易混的四个概念"></a>4.2 最容易混的四个概念</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">History</span><br><span class="line">= 当前会话原始对话轨迹</span><br><span class="line"></span><br><span class="line">Memory</span><br><span class="line">= 过去值得保存 / 检索的内部经验</span><br><span class="line"></span><br><span class="line">RAG</span><br><span class="line">= 外部知识库检索结果</span><br><span class="line"></span><br><span class="line">Context</span><br><span class="line">= 本轮最终真正让 LLM 看到的 Token 集合</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Memory / RAG / History</span><br><span class="line">= Context Source</span><br><span class="line"></span><br><span class="line">Context</span><br><span class="line">= 经过选择与组装后的 Runtime Input</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-3-闭环为什么重要"><a href="#4-3-闭环为什么重要" class="headerlink" title="4.3 闭环为什么重要"></a>4.3 闭环为什么重要</h2><p>长程 Agent 不是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">一次请求 → 一次回答 → 结束</span><br></pre></td></tr></table></figure>
+
+<p>而是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Retrieve</span><br><span class="line">→ Build Context</span><br><span class="line">→ Reason / Act</span><br><span class="line">→ Observe</span><br><span class="line">→ Persist Valuable State</span><br><span class="line">→ Next Session / Next Turn</span><br></pre></td></tr></table></figure>
+
+<p>这就是从“聊天机器人”向“可持续运行 Agent Runtime”转变的关键。</p>
+<hr>
+<h1 id="5-CodebaseMaintainer-run-项目级时序图"><a href="#5-CodebaseMaintainer-run-项目级时序图" class="headerlink" title="5. CodebaseMaintainer.run() 项目级时序图"></a>5. <code>CodebaseMaintainer.run()</code> 项目级时序图</h1><p><img src="/img/notes/hello-agents-context-appendix/local/c30dac3129ee-CodebaseMaintainer%20%E9%A1%B9%E7%9B%AE%E7%BA%A7%E6%97%B6%E5%BA%8F%E5%9B%BE.png" alt="CodebaseMaintainer.run()"></p>
+<h2 id="5-1-run-为什么是-9-6-最值得读的方法"><a href="#5-1-run-为什么是-9-6-最值得读的方法" class="headerlink" title="5.1 run() 为什么是 9.6 最值得读的方法"></a>5.1 <code>run()</code> 为什么是 9.6 最值得读的方法</h2><p><code>CodebaseMaintainer.run()</code> 把前面的 Chapter 7–9 真正串起来：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">User Input</span><br><span class="line">    ↓</span><br><span class="line">Retrieve Relevant Notes</span><br><span class="line">    ↓</span><br><span class="line">Notes → ContextPacket</span><br><span class="line">    ↓</span><br><span class="line">ContextBuilder.build()</span><br><span class="line">    ↓</span><br><span class="line">GSSC</span><br><span class="line">    ↓</span><br><span class="line">agent.system_prompt = context</span><br><span class="line">    ↓</span><br><span class="line">FunctionCallAgent.run()</span><br><span class="line">    ↓</span><br><span class="line">Agent 自主选择 Terminal / Note / Memory</span><br><span class="line">    ↓</span><br><span class="line">Tool Observation → Agent Loop</span><br><span class="line">    ↓</span><br><span class="line">Final Response</span><br><span class="line">    ↓</span><br><span class="line">Update History</span><br></pre></td></tr></table></figure>
+
+<h2 id="5-2-ContextBuilder-和-FunctionCallAgent-谁负责什么"><a href="#5-2-ContextBuilder-和-FunctionCallAgent-谁负责什么" class="headerlink" title="5.2 ContextBuilder 和 FunctionCallAgent 谁负责什么"></a>5.2 ContextBuilder 和 FunctionCallAgent 谁负责什么</h2><p>这是 9.6 最关键的区分：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">ContextBuilder</span><br><span class="line">= Context Plane</span><br><span class="line">= “本轮开始前，Agent 应该看到什么？”</span><br><span class="line"></span><br><span class="line">FunctionCallAgent</span><br><span class="line">= Execution / Decision Plane</span><br><span class="line">= “Agent 跑起来后，下一步要做什么？”</span><br></pre></td></tr></table></figure>
+
+<p>因此：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ContextBuilder 不是 Agent Loop</span><br><span class="line">FunctionCallAgent 也不是 Context Builder</span><br></pre></td></tr></table></figure>
+
+<p>两者协作才形成完整 Agent。</p>
+<h2 id="5-3-FunctionCallAgent-怎么理解"><a href="#5-3-FunctionCallAgent-怎么理解" class="headerlink" title="5.3 FunctionCallAgent 怎么理解"></a>5.3 FunctionCallAgent 怎么理解</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">User</span><br><span class="line"> ↓</span><br><span class="line">LLM</span><br><span class="line"> ↓</span><br><span class="line">是否需要 Tool？</span><br><span class="line"> ├── No → Final Answer</span><br><span class="line"> └── Yes</span><br><span class="line">      ↓</span><br><span class="line"> Structured Function Call</span><br><span class="line">      ↓</span><br><span class="line"> FunctionCallAgent Runtime</span><br><span class="line">      ↓</span><br><span class="line"> ToolRegistry 查工具</span><br><span class="line">      ↓</span><br><span class="line"> Tool.run(arguments)</span><br><span class="line">      ↓</span><br><span class="line"> Observation</span><br><span class="line">      ↓</span><br><span class="line"> 放回消息 / Context</span><br><span class="line">      ↓</span><br><span class="line"> LLM 再决策</span><br></pre></td></tr></table></figure>
+
+<p>角色关系：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">LLM               = 决策者</span><br><span class="line">FunctionCallAgent = 调度 / 执行 Runtime</span><br><span class="line">ToolRegistry      = 工具目录</span><br><span class="line">Terminal / Note / Memory = 实际执行能力</span><br></pre></td></tr></table></figure>
+
+<h3 id="ReAct-与-Function-Calling"><a href="#ReAct-与-Function-Calling" class="headerlink" title="ReAct 与 Function Calling"></a>ReAct 与 Function Calling</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">ReAct</span><br><span class="line">= Agent 推理 / 行动范式</span><br><span class="line"></span><br><span class="line">Function Calling</span><br><span class="line">= 结构化 Tool Invocation Protocol</span><br><span class="line"></span><br><span class="line">FunctionCallAgent</span><br><span class="line">= 用 Function Calling 驱动 Agentic Loop 的 Runtime</span><br></pre></td></tr></table></figure>
+
+<h2 id="5-4-9-6-的三种-State"><a href="#5-4-9-6-的三种-State" class="headerlink" title="5.4 9.6 的三种 State"></a>5.4 9.6 的三种 State</h2><p>官方案例中尤其值得观察：</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>生命周期</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>conversation_history</code></td>
+<td>当前实例 &#x2F; 当前会话</td>
+<td>最近聊了什么</td>
+</tr>
+<tr>
+<td><code>MemoryTool(memory_types=[&quot;working&quot;])</code></td>
+<td>当前工作状态</td>
+<td>当前任务正在做什么</td>
+</tr>
+<tr>
+<td><code>NoteTool</code></td>
+<td>持久文件</td>
+<td>跨 Session 项目状态 &#x2F; blocker &#x2F; action</td>
+</tr>
+</tbody></table>
+<p>特别注意：案例里 MemoryTool 只启用了 <code>working</code>，因此真正演示“新建另一个 <code>CodebaseMaintainer</code> 后还找得到之前状态”的主要持久层是 NoteTool，而不是 Working Memory。</p>
+<h2 id="5-5-设计模式-架构模式"><a href="#5-5-设计模式-架构模式" class="headerlink" title="5.5 设计模式 &#x2F; 架构模式"></a>5.5 设计模式 &#x2F; 架构模式</h2><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>代码位置</th>
+<th>解决的问题</th>
+<th>好处</th>
+<th>代价 &#x2F; 边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Orchestrator &#x2F; Application Service</td>
+<td><code>CodebaseMaintainer</code></td>
+<td>多个 Context &#x2F; Tool &#x2F; Agent 组件如何协同</td>
+<td>对外入口简单</td>
+<td>容易变成 God Object</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td><code>ContextBuilder</code> &#x2F; GSSC</td>
+<td>Context 多阶段加工</td>
+<td>可测试、可替换</td>
+<td>阶段多后调试复杂</td>
+</tr>
+<tr>
+<td>Registry</td>
+<td><code>ToolRegistry</code></td>
+<td>Agent 如何动态发现 Tool</td>
+<td>Agent 不依赖具体 Tool 类</td>
+<td>需要处理权限、Schema、重名</td>
+</tr>
+<tr>
+<td>Dispatcher &#x2F; Agentic Loop</td>
+<td><code>FunctionCallAgent</code></td>
+<td>LLM Tool Call 如何执行并循环</td>
+<td>支持开放式任务</td>
+<td>Token &#x2F; Latency &#x2F; 无限循环风险</td>
+</tr>
+<tr>
+<td>Persistent State &#x2F; Repository-like</td>
+<td><code>NoteTool</code></td>
+<td>跨 Session 状态保存</td>
+<td>Markdown 可读、Git 友好</td>
+<td>并发 &#x2F; 索引一致性有限</td>
+</tr>
+<tr>
+<td>Capability Boundary</td>
+<td><code>TerminalTool</code></td>
+<td>Agent 能访问什么文件 &#x2F; 命令</td>
+<td>支持 JIT Context</td>
+<td>教学实现不等于生产 Sandbox</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="6-第九章本轮问题汇总"><a href="#6-第九章本轮问题汇总" class="headerlink" title="6. 第九章本轮问题汇总"></a>6. 第九章本轮问题汇总</h1><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>当前理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Context Engineering 是什么？</td>
+<td>每次 LLM 调用前，对完整可见信息进行获取、选择、组织、预算和压缩</td>
+</tr>
+<tr>
+<td>Prompt Engineering 和 Context Engineering 区别？</td>
+<td>Prompt 关注“指令怎么写”；Context 关注“这一轮模型到底看到什么”</td>
+</tr>
+<tr>
+<td>为什么模型支持 100K &#x2F; 200K 仍不能塞满？</td>
+<td>Context Window 是容量上限，不是推荐填充量；噪声、冲突、注意力稀释会造成 Context Rot</td>
+</tr>
+<tr>
+<td>GSSC 是什么？</td>
+<td>Gather → Select → Structure → Compress，是 ContextBuilder 的核心 Pipeline</td>
+</tr>
+<tr>
+<td>为什么 Select 最值得重点学？</td>
+<td>找到信息并不等于该信息应该占用 Token；Select 决定有限预算下真正进入模型的内容</td>
+</tr>
+<tr>
+<td>Relevance + Recency 是什么？</td>
+<td>当前教学版综合当前 Query 相关性和信息新近性进行排序</td>
+</tr>
+<tr>
+<td>Token Budget 是什么？</td>
+<td>把 Context Window 当成有限 Runtime Resource，并为输出留 Reserve</td>
+</tr>
+<tr>
+<td>Greedy Fill 是什么？</td>
+<td>按排序依次装 Packet，装不下就跳过；简单快速但不是全局最优</td>
+</tr>
+<tr>
+<td>JIT Context 是什么？</td>
+<td>Agent 在推理过程中发现信息缺口后，需要时才通过 Tool &#x2F; Retrieval 获取信息</td>
+</tr>
+<tr>
+<td>Progressive Disclosure 是什么？</td>
+<td>每一步 Observation 暴露下一层线索，逐层深入，不一次展开整个信息空间</td>
+</tr>
+<tr>
+<td>JIT 与 Progressive Disclosure 区别？</td>
+<td>JIT 回答“什么时候拿”；Progressive Disclosure 回答“如何逐步展开”</td>
+</tr>
+<tr>
+<td>RAG 和 JIT Context 区别？</td>
+<td>RAG 更偏预索引知识检索；JIT 更偏运行时实时环境获取；真实系统可混用</td>
+</tr>
+<tr>
+<td>TerminalTool 在 Ch9 的本质？</td>
+<td>不只是 Shell Tool，而是 JIT Context Sensor &#x2F; Capability Boundary</td>
+</tr>
+<tr>
+<td>Memory &#x2F; Note &#x2F; Terminal 怎么分工？</td>
+<td>Memory&#x3D;记住过去；Note&#x3D;显式项目状态；Terminal&#x3D;现在去现场看</td>
+</tr>
+<tr>
+<td>FunctionCallAgent 是什么？</td>
+<td>基于结构化 Function Calling 的 Agent Runtime，负责 Tool 调度与多轮 Agentic Loop</td>
+</tr>
+<tr>
+<td>FunctionCallAgent 和 ReAct 什么关系？</td>
+<td>ReAct 是推理-行动范式；Function Calling 是工具调用协议；FunctionCallAgent 用结构化协议实现类似的 Agentic Loop</td>
+</tr>
+<tr>
+<td>ContextBuilder 与 FunctionCallAgent 区别？</td>
+<td>前者管理“看什么”；后者管理“下一步做什么”</td>
+</tr>
+<tr>
+<td>Long-Horizon Agent 为什么不等于进程一直运行？</td>
+<td>核心是 State 能持久化、恢复并继续，而不是 Python 进程活得久</td>
+</tr>
+</tbody></table>
+<hr>
+<h1 id="7-本轮真实-Failure-版本兼容问题"><a href="#7-本轮真实-Failure-版本兼容问题" class="headerlink" title="7. 本轮真实 Failure &#x2F; 版本兼容问题"></a>7. 本轮真实 Failure &#x2F; 版本兼容问题</h1><h2 id="7-1-MemoryTool-初始化时报所有-Embedding-都不可用"><a href="#7-1-MemoryTool-初始化时报所有-Embedding-都不可用" class="headerlink" title="7.1 MemoryTool() 初始化时报所有 Embedding 都不可用"></a>7.1 <code>MemoryTool()</code> 初始化时报所有 Embedding 都不可用</h2><p>报错位置发生在：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">MemoryTool</span><br><span class="line">  ↓</span><br><span class="line">MemoryManager</span><br><span class="line">  ↓</span><br><span class="line">EpisodicMemory</span><br><span class="line">  ↓</span><br><span class="line">get_text_embedder()</span><br><span class="line">  ↓</span><br><span class="line">所有 Embedding Provider 初始化失败</span><br></pre></td></tr></table></figure>
+
+<p>原因理解：默认 MemoryTool 会启用 <code>working + episodic + semantic</code>，而 Episodic &#x2F; Semantic 初始化会触发 Embedding 及相关存储依赖。</p>
+<p>对 Chapter 9 的学习策略：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">先跑纯 ContextBuilder</span><br><span class="line">或</span><br><span class="line">MemoryTool(memory_types=[&quot;working&quot;])</span><br></pre></td></tr></table></figure>
+
+<p>不要让 Ch8 的完整长期 Memory 基础设施阻塞 GSSC 学习。</p>
+<h2 id="7-2-MemoryTool-object-has-no-attribute-execute"><a href="#7-2-MemoryTool-object-has-no-attribute-execute" class="headerlink" title="7.2 &#39;MemoryTool&#39; object has no attribute &#39;execute&#39;"></a>7.2 <code>&#39;MemoryTool&#39; object has no attribute &#39;execute&#39;</code></h2><p>本轮已经确认是<strong>课程版本和本地 package 版本不一致</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Chapter 9 官方指定 hello-agents[all]==0.2.8</span><br><span class="line">本地之前使用 0.2.9</span><br><span class="line">        ↓</span><br><span class="line">Tool API Contract Drift</span><br><span class="line">execute() / run() 不一致</span><br></pre></td></tr></table></figure>
+
+<p>最终确认：<strong>版本问题。</strong></p>
+<p>工程经验：</p>
+<blockquote>
+<p>教程复现不仅要对齐源码文件，还要对齐教程对应的 Package Version。</p>
+</blockquote>
+<h2 id="7-3-同一次运行还出现-LLM-Request-timed-out"><a href="#7-3-同一次运行还出现-LLM-Request-timed-out" class="headerlink" title="7.3 同一次运行还出现 LLM Request timed out"></a>7.3 同一次运行还出现 LLM <code>Request timed out</code></h2><p>这个与 <code>MemoryTool.execute</code> 是两个独立 Failure：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Memory API Drift</span><br><span class="line">→ Gather 中被 catch，只产生 warning</span><br><span class="line"></span><br><span class="line">LLM ReadTimeout</span><br><span class="line">→ 真正调用模型阶段失败</span><br><span class="line">→ Fatal Error</span><br></pre></td></tr></table></figure>
+
+<p>Trace 中经过 <code>http_proxy</code>，因此需要独立排查 Provider &#x2F; Base URL &#x2F; Proxy &#x2F; 网络 &#x2F; Timeout。当前不能把它归因于 GSSC。</p>
+<h2 id="7-4-TerminalTool-的“白名单”不等于生产安全"><a href="#7-4-TerminalTool-的“白名单”不等于生产安全" class="headerlink" title="7.4 TerminalTool 的“白名单”不等于生产安全"></a>7.4 TerminalTool 的“白名单”不等于生产安全</h2><p>教学源码虽然有：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Command Allowlist</span><br><span class="line">Workspace</span><br><span class="line">Timeout</span><br><span class="line">Output Limit</span><br></pre></td></tr></table></figure>
+
+<p>但我们检查的版本仍出现解释器 &#x2F; Shell 能力以及 <code>shell=True</code> 等风险，因此正确认识是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Teaching Guardrail</span><br><span class="line">≠</span><br><span class="line">Production Sandbox</span><br></pre></td></tr></table></figure>
+
+<p>生产至少需要：Process &#x2F; Container Isolation、Path &#x2F; Arg Validation、Network Boundary、Human Approval、Audit、CPU &#x2F; Memory &#x2F; Time Quota。</p>
+<hr>
+<h1 id="8-9-6-CodebaseMaintainer-推荐学习路线"><a href="#8-9-6-CodebaseMaintainer-推荐学习路线" class="headerlink" title="8. 9.6 CodebaseMaintainer 推荐学习路线"></a>8. 9.6 CodebaseMaintainer 推荐学习路线</h1><p>不要按文件从第一行读到最后一行，而应该：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">① `__init__()`</span><br><span class="line">   看组件是怎么拼起来的</span><br><span class="line">        ↓</span><br><span class="line">② `run()` ★★★★★</span><br><span class="line">   看一次请求的完整主干</span><br><span class="line">        ↓</span><br><span class="line">③ `_retrieve_relevant_notes()`</span><br><span class="line">   看持久状态怎么进入 Context</span><br><span class="line">        ↓</span><br><span class="line">④ `_notes_to_packets()`</span><br><span class="line">   看异构 Note 怎么变成 ContextPacket</span><br><span class="line">        ↓</span><br><span class="line">⑤ `ContextBuilder.build()`</span><br><span class="line">   回到 GSSC</span><br><span class="line">        ↓</span><br><span class="line">⑥ `FunctionCallAgent.run()`</span><br><span class="line">   回到 Agentic Tool Loop</span><br><span class="line">        ↓</span><br><span class="line">⑦ `explore / analyze / plan_next_steps`</span><br><span class="line">   看 mode 只是提示，不是硬编码工作流</span><br><span class="line">        ↓</span><br><span class="line">⑧ `06_three_day_workflow.py`</span><br><span class="line">   最后验证跨天 / 跨 Session 行为</span><br></pre></td></tr></table></figure>
+
+<p>学习时不要只看最终回答，要观察：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">本轮读了哪些 Note？</span><br><span class="line">生成了哪些 ContextPacket？</span><br><span class="line">哪些 Packet 被 GSSC 留下？</span><br><span class="line">Agent 调用了哪些 Tool？</span><br><span class="line">为什么继续下一次 Tool Call？</span><br><span class="line">产生了什么 Observation？</span><br><span class="line">写回了什么 Note / History？</span><br><span class="line">新 Session 能恢复什么？</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h1 id="9-第九章最终知识主线"><a href="#9-第九章最终知识主线" class="headerlink" title="9. 第九章最终知识主线"></a>9. 第九章最终知识主线</h1><p>可以把 Chapter 8–9 和 9.6 压缩成下面一条链：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">Ch8</span><br><span class="line">Memory / RAG</span><br><span class="line">= 信息从哪里来、怎么存、怎么检索</span><br><span class="line">        ↓</span><br><span class="line">Ch9</span><br><span class="line">ContextBuilder / GSSC</span><br><span class="line">= 哪些信息应该进入这一轮 LLM</span><br><span class="line">        ↓</span><br><span class="line">FunctionCallAgent</span><br><span class="line">= Agent 运行后自主决定下一步动作</span><br><span class="line">        ↓</span><br><span class="line">TerminalTool</span><br><span class="line">= 需要时获取 JIT Context</span><br><span class="line">        ↓</span><br><span class="line">NoteTool</span><br><span class="line">= 把长期项目状态显式持久化</span><br><span class="line">        ↓</span><br><span class="line">Next Turn / Next Session</span><br><span class="line">= 检索状态 → 重新构建 Context → 继续任务</span><br></pre></td></tr></table></figure>
+
+<p>一句话记忆：</p>
+<blockquote>
+<p><strong>Ch8 负责“找信息”，Ch9 负责“选、组、压 Context”，FunctionCallAgent 负责“运行中自主行动”，TerminalTool 负责“去现场拿 JIT 信息”，NoteTool 负责“把长期任务状态留给下一次继续”。</strong></p>
+</blockquote>
+<hr>
+<h1 id="10-当前实践状态"><a href="#10-当前实践状态" class="headerlink" title="10. 当前实践状态"></a>10. 当前实践状态</h1><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Context Engineering &#x2F; Context Rot &#x2F; Token Budget 概念</td>
+<td>✅ 已总结</td>
+</tr>
+<tr>
+<td>GSSC 架构与第一轮源码阅读</td>
+<td>✅ 已总结</td>
+</tr>
+<tr>
+<td>Select &#x2F; Relevance &#x2F; Recency &#x2F; Greedy Fill</td>
+<td>✅ 已总结</td>
+</tr>
+<tr>
+<td>JIT Context &#x2F; Progressive Disclosure</td>
+<td>✅ 已总结</td>
+</tr>
+<tr>
+<td>Ch8 → Ch9 Full Context Lifecycle</td>
+<td>✅ 已串联</td>
+</tr>
+<tr>
+<td>TerminalTool 定位与安全边界</td>
+<td>✅ 已分析</td>
+</tr>
+<tr>
+<td>9.3 &#x2F; 9.5 版本与运行 Failure</td>
+<td>✅ 已定位；版本错位已确认</td>
+</tr>
+<tr>
+<td>FunctionCallAgent 概念与 9.6 角色</td>
+<td>✅ 已总结</td>
+</tr>
+<tr>
+<td><code>CodebaseMaintainer.run()</code> 项目级流程</td>
+<td>✅ 已总结</td>
+</tr>
+<tr>
+<td><code>05_terminal_tool_examples.py</code> 完整实践记录</td>
+<td>⏳ 尚未确认完整跑通</td>
+</tr>
+<tr>
+<td><code>06_three_day_workflow.py</code></td>
+<td>⏳ 尚未完整复现</td>
+</tr>
+<tr>
+<td>新 Session 恢复状态实验</td>
+<td>⏳ 待实践</td>
+</tr>
+<tr>
+<td>GSSC Packet 级 Trace &#x2F; Selection Failure 实验</td>
+<td>⏳ 待实践</td>
+</tr>
+</tbody></table>
+<p>因此当前 Chapter 9 更准确的状态是：</p>
+<blockquote>
+<p><strong>核心概念、图谱、源码主干和典型 Failure 已形成第一轮体系；下一阶段重点从“理解”转向“跑通 + Trace + 制造 Failure + 跨 Session 验证”。</strong></p>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://youcyt.ltd">cyt</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://youcyt.ltd/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B-%E5%9B%BE%E8%B0%B1%E4%B8%8E%E9%97%AE%E7%AD%94%E9%99%84%E5%BD%95.html">https://youcyt.ltd/post/agent/hello-agents/09-上下文工程-图谱与问答附录.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://youcyt.ltd" target="_blank">cyt的笔记屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B/">上下文工程</a></div><div class="post-share"><div class="social-share" data-image="/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/post/agent/hello-agents/10-%E6%99%BA%E8%83%BD%E4%BD%93%E9%80%9A%E4%BF%A1%E5%8D%8F%E8%AE%AE-%E5%A4%A9%E6%B0%94MCP%E4%B8%8ETool%E7%BB%9F%E4%B8%80%E6%8A%BD%E8%B1%A1.html" title="天气 MCP 案例与 Tool 统一抽象"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">天气 MCP 案例与 Tool 统一抽象</div></div><div class="info-2"><div class="info-item-1">第十章补充：天气 MCP 案例与 Tool 统一抽象 创建时间：2026-09-15 18:41:05 +08:00更新时间：2026-09-15 18:41:05 +08:00来源：Hello-Agents Chapter 10 官方 14_weather_mcp_server.py、14_weather_agent.py + 当前已检查的 MCPTool / MCPWrappedTool / ToolRegistry 实现状态：源码总结完成；天气案例尚未在本地真实运行，不标记为已复现   本附录只解决两个问题：① 最后的天气案例里，Agent 使用 MCP 到底是怎么“注册 → 发现 → 展开 → 调用”的；② 为什么 MemoryTool / RAGTool / MCPTool / TerminalTool / NoteTool 都能被 Agent 当成 Tool，但底层职责完全不同。   1. 天气案例先看结论：实际上有“两次注册”官方最后的天气案例不是 @mcp.tool() + ReActAgent 的写法，而是： 12Server 端：MCPServer.add_t...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B.html" title="智能体上下文工程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">智能体上下文工程</div></div><div class="info-2"><div class="info-item-1">第九章 上下文工程 来源：Hello-Agents《从零开始构建智能体》第九章官方文档：docs/chapter9/第九章 上下文工程.md官方代码：code/chapter9/核心源码：hello_agents/context/builder.py、hello_agents/tools/builtin/note_tool.py、hello_agents/tools/builtin/terminal_tool.py上游仓库：https://github.com/datawhalechina/hello-agents框架源码：https://github.com/jjyaoao/HelloAgents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：学习中；第一轮概念 &#x2F; 架构总结已完成，ContextBuilder &#x2F; NoteTool &#x2F; TerminalTool 源码运行与长程工作流实践待完成更新时间：2026-09-14   星级说明：★★★★★ &#x3D; Agent 后端必须掌握；★★...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B.html" title="智能体上下文工程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-14</div><div class="info-item-2">智能体上下文工程</div></div><div class="info-2"><div class="info-item-1">第九章 上下文工程 来源：Hello-Agents《从零开始构建智能体》第九章官方文档：docs/chapter9/第九章 上下文工程.md官方代码：code/chapter9/核心源码：hello_agents/context/builder.py、hello_agents/tools/builtin/note_tool.py、hello_agents/tools/builtin/terminal_tool.py上游仓库：https://github.com/datawhalechina/hello-agents框架源码：https://github.com/jjyaoao/HelloAgents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：学习中；第一轮概念 &#x2F; 架构总结已完成，ContextBuilder &#x2F; NoteTool &#x2F; TerminalTool 源码运行与长程工作流实践待完成更新时间：2026-09-14   星级说明：★★★★★ &#x3D; Agent 后端必须掌握；★★...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/01-%E6%99%BA%E8%83%BD%E4%BD%93%E4%B8%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80.html" title="智能体与大语言模型基础"><img class="cover" src="/img/notes/hello-agents-foundations/remote/f5a948c15541164e9480.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-07</div><div class="info-item-2">智能体与大语言模型基础</div></div><div class="info-2"><div class="info-item-1">第一部分：智能体与语言模型基础 来源：Hello-Agents《从零开始构建智能体》第一部分（Chapter 1–3）官方文档：https://hello-agents.datawhale.cc/上游仓库：https://github.com/datawhalechina/hello-agents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：已总结习题状态：概念题已整理；实践题待实际运行更新时间：2026-09-06  本部分学习目标第一部分的目标不是把大模型底层数学全部学完，而是建立进入 Chapter 4 之后学习 ReAct、Planning、Reflection、LangGraph、Memory、RAG、MCP 所需要的基础认知。    核心问题 学完后应该能回答    Agent 是什么 为什么 Agent 不等于 Chatbot，也不等于一次 LLM 调用   Agent 怎么运行 Environment、State、Tool、Action、Observation、Agent Loop 分别做什么   LLM ...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/08-%E8%AE%B0%E5%BF%86%E4%B8%8E%E6%A3%80%E7%B4%A2.html" title="智能体记忆与检索"><img class="cover" src="/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-14</div><div class="info-item-2">智能体记忆与检索</div></div><div class="info-2"><div class="info-item-1">第八章 记忆与检索 来源：Hello-Agents《从零开始构建智能体》第八章官方文档：docs/chapter8/第八章 记忆与检索.md官方代码：code/chapter8/上游仓库：https://github.com/datawhalechina/hello-agents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：学习中；第一轮概念 &#x2F; 架构总结已完成，真实 Failure 已记录；Memory &#x2F; RAG 分层验证与综合项目仍待完成更新时间：2026-09-14   星级说明：★★★★★ &#x3D; Agent 后端必须掌握；★★★★ &#x3D; 重点掌握；★★★ &#x3D; 理解机制并能解释；★★ &#x3D; 知道用途即可。   本章定位：从 Agent Framework 进入数据基础设施第七章主要解决： 12345678Agent Framework 怎么搭？LLM+ Message+ Agent+ Tool+ Config+ Runtime    第八章继续解决： 12345...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/06-%E6%A1%86%E6%9E%B6%E5%BC%80%E5%8F%91%E5%AE%9E%E8%B7%B5.html" title="框架开发实践：AutoGen、AgentScope 与 LangGraph"><img class="cover" src="/img/notes/hello-agents-framework-practice/remote/99cd6c5e7e4a5bb28182.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-09</div><div class="info-item-2">框架开发实践：AutoGen、AgentScope 与 LangGraph</div></div><div class="info-2"><div class="info-item-1">第六章 框架开发实践 来源：Hello-Agents《从零开始构建智能体》第六章官方章节：docs/chapter6/第六章 框架开发实践.md官方源码：code/chapter6/状态：初步总结完成；四个框架源码入口已定位；AgentScope 架构 &#x2F; 源码流程已深入总结；LangGraph State &#x2F; Node &#x2F; Edge &#x2F; Runtime 源码机制与时序图已总结；真实运行 &#x2F; 修改实验 &#x2F; Failure 待实践更新时间：2026-09-09  本章学习目标第四章我们直接用 Python 写出了 ReAct、Plan-and-Solve、Reflection 的控制循环；第六章要回答的是：  成熟 Agent Framework 到底替我们封装了第四章里的哪些东西？这些框架为什么会选择不同的控制方式？  本章不以“记 API”为目标，而是继续沿用第四章的学习方法： 123456789101112131415看架构 / 官方图      ↓理解执行流程      ↓定位核心源码      ↓实际运行 + 保...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/07-%E6%9E%84%E5%BB%BA%E4%BD%A0%E7%9A%84Agent%E6%A1%86%E6%9E%B6.html" title="构建你的 Agent 框架"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-09</div><div class="info-item-2">构建你的 Agent 框架</div></div><div class="info-2"><div class="info-item-1">第七章 构建你的 Agent 框架 来源：Hello-Agents《从零开始构建智能体》第七章官方章节：docs/chapter7/第七章 构建你的Agent框架.md官方源码 &#x2F; 测试：code/chapter7/个人代码：agent/hello-agents/02-构建你的大语言模型智能体/code/ch7/状态：学习中；框架架构、核心接口、Agent 范式框架化与工具系统已总结；个人 Ch7 初始代码已搭建；test_simple_agent.py 已运行到 Streaming 阶段并记录 Failure；其余实践继续补充更新时间：2026-09-09  7.1 框架整体架构设计本节总览第七章的核心不是再学一个新的 Agent Pattern，而是把前面已经学过的能力组织成一个可扩展的 Agent Framework。 123456789101112131415Ch4ReAct / Reflection / Plan-and-Solve= 理解 Agent Pattern        ↓Ch6AutoGen / AgentScope / LangGraph= 阅...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/04-%E6%99%BA%E8%83%BD%E4%BD%93%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA.html" title="智能体经典范式：ReAct、Plan-and-Solve 与 Reflection"><img class="cover" src="/img/notes/hello-agents-classic-paradigms/remote/5bea9cc954f579b4b91f.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-07</div><div class="info-item-2">智能体经典范式：ReAct、Plan-and-Solve 与 Reflection</div></div><div class="info-2"><div class="info-item-1">第四章 智能体经典范式构建 来源：Hello-Agents《从零开始构建智能体》第四章官方章节：docs/chapter4/第四章 智能体经典范式构建.md关键源码：code/chapter4/状态：概念与源码结构已总结；ReAct 已复现并记录 Parser Failure；Reflection 已复现并记录耗时 &#x2F; 过度优化问题；Plan-and-Solve 继续实践中更新时间：2026-09-07  本章学习目标前三章解决“Agent 与 LLM 是什么”，第四章开始真正回答：如何把 LLM、Tool、State 与控制循环组装成一个可运行的 Agent。 本章重点不是背三种范式的定义，而是理解它们如何组织“思考、行动、状态与反馈”，并能从源码中找到对应实现。    范式 核心策略 最重要的控制结构 适合任务 当前实践状态    ReAct 边思考、边行动、边观察 Thought → Action → Observation Loop 外部工具、动态环境、探索型任务 ✅ 已复现   Plan-and-Solve 先完整规划，再逐步执行 Planner → Exec...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">cyt</div><div class="author-info-description">归途也还可爱</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/yigeyouzia" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://blog.csdn.net/c_cjwkwjsnsj" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=1793402316&amp;website=www.oicqzone.com" target="_blank" title="QQ"><i class="fab fa-qq"></i></a><a class="social-icon" href="mailto:1793402316@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E4%B9%9D%E7%AB%A0-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%EF%BC%9A%E5%9B%BE%E8%B0%B1%E4%B8%8E%E9%97%AE%E7%AD%94%E9%99%84%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">第九章 上下文工程：图谱与问答附录</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#0-%E5%85%88%E7%9C%8B%E5%93%AA%E5%87%A0%E5%BC%A0%E5%9B%BE"><span class="toc-number">1.1.</span> <span class="toc-text">0. 先看哪几张图</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#1-GSSC%EF%BC%9AGather-%E2%86%92-Select-%E2%86%92-Structure-%E2%86%92-Compress"><span class="toc-number">2.</span> <span class="toc-text">1. GSSC：Gather → Select → Structure → Compress</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-1-%E8%BF%99%E5%BC%A0%E5%9B%BE%E9%87%8D%E7%82%B9%E7%9C%8B%E4%BB%80%E4%B9%88"><span class="toc-number">2.1.</span> <span class="toc-text">1.1 这张图重点看什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-2-%E5%9B%9B%E4%B8%AA%E9%98%B6%E6%AE%B5%E5%A6%82%E4%BD%95%E7%90%86%E8%A7%A3"><span class="toc-number">2.2.</span> <span class="toc-text">1.2 四个阶段如何理解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Gather"><span class="toc-number">2.2.1.</span> <span class="toc-text">Gather</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Select"><span class="toc-number">2.2.2.</span> <span class="toc-text">Select</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Structure"><span class="toc-number">2.2.3.</span> <span class="toc-text">Structure</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Compress"><span class="toc-number">2.2.4.</span> <span class="toc-text">Compress</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-3-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F-%E6%9E%B6%E6%9E%84%E6%A8%A1%E5%BC%8F"><span class="toc-number">2.3.</span> <span class="toc-text">1.3 设计模式 &#x2F; 架构模式</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#2-Select%EF%BC%9ARelevance-Recency-Token-Budget-Greedy-Fill"><span class="toc-number">3.</span> <span class="toc-text">2. Select：Relevance + Recency + Token Budget + Greedy Fill</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#2-1-%E4%B8%BA%E4%BB%80%E4%B9%88-Select-%E6%98%AF-GSSC-%E7%9A%84%E9%87%8D%E7%82%B9"><span class="toc-number">3.1.</span> <span class="toc-text">2.1 为什么 Select 是 GSSC 的重点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-2-Token-Budget-%E6%80%8E%E4%B9%88%E7%90%86%E8%A7%A3"><span class="toc-number">3.2.</span> <span class="toc-text">2.2 Token Budget 怎么理解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-3-Greedy-Fill-%E6%80%8E%E4%B9%88%E7%90%86%E8%A7%A3"><span class="toc-number">3.3.</span> <span class="toc-text">2.3 Greedy Fill 怎么理解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-4-%E5%AF%B9-Agent-Backend-%E7%9A%84%E6%84%8F%E4%B9%89"><span class="toc-number">3.4.</span> <span class="toc-text">2.4 对 Agent Backend 的意义</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-JIT-Context-Progressive-Disclosure"><span class="toc-number">4.</span> <span class="toc-text">3. JIT Context + Progressive Disclosure</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-1-JIT-Context-%E4%B8%80%E5%8F%A5%E8%AF%9D%E7%90%86%E8%A7%A3"><span class="toc-number">4.1.</span> <span class="toc-text">3.1 JIT Context 一句话理解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-2-Progressive-Disclosure-%E4%B8%80%E5%8F%A5%E8%AF%9D%E7%90%86%E8%A7%A3"><span class="toc-number">4.2.</span> <span class="toc-text">3.2 Progressive Disclosure 一句话理解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF%E7%8E%B0%E4%BB%A3-Coding-Agent-%E9%95%BF%E7%A8%8B-Agent-%E7%9A%84%E6%A0%B8%E5%BF%83%E6%96%B9%E5%BC%8F"><span class="toc-number">4.3.</span> <span class="toc-text">3.3 为什么是现代 Coding Agent &#x2F; 长程 Agent 的核心方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-4-JIT-%E4%B8%8E-RAG-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-number">4.4.</span> <span class="toc-text">3.4 JIT 与 RAG 的区别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-5-%E4%B8%8E-ReAct-Agentic-Loop-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-number">4.5.</span> <span class="toc-text">3.5 与 ReAct &#x2F; Agentic Loop 的关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-6-%E4%BB%A3%E4%BB%B7-%E8%BE%B9%E7%95%8C"><span class="toc-number">4.6.</span> <span class="toc-text">3.6 代价 &#x2F; 边界</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-%E4%B8%80%E6%AC%A1-Agent-%E8%AF%B7%E6%B1%82%E7%9A%84%E5%AE%8C%E6%95%B4-Context-Lifecycle%EF%BC%9ACh8-%E2%86%92-Ch9"><span class="toc-number">5.</span> <span class="toc-text">4. 一次 Agent 请求的完整 Context Lifecycle：Ch8 → Ch9</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-%E8%BF%99%E5%BC%A0%E5%9B%BE%E6%98%AF-Ch8-%E5%92%8C-Ch9-%E7%9A%84%E6%80%BB%E8%BF%9E%E6%8E%A5%E5%9B%BE"><span class="toc-number">5.1.</span> <span class="toc-text">4.1 这张图是 Ch8 和 Ch9 的总连接图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-%E6%9C%80%E5%AE%B9%E6%98%93%E6%B7%B7%E7%9A%84%E5%9B%9B%E4%B8%AA%E6%A6%82%E5%BF%B5"><span class="toc-number">5.2.</span> <span class="toc-text">4.2 最容易混的四个概念</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-%E9%97%AD%E7%8E%AF%E4%B8%BA%E4%BB%80%E4%B9%88%E9%87%8D%E8%A6%81"><span class="toc-number">5.3.</span> <span class="toc-text">4.3 闭环为什么重要</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#5-CodebaseMaintainer-run-%E9%A1%B9%E7%9B%AE%E7%BA%A7%E6%97%B6%E5%BA%8F%E5%9B%BE"><span class="toc-number">6.</span> <span class="toc-text">5. CodebaseMaintainer.run() 项目级时序图</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#5-1-run-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%98%AF-9-6-%E6%9C%80%E5%80%BC%E5%BE%97%E8%AF%BB%E7%9A%84%E6%96%B9%E6%B3%95"><span class="toc-number">6.1.</span> <span class="toc-text">5.1 run() 为什么是 9.6 最值得读的方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-2-ContextBuilder-%E5%92%8C-FunctionCallAgent-%E8%B0%81%E8%B4%9F%E8%B4%A3%E4%BB%80%E4%B9%88"><span class="toc-number">6.2.</span> <span class="toc-text">5.2 ContextBuilder 和 FunctionCallAgent 谁负责什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-3-FunctionCallAgent-%E6%80%8E%E4%B9%88%E7%90%86%E8%A7%A3"><span class="toc-number">6.3.</span> <span class="toc-text">5.3 FunctionCallAgent 怎么理解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ReAct-%E4%B8%8E-Function-Calling"><span class="toc-number">6.3.1.</span> <span class="toc-text">ReAct 与 Function Calling</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-4-9-6-%E7%9A%84%E4%B8%89%E7%A7%8D-State"><span class="toc-number">6.4.</span> <span class="toc-text">5.4 9.6 的三种 State</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-5-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F-%E6%9E%B6%E6%9E%84%E6%A8%A1%E5%BC%8F"><span class="toc-number">6.5.</span> <span class="toc-text">5.5 设计模式 &#x2F; 架构模式</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#6-%E7%AC%AC%E4%B9%9D%E7%AB%A0%E6%9C%AC%E8%BD%AE%E9%97%AE%E9%A2%98%E6%B1%87%E6%80%BB"><span class="toc-number">7.</span> <span class="toc-text">6. 第九章本轮问题汇总</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-%E6%9C%AC%E8%BD%AE%E7%9C%9F%E5%AE%9E-Failure-%E7%89%88%E6%9C%AC%E5%85%BC%E5%AE%B9%E9%97%AE%E9%A2%98"><span class="toc-number">8.</span> <span class="toc-text">7. 本轮真实 Failure &#x2F; 版本兼容问题</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#7-1-MemoryTool-%E5%88%9D%E5%A7%8B%E5%8C%96%E6%97%B6%E6%8A%A5%E6%89%80%E6%9C%89-Embedding-%E9%83%BD%E4%B8%8D%E5%8F%AF%E7%94%A8"><span class="toc-number">8.1.</span> <span class="toc-text">7.1 MemoryTool() 初始化时报所有 Embedding 都不可用</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-2-MemoryTool-object-has-no-attribute-execute"><span class="toc-number">8.2.</span> <span class="toc-text">7.2 &#39;MemoryTool&#39; object has no attribute &#39;execute&#39;</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-3-%E5%90%8C%E4%B8%80%E6%AC%A1%E8%BF%90%E8%A1%8C%E8%BF%98%E5%87%BA%E7%8E%B0-LLM-Request-timed-out"><span class="toc-number">8.3.</span> <span class="toc-text">7.3 同一次运行还出现 LLM Request timed out</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-4-TerminalTool-%E7%9A%84%E2%80%9C%E7%99%BD%E5%90%8D%E5%8D%95%E2%80%9D%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%94%9F%E4%BA%A7%E5%AE%89%E5%85%A8"><span class="toc-number">8.4.</span> <span class="toc-text">7.4 TerminalTool 的“白名单”不等于生产安全</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#8-9-6-CodebaseMaintainer-%E6%8E%A8%E8%8D%90%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF"><span class="toc-number">9.</span> <span class="toc-text">8. 9.6 CodebaseMaintainer 推荐学习路线</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#9-%E7%AC%AC%E4%B9%9D%E7%AB%A0%E6%9C%80%E7%BB%88%E7%9F%A5%E8%AF%86%E4%B8%BB%E7%BA%BF"><span class="toc-number">10.</span> <span class="toc-text">9. 第九章最终知识主线</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#10-%E5%BD%93%E5%89%8D%E5%AE%9E%E8%B7%B5%E7%8A%B6%E6%80%81"><span class="toc-number">11.</span> <span class="toc-text">10. 当前实践状态</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口">LangChain、RAG 与 LangGraph：飞书课程笔记入口</a><time datetime="2026-12-05T09:27:04.000Z" title="发表于 2026-12-05 17:27:04">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Agent 循环与工具调用"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用">Agent 循环与工具调用</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="上下文压缩与长期记忆"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆">上下文压缩与长期记忆</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="权限控制与生命周期 Hooks"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks">权限控制与生命周期 Hooks</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计划、子 Agent 与技能加载"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载">计划、子 Agent 与技能加载</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By cyt</span></div><div class="footer_custom_text"><img src="https://haiyong.site/img/icp.png"><a href="https://beian.miit.gov.cn/#/Integrated/index"  style="color:white" target="_blank">蜀ICP备2023010926号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><div class="js-pjax"><script>(() => {
+  const abcjsInit = () => {
+    const abcjsFn = () => {
+      setTimeout(() => {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.children.length > 0) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.innerHTML, options)
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("https://cdn.jsdelivr.net/npm/abcjs/dist/abcjs-basic-min.min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script></div><canvas class="fireworks" mobile="true"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

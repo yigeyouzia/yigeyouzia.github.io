@@ -1,0 +1,848 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Agent 循环与工具调用 | cyt的笔记屋</title><meta name="author" content="cyt"><meta name="copyright" content="cyt"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Agent 循环与工具调用学习笔记。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Agent 循环与工具调用">
+<meta property="og:url" content="https://youcyt.ltd/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html">
+<meta property="og:site_name" content="cyt的笔记屋">
+<meta property="og:description" content="Agent 循环与工具调用学习笔记。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://youcyt.ltd/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png">
+<meta property="article:published_time" content="2026-10-12T07:56:13.000Z">
+<meta property="article:modified_time" content="2026-12-05T09:24:12.245Z">
+<meta property="article:author" content="cyt">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Agent 循环">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://youcyt.ltd/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Agent 循环与工具调用",
+  "url": "https://youcyt.ltd/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html",
+  "image": "https://youcyt.ltd/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png",
+  "datePublished": "2026-10-12T07:56:13.000Z",
+  "dateModified": "2026-12-05T09:24:12.245Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "cyt",
+      "url": "https://youcyt.ltd"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://youcyt.ltd/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Agent 循环与工具调用',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/background.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/agent-categories.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg" style="background-image: url(/img/bg/gongga.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">cyt的笔记屋</span></a><a class="nav-page-title" href="/"><span class="site-name">Agent 循环与工具调用</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Agent 循环与工具调用</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T09:24:12.245Z" title="更新于 2026-12-05 17:24:12">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/">agent</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/learnclaude-code/">learnclaude-code</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">9.1k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>32分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="Agent-循环与工具调用"><a href="#Agent-循环与工具调用" class="headerlink" title="Agent 循环与工具调用"></a>Agent 循环与工具调用</h1><blockquote>
+<p>创建时间：2026-10-12 15:50:55 +08:00<br>更新时间：2026-10-12 18:09:06 +08:00<br>状态：已总结（s01 核心源码与日志、s02 工具分发及本次问答；实践仍待补全）<br>实践状态：部分复现（用户提供 s01 工具调用日志；其他实验未运行）<br>学习优先级：快速复习，必须实作<br>说明：已合并本次源码学习问答与用户运行日志；助手未重跑模型调用，不将单个样例标为全分类完成</p>
+</blockquote>
+<h2 id="1-本分类目标与来源"><a href="#1-本分类目标与来源" class="headerlink" title="1. 本分类目标与来源"></a>1. 本分类目标与来源</h2><p>目标：调用模型、收集工具请求、关联结果、决定退出；工具 schema、handler 分发、文件路径与工具错误。</p>
+<ul>
+<li>总入口：<a href="./README.md">学习计划</a>；协作规则：<a href="./AGENTS.md">AGENTS.md</a>。</li>
+<li>本地基线：<code>ce8f9f1</code>；实际学习时重新记录 HEAD，定位符号后再解释调用关系。</li>
+<li>本次检查：2026-10-12，HEAD 为 <code>cafaacbc37e8dd293ea0d0a978e686219cc84301</code>；工作区 <code>s01_agent_loop/code.py</code> 已有用户未提交的日志改动。本文按当前工作区解释，行号可能随编辑变化。</li>
+<li>运行证据：用户在本会话提供的 <code>2026-10-12 16:43:49,144</code> 完整对话历史；SDK 字段在本地 <code>agent</code> 环境的 <code>anthropic 1.4.0</code> 中已核对。</li>
+<li>字段参考：<a target="_blank" rel="noopener" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">工具调用与结果</a>、<a target="_blank" rel="noopener" href="https://platform.claude.com/docs/en/build-with-claude/thinking">Thinking 与签名</a>，本会话检查日期为 2026-10-12。</li>
+<li>网页辅助：<a target="_blank" rel="noopener" href="https://learn.shareai.run/zh/s01/">教程入口</a>，按主题查找对应页，记录实际页面 URL 与日期；不照搬网页版编号。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>本地章节</th>
+<th>阅读材料</th>
+<th>实现入口</th>
+<th>待追踪符号</th>
+<th>阅读 &#x2F; 实践</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s01 Agent Loop</td>
+<td><a href="../s01_agent_loop/README.zh.md">中文 README</a></td>
+<td><a href="../s01_agent_loop/code.py">code.py</a></td>
+<td><code>agent_loop / run_bash</code></td>
+<td>已总结（核心源码与日志） &#x2F; 部分复现（用户日志）</td>
+</tr>
+<tr>
+<td>s02 Tool Use</td>
+<td><a href="../s02_tool_use/README.zh.md">中文 README</a></td>
+<td><a href="../s02_tool_use/code.py">code.py</a></td>
+<td><code>TOOL_HANDLERS / agent_loop / safe_path / run_glob</code></td>
+<td>已总结 &#x2F; 未记录运行证据；glob 行尾注释已完成静态验证</td>
+</tr>
+</tbody></table>
+<p>符号列表是阅读入口；s01、s02 的调用链与证据范围见各自小节，实际源码关系以本次工作区为准。</p>
+<h2 id="2-逐章学习区"><a href="#2-逐章学习区" class="headerlink" title="2. 逐章学习区"></a>2. 逐章学习区</h2><h3 id="s01-Agent-Loop"><a href="#s01-Agent-Loop" class="headerlink" title="s01 Agent Loop"></a>s01 Agent Loop</h3><h4 id="2-1-1-怎样开始读源码"><a href="#2-1-1-怎样开始读源码" class="headerlink" title="2.1.1 怎样开始读源码"></a>2.1.1 怎样开始读源码</h4><ul>
+<li>本章要解决的问题：调用模型、收集工具请求、关联结果、决定退出。</li>
+<li>阅读顺序：<code>if __name__ == &quot;__main__&quot;</code> → <code>agent_loop()</code> → <code>run_bash()</code> → 工具结果写回 → 最终文本打印。</li>
+<li>当前工作区定位：入口 131 行，外层循环 136 行；<code>agent_loop</code> 97 行，内层循环 98 行；<code>run_bash</code> 81 行；完整历史日志 150 行。以符号为主，行号只辅助定位。</li>
+<li>阅读状态：核心源码与日志结构已总结；实践状态：用户日志中已观察到一个完整工具调用样例，助手未重新调用模型。</li>
+</ul>
+<h4 id="2-1-2-为什么有两个-while-True"><a href="#2-1-2-为什么有两个-while-True" class="headerlink" title="2.1.2 为什么有两个 while True"></a>2.1.2 为什么有两个 while True</h4><table>
+<thead>
+<tr>
+<th>循环</th>
+<th>职责</th>
+<th>每轮处理</th>
+<th>正常退出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>入口的外层循环</td>
+<td>命令行持续接收任务</td>
+<td>一次用户输入、一次 <code>agent_loop(history)</code>、打印最终文本</td>
+<td><code>q</code> &#x2F; <code>exit</code> &#x2F; 空字符串，或输入处 EOF &#x2F; Ctrl+C，执行 <code>break</code></td>
+</tr>
+<tr>
+<td><code>agent_loop</code> 的内层循环</td>
+<td>持续处理当前任务</td>
+<td>一次模型调用，随后执行该响应中的工具请求并写回</td>
+<td><code>tool_calls</code> 为空时 <code>return</code>，回到调用方</td>
+</tr>
+</tbody></table>
+<p>一个用户任务可以产生多次模型调用。内层运行期间，外层正在等待函数返回；两个循环是同步嵌套执行。输入处的 Ctrl+C 被捕获，不代表代码为所有模型调用和工具执行都实现了完整取消处理。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    A[外层：接收用户输入] --&gt; B&#123;退出输入？&#125;</span><br><span class="line">    B --&gt;|是| Z[break：结束交互]</span><br><span class="line">    B --&gt;|否| C[把任务加入 history]</span><br><span class="line">    C --&gt; D[内层：调用模型]</span><br><span class="line">    D --&gt; E[保存 assistant 内容块]</span><br><span class="line">    E --&gt; F&#123;存在 tool_use？&#125;</span><br><span class="line">    F --&gt;|是| G[执行 bash 并构造 tool_result]</span><br><span class="line">    G --&gt; H[结果写回 messages]</span><br><span class="line">    H --&gt; D</span><br><span class="line">    F --&gt;|否| I[return：退出 agent_loop]</span><br><span class="line">    I --&gt; J[外层：打印最终 text]</span><br><span class="line">    J --&gt; A</span><br></pre></td></tr></table></figure>
+
+<p>停止调用工具只说明当前回合返回，没有独立的目标完成验收。本章没有设置内层循环的总轮次上限；<code>max_tokens=8000</code> 限制单次响应输出，不是整个任务的调用次数或总预算。</p>
+<h4 id="2-1-3-history-与-messages-为什么都在变"><a href="#2-1-3-history-与-messages-为什么都在变" class="headerlink" title="2.1.3 history 与 messages 为什么都在变"></a>2.1.3 history 与 messages 为什么都在变</h4><p>下面省略函数体，只展示定义与传参关系；完整执行逻辑见源码。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 函数接收到同一个列表对象</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">agent_loop</span>(<span class="params">messages: <span class="built_in">list</span></span>):</span><br><span class="line">    ...</span><br><span class="line"></span><br><span class="line">history = []</span><br><span class="line"><span class="comment"># 外层：加入本次用户任务</span></span><br><span class="line">history.append(&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: query&#125;)</span><br><span class="line">agent_loop(history)</span><br></pre></td></tr></table></figure>
+
+<p>传参没有复制列表，<code>messages</code> 和 <code>history</code> 指向同一对象；函数中的 <code>messages.append(...)</code> 会改变外面的 <code>history</code>。这里只讨论实际使用的原地修改；若函数把 <code>messages</code> 重新赋值为另一个列表，则是另一种行为。</p>
+<p><code>history</code> 在外层循环之前创建，连续提问会保留此前对话。程序重新启动会重新创建空列表，本章没有把历史自动恢复为跨进程会话。</p>
+<table>
+<thead>
+<tr>
+<th>核心变量</th>
+<th>含义</th>
+<th>生命周期 &#x2F; 观察重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>query</code></td>
+<td>本次用户输入</td>
+<td>外层每轮读取新输入</td>
+</tr>
+<tr>
+<td><code>history</code> &#x2F; <code>messages</code></td>
+<td>对话历史</td>
+<td>同一列表持续追加消息</td>
+</tr>
+<tr>
+<td><code>SYSTEM</code></td>
+<td>角色与环境说明</td>
+<td>单独传给模型，不在这份 history 日志里</td>
+</tr>
+<tr>
+<td><code>TOOLS</code></td>
+<td>工具说明与参数 schema</td>
+<td>告诉模型可以请求什么，不执行命令</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td>本轮完整 SDK 响应</td>
+<td>每轮重新赋值；含 content、停止原因及 usage 等</td>
+</tr>
+<tr>
+<td><code>response.content</code></td>
+<td>本轮内容块列表</td>
+<td>可同时包含 thinking、tool_use、text 等</td>
+</tr>
+<tr>
+<td><code>tool_calls</code></td>
+<td>筛选出的工具请求</td>
+<td>看是否为空以及请求了什么</td>
+</tr>
+<tr>
+<td><code>block</code></td>
+<td>遍历时的一个内容块</td>
+<td>根据 type 判断种类</td>
+</tr>
+<tr>
+<td><code>block.input[&quot;command&quot;]</code></td>
+<td>bash 命令参数</td>
+<td>即将交给本地 Shell 执行</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td>本地命令返回文本</td>
+<td>stdout&#x2F;stderr 或错误说明</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>本轮工具结果列表</td>
+<td>每轮新建，并使用 ID 配对</td>
+</tr>
+</tbody></table>
+<h4 id="2-1-4-核心调用链与五个代码位置"><a href="#2-1-4-核心调用链与五个代码位置" class="headerlink" title="2.1.4 核心调用链与五个代码位置"></a>2.1.4 核心调用链与五个代码位置</h4><p><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" alt="s01：用户、模型、工具与结果反馈循环"></p>
+<p>重点看下方的蓝色回路：工具结果通过 tool_use_id 关联请求，写回 messages 后再次调用模型。每轮响应先保存为 assistant 消息，再检查其中是否有 tool_use；没有工具调用时返回外层并打印最终 text。图片按用户要求保存在 notes&#x2F;images，尺寸为 2600 × 1500；<a href="./images/s01-agent-loop.py">绘图源码</a>可用于重生成，绘图不运行 Agent。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">input → history.append(user) → agent_loop(history)</span><br><span class="line">  → client.messages.create → messages.append(assistant)</span><br><span class="line">  → 筛选 tool_use</span><br><span class="line">      有请求：run_bash → subprocess.run → 构造 results → 写回 messages → 再调用模型</span><br><span class="line">      无请求：return → 入口遍历最终内容块并打印 text → 等待新输入</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>代码位置（符号优先）</th>
+<th>作用</th>
+<th>调试时看什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>client.messages.create</code>（当前 99 行）</td>
+<td>把历史、系统说明、工具定义发给模型</td>
+<td>请求参数；返回后展开 response.content</td>
+</tr>
+<tr>
+<td><code>messages.append(assistant)</code>（105 行）</td>
+<td>保存模型响应，包括工具请求</td>
+<td>历史中新增的 assistant 消息</td>
+</tr>
+<tr>
+<td><code>if not tool_calls</code>（111 行）</td>
+<td>决定当前回合是否返回</td>
+<td>tool_calls 是否为空</td>
+</tr>
+<tr>
+<td><code>run_bash(...)</code>（118 行）</td>
+<td>真正执行模型生成的命令</td>
+<td>block.input、output；进入 run_bash 看 subprocess</td>
+</tr>
+<tr>
+<td><code>messages.append(user/results)</code>（127 行）</td>
+<td>让下一次模型调用看到执行结果</td>
+<td>tool_use_id、结果文本、列表长度</td>
+</tr>
+</tbody></table>
+<p>模型返回 <code>tool_use</code> 是请求，本地程序调用 <code>run_bash</code> 才产生实际行动。工具响应使用 <code>role=&quot;user&quot;</code> 是 Anthropic 消息协议的承载方式，不表示用户又手动输入了一次。</p>
+<p>当前 run_bash 拼接 stdout 和 stderr，未把 subprocess 的 returncode 纳入返回值；错误文字也没有自动设置 tool_result.is_error。研究失败路径时应把“函数返回了文本”和“命令退出码为 0”分开核对。</p>
+<h4 id="2-1-5-block-到底是什么"><a href="#2-1-5-block-到底是什么" class="headerlink" title="2.1.5 block 到底是什么"></a>2.1.5 block 到底是什么</h4><p><code>block</code> 是普通变量名，表示当前遍历到的一个内容块，可以改名为 <code>content_block</code>。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> block <span class="keyword">in</span> response.content:</span><br><span class="line">    <span class="built_in">print</span>(block.<span class="built_in">type</span>)</span><br></pre></td></tr></table></figure>
+
+<p>在用户的第一次模型响应中，第一个 block 是 <code>ThinkingBlock</code>，第二个是 <code>ToolUseBlock</code>。<code>tool_calls</code> 只留下 <code>block.type == &quot;tool_use&quot;</code> 的块。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">history：多条消息</span><br><span class="line">  └─ message：role + content</span><br><span class="line">       └─ content：字符串，或内容块列表</span><br><span class="line">            ├─ ThinkingBlock：thinking</span><br><span class="line">            ├─ ToolUseBlock：tool_use</span><br><span class="line">            ├─ tool_result 字典：工具结果</span><br><span class="line">            └─ TextBlock：text</span><br></pre></td></tr></table></figure>
+
+<p><code>ThinkingBlock(...)</code> 等是 SDK 对象的 Python 打印形式，<code>None</code> 也是 Python 值；整段原日志不是标准 JSON。下面统一转换为字典只为理解结构，实际 history 仍包含 SDK 对象与手工构造的字典。</p>
+<table>
+<thead>
+<tr>
+<th>内容块</th>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ThinkingBlock</td>
+<td><code>type</code>、<code>thinking</code>、<code>signature</code></td>
+<td>类型、API 返回的思考文本、不透明签名；显示内容依赖模型与配置</td>
+</tr>
+<tr>
+<td>ToolUseBlock</td>
+<td><code>type</code>、<code>id</code>、<code>name</code>、<code>input</code></td>
+<td>类型、调用标识、工具名、工具参数</td>
+</tr>
+<tr>
+<td>ToolUseBlock</td>
+<td><code>caller</code>、<code>toolset_name</code></td>
+<td>调用来源与工具集合信息；本例均为 None</td>
+</tr>
+<tr>
+<td>tool_result</td>
+<td><code>type</code>、<code>tool_use_id</code>、<code>content</code></td>
+<td>类型、对应请求 ID、执行结果；可选 is_error，本例没有</td>
+</tr>
+<tr>
+<td>TextBlock</td>
+<td><code>type</code>、<code>text</code>、<code>citations</code></td>
+<td>类型、回答文本、引用信息；本例 citations 为 None</td>
+</tr>
+</tbody></table>
+<p>签名不需要解析；向 API 回传思考块时保持原样。s01 保留整个 <code>response.content</code>，但循环控制只检查工具块，不解析思考文字。参考本文件来源中的官方 Thinking 文档。</p>
+<h4 id="2-1-6-真实日志：统一整理为一个完整嵌套字典"><a href="#2-1-6-真实日志：统一整理为一个完整嵌套字典" class="headerlink" title="2.1.6 真实日志：统一整理为一个完整嵌套字典"></a>2.1.6 真实日志：统一整理为一个完整嵌套字典</h4><p>证据来源：用户粘贴的 <code>2026-10-12 16:43:49,144 - agent - INFO - code.py:150 - Full conversation history</code>。下面把 SDK 内容块对象展开成普通 Python 字典，保留日志中的字段、文本、调用 ID、签名和命令输出。外层 <code>conversation[&quot;history&quot;]</code> 是教学用包装，并非 s01 真实 history 的额外层，也不是完整 API response。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br></pre></td><td class="code"><pre><span class="line">conversation = &#123;</span><br><span class="line">    <span class="string">&quot;history&quot;</span>: [</span><br><span class="line">        <span class="comment"># 消息 1：用户输入</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: <span class="string">&quot;你是谁&quot;</span>,</span><br><span class="line">        &#125;,</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 消息 2：模型第一次响应，两个内容块</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;assistant&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;thinking&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;signature&quot;</span>: <span class="string">&quot;2a3b940d-077e-496a-ace2-072f471e1c8c&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;thinking&quot;</span>: (</span><br><span class="line">                        <span class="string">&#x27;The user asks &quot;你是谁&quot; (Who are you?). &#x27;</span></span><br><span class="line">                        <span class="string">&quot;I should respond as a coding agent. &quot;</span></span><br><span class="line">                        <span class="string">&quot;Let me maybe look at the project to understand context. &quot;</span></span><br><span class="line">                        <span class="string">&quot;The instruction says act, don&#x27;t explain. &quot;</span></span><br><span class="line">                        <span class="string">&quot;But this is a simple identity question. &quot;</span></span><br><span class="line">                        <span class="string">&quot;Let me check the directory briefly.&quot;</span></span><br><span class="line">                    ),</span><br><span class="line">                &#125;,</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_use&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;id&quot;</span>: <span class="string">&quot;call_00_c3YswniSgYake1f2BX5X7737&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;name&quot;</span>: <span class="string">&quot;bash&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;input&quot;</span>: &#123;</span><br><span class="line">                        <span class="string">&quot;command&quot;</span>: <span class="string">&quot;pwd &amp;&amp; ls&quot;</span>,</span><br><span class="line">                    &#125;,</span><br><span class="line">                    <span class="string">&quot;caller&quot;</span>: <span class="literal">None</span>,</span><br><span class="line">                    <span class="string">&quot;toolset_name&quot;</span>: <span class="literal">None</span>,</span><br><span class="line">                &#125;,</span><br><span class="line">            ],</span><br><span class="line">        &#125;,</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 消息 3：程序执行 bash 后构造的工具结果</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;tool_use_id&quot;</span>: <span class="string">&quot;call_00_c3YswniSgYake1f2BX5X7737&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;content&quot;</span>: (</span><br><span class="line">                        <span class="string">&quot;/Users/cyt/projects/i/agent-framework/&quot;</span></span><br><span class="line">                        <span class="string">&quot;learn-claude-code/s01_agent_loop\n&quot;</span></span><br><span class="line">                        <span class="string">&quot;README.ja.md\n&quot;</span></span><br><span class="line">                        <span class="string">&quot;README.md\n&quot;</span></span><br><span class="line">                        <span class="string">&quot;README.zh.md\n&quot;</span></span><br><span class="line">                        <span class="string">&quot;__pycache__\n&quot;</span></span><br><span class="line">                        <span class="string">&quot;code.py\n&quot;</span></span><br><span class="line">                        <span class="string">&quot;hello.py\n&quot;</span></span><br><span class="line">                        <span class="string">&quot;images&quot;</span></span><br><span class="line">                    ),</span><br><span class="line">                &#125;,</span><br><span class="line">            ],</span><br><span class="line">        &#125;,</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 消息 4：模型第二次响应，包含最终文本</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;assistant&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;thinking&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;signature&quot;</span>: <span class="string">&quot;c5891448-db05-4382-be03-40ddca0109b8&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;thinking&quot;</span>: <span class="string">&quot;Let me give a brief answer about who I am.&quot;</span>,</span><br><span class="line">                &#125;,</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;text&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;citations&quot;</span>: <span class="literal">None</span>,</span><br><span class="line">                    <span class="string">&quot;text&quot;</span>: (</span><br><span class="line">                        <span class="string">&quot;我是运行在这个终端里的编码 agent（Claude Code 风格）。&quot;</span></span><br><span class="line">                        <span class="string">&quot;我在当前目录 &quot;</span></span><br><span class="line">                        <span class="string">&quot;`/Users/cyt/projects/i/agent-framework/&quot;</span></span><br><span class="line">                        <span class="string">&quot;learn-claude-code/s01_agent_loop` 下工作，&quot;</span></span><br><span class="line">                        <span class="string">&quot;可以用 bash 工具读写文件、运行命令来帮你完成编码任务。&quot;</span></span><br><span class="line">                        <span class="string">&quot;\n\n&quot;</span></span><br><span class="line">                        <span class="string">&#x27;这个目录看起来是 &quot;learn-claude-code&quot; 系列的第一个示例：&#x27;</span></span><br><span class="line">                        <span class="string">&quot;agent loop。需要我做什么？&quot;</span></span><br><span class="line">                    ),</span><br><span class="line">                &#125;,</span><br><span class="line">            ],</span><br><span class="line">        &#125;,</span><br><span class="line">    ],</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>括号内相邻字符串自动拼接，<code>\n</code> 表示换行，None 表示此字段没有值。转换为标准 JSON 时 None 会成为 null；理解用字典不应被误认为实际模型原始网络响应。</p>
+<p><strong>逐层取值：字典 → 消息列表 → 消息字典 → 内容块列表 → 内容块字典。</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">history = conversation[<span class="string">&quot;history&quot;</span>]</span><br><span class="line">assistant_message = history[<span class="number">1</span>]             <span class="comment"># 第 2 条消息</span></span><br><span class="line">block = assistant_message[<span class="string">&quot;content&quot;</span>][<span class="number">1</span>]    <span class="comment"># 工具请求块</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(block[<span class="string">&quot;type&quot;</span>])                      <span class="comment"># tool_use</span></span><br><span class="line"><span class="built_in">print</span>(block[<span class="string">&quot;name&quot;</span>])                      <span class="comment"># bash</span></span><br><span class="line"><span class="built_in">print</span>(block[<span class="string">&quot;input&quot;</span>][<span class="string">&quot;command&quot;</span>])          <span class="comment"># pwd &amp;&amp; ls</span></span><br><span class="line"></span><br><span class="line">result = history[<span class="number">2</span>][<span class="string">&quot;content&quot;</span>][<span class="number">0</span>]          <span class="comment"># 第 3 条消息的工具结果</span></span><br><span class="line"><span class="built_in">print</span>(block[<span class="string">&quot;id&quot;</span>] == result[<span class="string">&quot;tool_use_id&quot;</span>])  <span class="comment"># True</span></span><br><span class="line"></span><br><span class="line">final_block = history[<span class="number">3</span>][<span class="string">&quot;content&quot;</span>][<span class="number">1</span>]     <span class="comment"># 第 4 条消息的文本块</span></span><br><span class="line"><span class="built_in">print</span>(final_block[<span class="string">&quot;text&quot;</span>])</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>实际 SDK 对象</th>
+<th>理解用字典</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>block.type</code></td>
+<td><code>block[&quot;type&quot;]</code></td>
+<td>内容块类型</td>
+</tr>
+<tr>
+<td><code>block.input[&quot;command&quot;]</code></td>
+<td><code>block[&quot;input&quot;][&quot;command&quot;]</code></td>
+<td>命令参数；SDK 对象里的 input 本身就是字典</td>
+</tr>
+<tr>
+<td><code>block.id</code></td>
+<td><code>block[&quot;id&quot;]</code></td>
+<td>工具调用 ID</td>
+</tr>
+<tr>
+<td><code>block.text</code></td>
+<td><code>block[&quot;text&quot;]</code></td>
+<td>text 类型的文本；其他类型不一定有此字段</td>
+</tr>
+</tbody></table>
+<p>本次日志共有 4 条消息、2 次模型响应和 1 次工具调用，对应内层正常完成两轮。<code>pwd &amp;&amp; ls</code> 是一个工具调用里的两个 Shell 命令，不是两个 ToolUseBlock。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">user：你是谁</span><br><span class="line">assistant：thinking + tool_use（bash / pwd &amp;&amp; ls）</span><br><span class="line">user：tool_result（同一个调用 ID / 工作目录和文件列表）</span><br><span class="line">assistant：thinking + text（最终回答）</span><br></pre></td></tr></table></figure>
+
+<p>日志前缀的时间、logger 名称 agent、级别 INFO、code.py:150 是程序日志元数据。日志没有完整 response 的 id、model、stop_reason、usage，也没有单独传入的 SYSTEM 和 TOOLS；不能据此编造模型版本、token 使用量或每轮具体停止原因。</p>
+<p>完整 SDK response 可在模型调用返回后观察 <code>response.id</code>、<code>response.model</code>、<code>response.content</code>、<code>response.stop_reason</code>、<code>response.usage</code>。工具调用 id 与 response.id 是不同层次的标识。</p>
+<h4 id="2-1-7-调试问题与推荐观察位置"><a href="#2-1-7-调试问题与推荐观察位置" class="headerlink" title="2.1.7 调试问题与推荐观察位置"></a>2.1.7 调试问题与推荐观察位置</h4><p>用户先前截图显示 PyCharm 在初始化时进入 IronPython 控制台兼容分支，触发 Python 2 的 exec 语法错误。会话检查发现运行目录为 s01_agent_loop，本地 code.py 抢先匹配了标准库 code；调试器需要的 InteractiveConsole &#x2F; InteractiveInterpreter 因而未能正常导入。</p>
+<p>已新增 <a href="../.run/s01-module.run.xml">s01-module 调试配置</a>：模块名 <code>s01_agent_loop.code</code>，工作目录为仓库根目录，使用项目 agent 解释器。助手已在该环境（Python 3.10.20）验证标准库 code 与 PyCharm 控制台模块可导入；未验证 IDE 实际断点连接。截图中的错误不是“断点没有命中”的充分原因描述，具体根因是模块命名与搜索路径冲突。</p>
+<p>参考：<a target="_blank" rel="noopener" href="https://docs.python.org/3/tutorial/modules.html#the-module-search-path">Python 模块搜索路径</a>。调试配置若移动或删除，应同步调整上面的链接。</p>
+<p>先选 s01-module 并输入简单任务。推荐断点：外层 history.append、模型返回后的 messages.append、if not tool_calls、run_bash 调用、工具结果写回。使用 Step Over 越过 SDK 调用；需要研究命令执行时再 Step Into 自己的 run_bash。断点停在某行通常意味着该行尚未执行，要观察 append 后的列表需再单步一次。</p>
+<p>课程“试一下”已核对：创建 hello.py、列出 Python 文件、查看 Git 分支三个 prompt。当前用户日志只覆盖身份提问中触发 pwd&#x2F;ls 的样例；hello.py 文件存在也不能替代其创建流程的运行证据，这三项仍待分别记录。</p>
+<h3 id="s02-Tool-Use"><a href="#s02-Tool-Use" class="headerlink" title="s02 Tool Use"></a>s02 Tool Use</h3><h4 id="2-2-1-本章解决什么问题与来源"><a href="#2-2-1-本章解决什么问题与来源" class="headerlink" title="2.2.1 本章解决什么问题与来源"></a>2.2.1 本章解决什么问题与来源</h4><p>s01 只有 bash，文件操作需要模型生成 Shell 命令；s02 增加四个专用工具，用名字映射到处理函数。模型提出结构化请求，宿主查表执行，工具结果继续进入原有 Agent Loop。</p>
+<ul>
+<li>本地事实来源：<a href="../s02_tool_use/README.zh.md">README.zh.md</a>、<a href="../s02_tool_use/code.py">code.py</a>、<a href="../s02_tool_use/images/tool-dispatch.svg">原教学图</a>。</li>
+<li>已有资料：<a href="../s02_tool_use/%E6%80%BB%E7%BB%93.md">s02 项目总结</a>仅作辅助，事实按源码复核；保留该文件，本次不覆盖。</li>
+<li>网页扩展：<a target="_blank" rel="noopener" href="https://learn.shareai.run/zh/s02/">s02 Tool Use</a>，本会话 2026-10-12 已检查；并发安全、连续分批位于“深入 CC 源码”，本地教学实现没有该调度器。</li>
+<li>基线：HEAD cafaacbc37e8dd293ea0d0a978e686219cc84301；s02 code.py 工作区已有本次会话添加的 run_glob 中文行尾注释，执行逻辑未改。</li>
+<li>阅读状态：已总结。实践状态：未记录 s02 的真实调用 Trace；不能仅凭 test.py 或总结.md 存在就标为已复现。</li>
+</ul>
+<h4 id="2-2-2-本地教学图与整体流程"><a href="#2-2-2-本地教学图与整体流程" class="headerlink" title="2.2.2 本地教学图与整体流程"></a>2.2.2 本地教学图与整体流程</h4><p><img src="/img/notes/learnclaude-01/local/ad70d6b8c5db-tool-dispatch.svg" alt="s02 本地教学图：工具分发与结果回写"></p>
+<p>图片直接引用本地课程 <code>s02_tool_use/images/tool-dispatch.svg</code>。重点看橙色 TOOL_HANDLERS 区域：通过工具名选择对应函数；左侧 tool_result 回路把执行结果追加到 messages。图中的五个工具是总量，新增的是四个专用文件工具；“循环不变”指保留模型 → 工具 → 结果的控制结构，不表示两个源码文件逐字相同。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">用户输入 → history → agent_loop</span><br><span class="line">  → 模型读取 SYSTEM、TOOLS 与 messages</span><br><span class="line">  → 保存完整 assistant 响应</span><br><span class="line">  → 按原顺序筛选 tool_use</span><br><span class="line">      无请求：return → 打印最终 text</span><br><span class="line">      有请求：逐个查 TOOL_HANDLERS</span><br><span class="line">          → handler(**block.input)</span><br><span class="line">          → 构造与 block.id 配对的 tool_result</span><br><span class="line">  → 整批 results 作为 user 消息写回 → 再调用模型</span><br></pre></td></tr></table></figure>
+
+<h4 id="2-2-3-工具定义、注册与执行"><a href="#2-2-3-工具定义、注册与执行" class="headerlink" title="2.2.3 工具定义、注册与执行"></a>2.2.3 工具定义、注册与执行</h4><table>
+<thead>
+<tr>
+<th>工具名</th>
+<th>本地函数</th>
+<th>主要参数</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bash</td>
+<td>run_bash</td>
+<td>command</td>
+<td>同步执行 Shell 命令，返回 stdout&#x2F;stderr 文本</td>
+</tr>
+<tr>
+<td>read_file</td>
+<td>run_read</td>
+<td>path、可选 limit</td>
+<td>读 UTF-8 文本；limit 控制返回行数</td>
+</tr>
+<tr>
+<td>write_file</td>
+<td>run_write</td>
+<td>path、content</td>
+<td>创建父目录，写入并覆盖文件内容</td>
+</tr>
+<tr>
+<td>edit_file</td>
+<td>run_edit</td>
+<td>path、old_text、new_text</td>
+<td>查找旧文本，只替换第一个匹配位置</td>
+</tr>
+<tr>
+<td>glob</td>
+<td>run_glob</td>
+<td>pattern</td>
+<td>匹配路径，过滤、去重、排序并限制展示数量</td>
+</tr>
+</tbody></table>
+<p><code>TOOLS</code> 是发给模型的能力描述（name、description、input_schema）；<code>TOOL_HANDLERS</code> 是本地工具名到函数对象的映射。加一个可运行工具需要实现函数、声明 schema 并注册映射；单加描述不会让工具自动执行。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">TOOL_HANDLERS = &#123;</span><br><span class="line">    <span class="string">&quot;bash&quot;</span>: run_bash,</span><br><span class="line">    <span class="string">&quot;read_file&quot;</span>: run_read,</span><br><span class="line">    <span class="string">&quot;write_file&quot;</span>: run_write,</span><br><span class="line">    <span class="string">&quot;edit_file&quot;</span>: run_edit,</span><br><span class="line">    <span class="string">&quot;glob&quot;</span>: run_glob,</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 当前源码的工具分发；以下为相关片段</span></span><br><span class="line">handler = TOOL_HANDLERS.get(block.name)</span><br><span class="line">output = handler(**block.<span class="built_in">input</span>) <span class="keyword">if</span> handler <span class="keyword">else</span> <span class="string">f&quot;Unknown: <span class="subst">&#123;block.name&#125;</span>&quot;</span></span><br><span class="line">results.append(&#123;</span><br><span class="line">    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>,</span><br><span class="line">    <span class="string">&quot;tool_use_id&quot;</span>: block.<span class="built_in">id</span>,</span><br><span class="line">    <span class="string">&quot;content&quot;</span>: output,</span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>例如 block.name 为 read_file，block.input 为 <code>&#123;&quot;path&quot;: &quot;README.md&quot;, &quot;limit&quot;: 20&#125;</code>，<code>**block.input</code> 就将字典展开成命名参数，相当于 <code>run_read(path=&quot;README.md&quot;, limit=20)</code>。注册表存的是函数对象，不是提前执行后的返回值。</p>
+<p>源码定位：WORKDIR 在 44 行，safe_path 在 81 行，run_glob 在 120 行，TOOLS 在 138 行，TOOL_HANDLERS 在 153 行，agent_loop 在 163 行，实际分发在 180–183 行。行号按本次检查记录，后续以符号搜索为准。</p>
+<p>架构思想是函数式 Dispatch Map &#x2F; Registry-like：模型输出名称，字典选择实现。它降低循环与具体工具的耦合，便于扩展；代价是工具描述与映射要保持一致，校验、权限和异常策略仍需明确。本实现没有工具类继承关系，使用原教学流程图表达，不伪造 UML 类。</p>
+<h4 id="2-2-4-提问：glob-有什么用"><a href="#2-2-4-提问：glob-有什么用" class="headerlink" title="2.2.4 提问：glob 有什么用"></a>2.2.4 提问：glob 有什么用</h4><p>glob 解决“符合模式的路径在哪里”，read_file 解决“文件里面写了什么”。它匹配路径而不是搜索文本内容；返回值可能包含匹配的目录，当前函数没有进一步调用 is_file。</p>
+<table>
+<thead>
+<tr>
+<th>pattern</th>
+<th>范围（相对于 WORKDIR）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>*.py</code></td>
+<td>当前这一层的 .py 路径</td>
+</tr>
+<tr>
+<td><code>src/*.py</code></td>
+<td>src 这一层的 .py 路径</td>
+</tr>
+<tr>
+<td><code>**/*.py</code></td>
+<td>当前目录及多层子目录的 .py 路径</td>
+</tr>
+<tr>
+<td><code>**/*logger*.py</code></td>
+<td>各层名称中带 logger 的 .py 路径</td>
+</tr>
+</tbody></table>
+<p><code>*</code> 匹配单个路径段内的字符；recursive&#x3D;True 让模式中的 <code>**</code> 能递归匹配。仅设置 recursive&#x3D;True 不会使 <code>*.py</code> 自动跨所有子目录。参考：<a target="_blank" rel="noopener" href="https://docs.python.org/3/library/glob.html">Python glob 文档</a>，本会话已核查。</p>
+<p>如果后一个工具参数需要依据找到的路径决定，正常过程是：模型请求 glob → 宿主返回路径 → 下一次模型调用看到结果 → 生成 read_file 请求。这属于跨模型回合的数据依赖。</p>
+<h4 id="2-2-5-提问：逐行理解-run-glob"><a href="#2-2-5-提问：逐行理解-run-glob" class="headerlink" title="2.2.5 提问：逐行理解 run_glob"></a>2.2.5 提问：逐行理解 run_glob</h4><p><a href="../s02_tool_use/code.py">本地函数</a>的每个代码行已添加中文行尾注释，本次会话已验证 Python 语法与修改前后的可执行 AST 一致；这项检查没有运行模型。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">run_glob</span>(<span class="params">pattern: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">    <span class="keyword">import</span> glob <span class="keyword">as</span> g</span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        matches = <span class="built_in">sorted</span>(&#123;</span><br><span class="line">            <span class="keyword">match</span> <span class="keyword">for</span> <span class="keyword">match</span> <span class="keyword">in</span> g.glob(</span><br><span class="line">                pattern, root_dir=WORKDIR, recursive=<span class="literal">True</span>)</span><br><span class="line">            <span class="keyword">if</span> (WORKDIR / <span class="keyword">match</span>).resolve().is_relative_to(WORKDIR)</span><br><span class="line">        &#125;)</span><br><span class="line">        shown = matches[:<span class="number">200</span>]</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">len</span>(matches) &gt; <span class="number">200</span>:</span><br><span class="line">            shown.append(<span class="string">&quot;... (more matches omitted; narrow the pattern)&quot;</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;\n&quot;</span>.join(shown) <span class="keyword">if</span> shown <span class="keyword">else</span> <span class="string">&quot;(no matches)&quot;</span></span><br><span class="line">    <span class="keyword">except</span> Exception <span class="keyword">as</span> e:</span><br><span class="line">        <span class="keyword">return</span> <span class="string">f&quot;Error: <span class="subst">&#123;e&#125;</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>代码 &#x2F; 语法</th>
+<th>含义与边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>pattern: str、→ str</td>
+<td>参数和返回类型提示，不自动执行运行时类型校验</td>
+</tr>
+<tr>
+<td>import glob as g</td>
+<td>模块别名；g.glob 是标准库函数</td>
+</tr>
+<tr>
+<td>root_dir&#x3D;WORKDIR</td>
+<td>相对模式从启动时工作目录查找，不保证所有输入都被限制在该目录</td>
+</tr>
+<tr>
+<td>集合推导式 <code>&#123;match for ... if ...&#125;</code></td>
+<td>遍历匹配结果，保留满足条件的路径并去重</td>
+</tr>
+<tr>
+<td>WORKDIR &#x2F; match</td>
+<td>Path 的路径拼接运算；绝对路径右操作数会覆盖前面的目录</td>
+</tr>
+<tr>
+<td>resolve()</td>
+<td>解析绝对路径、.. 与符号链接，用于后面的路径位置检查</td>
+</tr>
+<tr>
+<td>is_relative_to(WORKDIR)</td>
+<td>检查解析后的路径等于或位于工作目录之下</td>
+</tr>
+<tr>
+<td>sorted(…)</td>
+<td>按路径字符串排序，返回列表</td>
+</tr>
+<tr>
+<td>matches[:200]</td>
+<td>新建前 200 条的展示列表，不限制完整搜索量</td>
+</tr>
+<tr>
+<td>shown.append(…)</td>
+<td>超过 200 条时加截断提示，完整 matches 不受影响</td>
+</tr>
+<tr>
+<td>join(shown) if shown else …</td>
+<td>非空则以换行拼接，空列表则返回无匹配提示</td>
+</tr>
+<tr>
+<td>except Exception as e</td>
+<td>将传播出来的普通异常转成 Error 字符串工具结果</td>
+</tr>
+</tbody></table>
+<p>集合推导式可展开成下面的等价理解片段：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">raw_matches = g.glob(pattern, root_dir=WORKDIR, recursive=<span class="literal">True</span>)</span><br><span class="line">unique_matches = <span class="built_in">set</span>()</span><br><span class="line"><span class="keyword">for</span> <span class="keyword">match</span> <span class="keyword">in</span> raw_matches:</span><br><span class="line">    full_path = (WORKDIR / <span class="keyword">match</span>).resolve()</span><br><span class="line">    <span class="keyword">if</span> full_path.is_relative_to(WORKDIR):</span><br><span class="line">        unique_matches.add(<span class="keyword">match</span>)</span><br><span class="line">matches = <span class="built_in">sorted</span>(unique_matches)</span><br></pre></td></tr></table></figure>
+
+<p>返回的是原 match 字符串，full_path 只用于检查。路径过滤发生在 glob 扫描之后，因此不等于扫描前的沙箱限制。glob 也可能在内部忽略扫描错误，不能假定所有目录访问问题都会进入该 except。</p>
+<h4 id="2-2-6-提问：模型返回有顺序，为什么还讨论并发"><a href="#2-2-6-提问：模型返回有顺序，为什么还讨论并发" class="headerlink" title="2.2.6 提问：模型返回有顺序，为什么还讨论并发"></a>2.2.6 提问：模型返回有顺序，为什么还讨论并发</h4><p>三个层次需要分开：模型返回有顺序的请求列表；TOOL_HANDLERS 选择执行函数；宿主执行器决定是否同步等待。本地列表筛选保留原顺序，for 循环中的同步 handler 返回后才开始下一个。</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一次响应返回多个 tool_use</td>
+<td>多请求，不表示已执行或已并发</td>
+</tr>
+<tr>
+<td>read A、read B，文件稳定且互不依赖</td>
+<td>可考虑重叠执行，减少 I&#x2F;O 等待</td>
+</tr>
+<tr>
+<td>write B 后 read B</td>
+<td>读取应等待写入完成，保留顺序</td>
+</tr>
+<tr>
+<td>两次修改同一文件</td>
+<td>需要避免覆盖和读改写竞争，通常串行</td>
+</tr>
+<tr>
+<td>后续参数依赖前一个结果</td>
+<td>通常先反馈结果，再由下一轮模型生成请求</td>
+</tr>
+</tbody></table>
+<p>有列表顺序不意味着每一项都有业务依赖，但也不能将模型的排列当作完整依赖声明。串行是当前课程的保守实现；并发是宿主增加的调度优化，既不增加模型调用，也不等于多 Agent。</p>
+<h4 id="2-2-7-提问：isConcurrencySafe-与连续分区算法"><a href="#2-2-7-提问：isConcurrencySafe-与连续分区算法" class="headerlink" title="2.2.7 提问：isConcurrencySafe 与连续分区算法"></a>2.2.7 提问：isConcurrencySafe 与连续分区算法</h4><p>网页附录描述按具体输入判断并发安全，再将连续安全调用分批。此机制没有进入当前本地 s02 Python 实现。并发安全关注共享资源、操作行为与依赖，不等同只读性，也不替代权限检查。</p>
+<p>同样是 bash，ls、rm、<code>ls &amp;&amp; rm x</code> 行为不同；不能只按工具名或命令前缀认定安全。不同任务记录的写入，在独立 ID 与共享状态同步等条件满足时也可能并发；不能由“写不同文件”直接推导所有写操作安全。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">原始请求：[read A, read B, glob *.py, bash rm x, read C]</span><br><span class="line">                ↓ 按顺序扫描</span><br><span class="line">batch 1（安全批次）：read A、read B、glob 并发</span><br><span class="line">                ↓ 等该批完成</span><br><span class="line">batch 2（单独批次）：bash rm x</span><br><span class="line">                ↓ 等该批完成</span><br><span class="line">batch 3（安全批次）：read C，只有一个调用</span><br></pre></td></tr></table></figure>
+
+<p>分区不是先收集全部读操作再处理写操作。安全调用仅与紧邻的最后一个安全批次合并；非安全调用各自新建一个批次，形成顺序边界。下面是自行改写的教学等价示意，不是 TS 原文，也不执行工具：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">partition_tool_calls</span>(<span class="params">tool_calls, is_safe</span>):</span><br><span class="line">    batches = []</span><br><span class="line">    <span class="keyword">for</span> call <span class="keyword">in</span> tool_calls:</span><br><span class="line">        safe = is_safe(call)</span><br><span class="line">        <span class="keyword">if</span> safe <span class="keyword">and</span> batches <span class="keyword">and</span> batches[-<span class="number">1</span>][<span class="string">&quot;parallel&quot;</span>]:</span><br><span class="line">            batches[-<span class="number">1</span>][<span class="string">&quot;calls&quot;</span>].append(call)</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            batches.append(&#123;<span class="string">&quot;parallel&quot;</span>: safe, <span class="string">&quot;calls&quot;</span>: [call]&#125;)</span><br><span class="line">    <span class="keyword">return</span> batches</span><br></pre></td></tr></table></figure>
+
+<p>这是按顺序线性扫描的批次划分。执行器另行控制批内并发上限、批间等待、异常与结果配对；完成顺序可能不同，tool_use_id 必须正确关联原请求。若用 asyncio.to_thread 配合同步工具，gather 可汇总结果；仅添加 async 关键字不会自动使阻塞函数并发。参考：<a target="_blank" rel="noopener" href="https://docs.python.org/3/library/asyncio-task.html">Python asyncio 文档</a>。并发示例与性能数字未实际测量。</p>
+<h4 id="2-2-8-提问：教程引用的-CC-TypeScript-文件在哪里"><a href="#2-2-8-提问：教程引用的-CC-TypeScript-文件在哪里" class="headerlink" title="2.2.8 提问：教程引用的 CC TypeScript 文件在哪里"></a>2.2.8 提问：教程引用的 CC TypeScript 文件在哪里</h4><p>本次会话已检查本地仓库，未找到 toolOrchestration.ts；本地 s02 教学代码是 Python。2026-10-12 的网页核查找到第三方仓库的同名文件，但教程没有标明仓库和 commit，不能确认其引用的是同一份快照。</p>
+<table>
+<thead>
+<tr>
+<th>链接</th>
+<th>定位 &#x2F; 阅读内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/anthropics/claude-code">官方 anthropics&#x2F;claude-code</a></td>
+<td>当前公开仓库没有所述完整核心 TypeScript 文件</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/codeaashu/claude-code">第三方 codeaashu&#x2F;claude-code</a></td>
+<td>README 自称保存泄露源码，不是官方发布的开源核心实现</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/codeaashu/claude-code/blob/main/src/services/tools/toolOrchestration.ts">第三方 toolOrchestration.ts</a></td>
+<td>本会话已读到相同分区机制；阅读时搜索函数名，不固定使用截图行号</td>
+</tr>
+</tbody></table>
+<p>该文件的分区函数会先检查输入 schema，安全判断失败或抛异常时按非安全处理。阅读顺序可用 partitionToolCalls（分批）→ runTools（逐批调度）→ runToolsConcurrently &#x2F; runToolsSerially（执行）。这些是快照中读到的实现，不证明当前 Claude Code 产品完全保持相同行为。</p>
+<h4 id="2-2-9-课程练习、源码边界与自测"><a href="#2-2-9-课程练习、源码边界与自测" class="headerlink" title="2.2.9 课程练习、源码边界与自测"></a>2.2.9 课程练习、源码边界与自测</h4><p>本地 README 的四个“试一下”已核对，以下均待补运行证据：</p>
+<table>
+<thead>
+<tr>
+<th>课程练习</th>
+<th>观察重点</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读取 README.md，解释项目</td>
+<td>read_file 的参数、结果与下一轮回答</td>
+<td>待记录</td>
+</tr>
+<tr>
+<td>创建 test.py，再读回</td>
+<td>写读先后顺序、两个调用 ID 与结果</td>
+<td>待记录</td>
+</tr>
+<tr>
+<td>查找目录中的 Python 文件</td>
+<td>glob 模式、结果及范围</td>
+<td>待记录</td>
+</tr>
+<tr>
+<td>读 README 与 requirements，再创建总结文件</td>
+<td>独立读请求和结果反馈后的写入决策</td>
+<td>待记录</td>
+</tr>
+</tbody></table>
+<p>源码边界：read&#x2F;write&#x2F;edit 使用 safe_path；glob 对返回路径单独过滤；Shell 不受同一套路径限制。README 及已有自动总结中的“rm -rf &#x2F; 仍可执行”与当前源码字面不一致：当前 run_bash 的危险字符串列表会拦截该字符串，但不能据此视为完整权限系统或沙箱。</p>
+<p>其他边界：input_schema 描述工具参数，当前本地 handler 前没有独立的严格 schema 验证；错误参数展开可能在进入工具函数前抛 TypeError。未知名称会成为 Unknown 字符串。read_file 的 limit 限制返回行数，但先读取全文；write_file 输出中的 bytes 实际使用 len(content)，对中文并非 UTF-8 字节数。这里只记录事实，本次不修改功能。</p>
+<p>自测题为本次自拟：</p>
+<ol>
+<li>TOOLS 与 TOOL_HANDLERS 分别面向谁？答题思路：前者描述模型可请求的能力，后者把名字连接到本地函数。</li>
+<li>为什么是 handler(**block.input)？答题思路：输入字典展开成命名参数，键名必须与函数参数匹配。</li>
+<li>glob 与 read_file 有何区别？答题思路：查找路径与读取内容；后续调用可能依赖查找结果。</li>
+<li>recursive&#x3D;True 为什么不使 *.py 搜索所有子目录？答题思路：递归模式需要 **；普通 * 不跨路径分隔符。</li>
+<li>sorted({ … })、matches[:200] 与 join 分别做什么？答题思路：去重排序、限制展示、新行拼接为工具结果。</li>
+<li>多个 tool_use 是否表示并发？答题思路：只表示多个请求，本地同步 for 决定串行执行。</li>
+<li>为什么 read C 不能随意跨过中间写操作？答题思路：连续分批保留顺序边界，防止改变可观察语义。</li>
+<li>isConcurrencySafe 为 true 是否表示操作已获授权？答题思路：并发调度与权限是独立判断。</li>
+<li>教程行号能否当作官方最新源码位置？答题思路：需要仓库、commit 与版本依据；当前只能确认第三方快照中的相同机制。</li>
+</ol>
+<ul>
+<li><input disabled="" type="checkbox"> 对照教学图说明工具请求如何查表分发并回写。</li>
+<li><input disabled="" type="checkbox"> 自己解释 run_glob 的推导式与路径边界。</li>
+<li><input disabled="" type="checkbox"> 记录一个实际多工具调用的 Trace 和 ID 配对。</li>
+<li><input disabled="" type="checkbox"> 在一次性目录修改一个自制工具，记录参数错误或工具失败。</li>
+<li><input disabled="" type="checkbox"> 手工推演连续分批；实际并发实现作为后续拓展。</li>
+</ul>
+<h2 id="3-阅读时先回答的问题"><a href="#3-阅读时先回答的问题" class="headerlink" title="3. 阅读时先回答的问题"></a>3. 阅读时先回答的问题</h2><ol>
+<li>模型输出工具参数，为什么不等于工具已经执行成功？</li>
+<li>tool_use 与 tool_result 怎样通过 ID 配对？多次工具调用的结果怎样写回？</li>
+<li>本地循环检查工具块，网页版示例检查 stop_reason：本地实现怎样处理没有工具调用的响应？</li>
+</ol>
+<h2 id="4-实验计划与证据"><a href="#4-实验计划与证据" class="headerlink" title="4. 实验计划与证据"></a>4. 实验计划与证据</h2><p>以下均为待运行方案；实际实验采用 AGENTS.md 的记录字段，逐项保存环境、命令、输入、状态变化、结果与失败分析。</p>
+<ol>
+<li>原示例：在一次性目录创建并读取一个测试文件，记录每轮消息与工具结果。</li>
+<li>修改：自行增加一个只读的文件统计工具，并为循环加入可配置轮次上限。</li>
+<li>失败：文件不存在、工具参数不合法或命令超时，观察实际返回与后续行为；先读实现再判断。</li>
+</ol>
+<h3 id="已观察记录：身份提问触发-bash"><a href="#已观察记录：身份提问触发-bash" class="headerlink" title="已观察记录：身份提问触发 bash"></a>已观察记录：身份提问触发 bash</h3><ul>
+<li>状态：用户提供日志，已观察；助手未重新调用模型。</li>
+<li>日期：2026-10-12 16:43:49,144 +08:00；时区按本会话客户端时间记录，原日志没有显式时区字段。</li>
+<li>入口：s01_agent_loop&#x2F;code.py；日志打印位置为当时的 150 行。</li>
+<li>本次源码 HEAD：cafaacbc37e8dd293ea0d0a978e686219cc84301，工作区含用户日志改动；该 HEAD 是总结时基线，不假定为用户运行瞬间的 commit。</li>
+<li>环境：会话检查的 PyCharm 项目解释器为 agent &#x2F; Python 3.10.20，SDK 为 anthropic 1.4.0；用户日志本身未包含环境版本。</li>
+<li>Provider &#x2F; 模型 &#x2F; 启动命令：日志未提供，未确认；不因回答自称 Claude Code 风格就判断实际模型身份。</li>
+<li>输入：你是谁。</li>
+<li>实际工具：bash，参数 command 为 pwd &amp;&amp; ls。</li>
+<li>实际结果：返回工作目录与文件列表；随后第二次模型响应给出最终回答。</li>
+<li>状态变化与完整内容：见 2.1.6 的完整字典；调用 ID 与结果 ID 一致。</li>
+<li>命令退出码、token、时延和费用：这份日志未提供。</li>
+<li>修改实验 &#x2F; 异常场景：自制工具、轮次上限、超时等尚未运行。</li>
+<li>工程启发：简单提问也可能触发工具调用；是否调用由当前模型响应及请求配置决定。需要从实际内容块判断，不能预设每个身份问题都会执行命令。</li>
+</ul>
+<h3 id="后续实验"><a href="#后续实验" class="headerlink" title="后续实验"></a>后续实验</h3><p>前面的三个方案保持待运行。下一次可选择一个只读任务，在断点和日志中核对每次 append 前后的消息长度，再补充命令退出码与错误场景。</p>
+<h2 id="5-工程边界与-HelloAgents-对照"><a href="#5-工程边界与-HelloAgents-对照" class="headerlink" title="5. 工程边界与 HelloAgents 对照"></a>5. 工程边界与 HelloAgents 对照</h2><ul>
+<li>阅读前需注意的课程边界：s01 的最小 Shell 实现和字符串拒绝列表只能用于理解机制；路径校验的覆盖范围需要对照每个工具检查。</li>
+<li>工程迁移方向（建议）：业务工具要明确参数、输出和失败语义；模型提出意图，宿主负责校验与执行。</li>
+<li>HelloAgents 对照：待回查已有笔记，链接相关概念，重点补充本课程的实现差异。</li>
+<li>架构思想（s01）：感知结果 → 决策 → 行动 → 反馈的运行时循环。模型生成工具请求，宿主控制执行与消息写回，位置是 agent_loop 与 run_bash；收益是控制流简洁，代价是历史持续增长、失败处理有限、缺少总预算和目标验收。本实现以函数与消息为主，使用流程图表达，不伪造类图。</li>
+<li>架构思想（s02）：TOOLS 声明能力、TOOL_HANDLERS 注册函数、agent_loop 查表分发；收益是扩展工具时少改控制流，代价是描述与实现同步维护，校验、权限、错误处理需要单独设计。详见 2.2.3。</li>
+</ul>
+<h2 id="6-总结、验收与自测"><a href="#6-总结、验收与自测" class="headerlink" title="6. 总结、验收与自测"></a>6. 总结、验收与自测</h2><table>
+<thead>
+<tr>
+<th>已总结知识</th>
+<th>本次结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两个循环</td>
+<td>外层接收新任务，内层为当前任务反复调用模型；return 返回调用方，break 结束外层</td>
+</tr>
+<tr>
+<td>共享历史</td>
+<td>history 与 messages 指向同一列表，append 原地修改；results 每轮重新创建</td>
+</tr>
+<tr>
+<td>内容块</td>
+<td>block 是遍历变量，type 决定块类型；对象属性与字典下标要区分</td>
+</tr>
+<tr>
+<td>行动与反馈</td>
+<td>tool_use 是请求，run_bash 执行，tool_result 按 ID 关联并写回</td>
+</tr>
+<tr>
+<td>证据范围</td>
+<td>本例证明一次工具闭环已观察到，不证明全部实验或目标可靠验收已完成</td>
+</tr>
+<tr>
+<td>工具分发</td>
+<td>schema 描述能力，映射选择函数，<code>**block.input</code> 展开命名参数，本地仍同步执行</td>
+</tr>
+<tr>
+<td>glob</td>
+<td>按模式查路径，过滤、去重、排序、最多展示 200 条；不读取正文，也不限制扫描量</td>
+</tr>
+<tr>
+<td>顺序与依赖</td>
+<td>模型返回有序列表，宿主决定调度；独立请求可重叠，有依赖的操作保留顺序</td>
+</tr>
+<tr>
+<td>连续分批</td>
+<td>只合并紧邻的并发安全调用，非安全调用各自成批，分区与执行分开</td>
+</tr>
+<tr>
+<td>图与版本</td>
+<td>s02 原教学 SVG 直接引用；网页 TS 算法是扩展，第三方快照不是官方最新实现证明</td>
+</tr>
+</tbody></table>
+<p>以下是用户掌握与实践验收清单，保留未勾选以便亲自验证：</p>
+<ul>
+<li><input disabled="" type="checkbox"> 画出用户 → 模型 → 工具 → 结果 → 模型的循环。</li>
+<li><input disabled="" type="checkbox"> 独立写出工具分发并实际调用一个自制工具。</li>
+<li><input disabled="" type="checkbox"> 用真实记录解释继续、停止与工具失败的区别。</li>
+</ul>
+<p>s02 的逐项掌握清单与自测答案见 2.2.9；已总结不等于所有实践验收项已完成。</p>
+<p>自测题为本分类自拟，未冒充官方习题：</p>
+<ol>
+<li>模型输出工具参数，为什么不等于工具已经执行成功？答题思路：模型只返回请求；宿主调用 run_bash 后才得到实际结果，错误信息也需要写回。</li>
+<li>tool_use 与 tool_result 怎样通过 ID 配对？多次工具调用的结果怎样写回？答题思路：block.id 对应 tool_use_id；本轮每个请求生成一个结果，results 整批追加为 user 消息。</li>
+<li>本地循环检查工具块，网页版示例检查 stop_reason：本地实现怎样处理没有工具调用的响应？答题思路：tool_calls 为空便 return；入口只打印最终响应中的 text，不独立验证目标。</li>
+<li>为什么 messages.append 会改变 history？答题思路：二者引用同一个列表；结合模型请求与工具结果的追加位置解释。</li>
+<li>block 是工具、消息还是内容块？答题思路：它是遍历到的一个内容块变量，需检查 type；一个 assistant 消息可以包含多个块。</li>
+<li>日志里的四条消息对应几次模型调用？答题思路：两条 assistant 响应对应两次调用，中间的 user&#x2F;tool_result 由程序构造。</li>
+<li>为什么不能从这份 history 读取模型版本和 token 用量？答题思路：代码只保存 role 与 response.content，完整 response 的 model 和 usage 未进入日志。</li>
+</ol>
+<h2 id="7-TODO-与会话交接"><a href="#7-TODO-与会话交接" class="headerlink" title="7. TODO 与会话交接"></a>7. TODO 与会话交接</h2><ul>
+<li>最后学习位置：s02 的 TOOLS &#x2F; TOOL_HANDLERS &#x2F; agent_loop &#x2F; run_glob；s01 的双循环、完整日志字典与 PNG 已保留。</li>
+<li>本次完成：总结 s02 与全部相关提问，直接嵌入本地 tool-dispatch.svg，补充 schema、参数展开、glob、串行&#x2F;并发、分批与 TS 来源、自测及课程练习；README 已加入本地教学图片规则。</li>
+<li>已验证证据：s01 用户日志与调试器导入检查来自前次会话；s02 的 glob 注释已做语法与 AST 一致性检查，当前源码与 SVG 关系已静态核对。本轮未运行模型、Shell 工具或课程示例。</li>
+<li>当前问题：实际 Provider&#x2F;模型、token、退出码未记录；s02 的真实 Trace、自制工具、并发实现和失败场景仍待实验。</li>
+<li>下次第一步：运行一个 s02 只读任务，记录 glob 或双读取的 handler、block.input、tool_use_id 与结果；补完实践后进入 s03。</li>
+<li>需要用户补充：无；实际运行时若配置不齐再按需处理。</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://youcyt.ltd">cyt</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://youcyt.ltd/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html">https://youcyt.ltd/post/agent/learnclaude-code/01-Agent循环与工具调用.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://youcyt.ltd" target="_blank">cyt的笔记屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/Claude-Code/">Claude Code</a><a class="post-meta__tags" href="/tags/Agent-%E5%BE%AA%E7%8E%AF/">Agent 循环</a></div><div class="post-share"><div class="social-share" data-image="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img class="cover" src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">上下文压缩与长期记忆</div></div><div class="info-2"><div class="info-item-1">上下文压缩与长期记忆 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-21 19:51:57 +08:00状态：s08 &#x2F; s09 阅读与问答已总结；实践验收待补实践状态：未记录课程运行证据；已有 s08 三张算法图，s09 中文注释通过静态一致性检查学习优先级：重点深入说明：按知识主线、星级重点、提问索引和三道复习题整理；保留全部教学图、源码定位与数据案例  星级只表示复习优先级，不代表掌握程度：★★★★★ 核心主线，需能解释并推演；★★★★ 重要机制与边界；★★★ 辅助函数 &#x2F; 调试；★★ 图示与背景；★ 术语查阅。每个标题最多五颗。 复习时先看本表，再按需进入逐函数说明与完整案例：    重点 记住的一句话 对应位置    ★★★★★ 压缩主线 L3 → L1 → 条件成立时 L2 → fit → L4；先本地保存与缩短，最后才调用模型摘要 2.1.3   ★★★★★ 裁剪与配对 调整头尾切点，避免把相邻的工具请求和结果拆开；50 条不是调整后的硬上限 2.1.8   ★★★★★ micro 数据 results ...</div></div></div></a><a class="pagination-related" href="/post/agent/langchain/02-RAG%E5%BC%80%E5%8F%91.html" title="RAG 开发：检索增强生成与知识库实践"><img class="cover" src="/img/notes/langchain-notes-02/local/7b750b74eab6-image-20260921171406630.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">RAG 开发：检索增强生成与知识库实践</div></div><div class="info-2"><div class="info-item-1"> 创建时间：2026-09-21 17:14:06 +08:00更新时间：2026-09-22 18:20:00 +08:00来源：视频截图 assets/、本次学习问答、LangChain 官方 Python 文档、LangChain API Reference、百炼 Embedding 文档状态：已总结（代码示例均未运行；涉及模型调用会产生外部 API 请求）  介绍LLM的问题 理解总结：为什么需要 RAGLLM 的知识来自训练数据，存在知识截止、私有资料不可见、回答难以追溯来源，以及可能幻觉等问题。RAG（Retrieval-Augmented Generation，检索增强生成）不直接依赖模型“记住”所有事实，而是在回答前从外部知识库检索相关内容，把命中的文本作为上下文交给模型。 它解决的是“回答时补充可靠、可更新的上下文”，不是训练或微调模型。检索不到正确资料、文档切分不合理、Embedding 不适配领域时，RAG 仍可能回答错误。 工作流程图 两个阶段12345离线建库（相对低频）原始文档 → 清洗 / 切块 → 文档向量化 → 写入向量数据库在线问答（每次提问）...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img class="cover" src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">上下文压缩与长期记忆</div></div><div class="info-2"><div class="info-item-1">上下文压缩与长期记忆 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-21 19:51:57 +08:00状态：s08 &#x2F; s09 阅读与问答已总结；实践验收待补实践状态：未记录课程运行证据；已有 s08 三张算法图，s09 中文注释通过静态一致性检查学习优先级：重点深入说明：按知识主线、星级重点、提问索引和三道复习题整理；保留全部教学图、源码定位与数据案例  星级只表示复习优先级，不代表掌握程度：★★★★★ 核心主线，需能解释并推演；★★★★ 重要机制与边界；★★★ 辅助函数 &#x2F; 调试；★★ 图示与背景；★ 术语查阅。每个标题最多五颗。 复习时先看本表，再按需进入逐函数说明与完整案例：    重点 记住的一句话 对应位置    ★★★★★ 压缩主线 L3 → L1 → 条件成立时 L2 → fit → L4；先本地保存与缩短，最后才调用模型摘要 2.1.3   ★★★★★ 裁剪与配对 调整头尾切点，避免把相邻的工具请求和结果拆开；50 条不是调整后的硬上限 2.1.8   ★★★★★ micro 数据 results ...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img class="cover" src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">权限控制与生命周期 Hooks</div></div><div class="info-2"><div class="info-item-1">权限控制与生命周期 Hooks 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-12 21:01:56 +08:00状态：s03 &#x2F; s04 已总结；实践待补证据实践状态：未记录运行证据（助手本轮未运行课程；用户 Trace 待补）学习优先级：重点深入说明：按本地源码合并 s03 &#x2F; s04 问答并引用课程原图；静态阅读与运行复现分别记录  1. 本分类目标与来源目标：权限判断的顺序、允许&#x2F;拒绝&#x2F;询问以及执行边界；权限与日志怎样挂在生命周期位置。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次检查：2026-10-12，HEAD 为 cafaacbc37e8dd293ea0d0a978e686219cc84301；以下按当前工作区 s03_permission&#x2F;code.py 与 s04_hooks&#x2F;code.py 分析，包含本地修改，行号仅辅助定位。 s03 来源：本地中文教程、实现、本...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img class="cover" src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">计划、子 Agent 与技能加载</div></div><div class="info-2"><div class="info-item-1">计划、子 Agent 与技能加载 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-13 19:48:17 +08:00状态：s05 &#x2F; s07 已总结；s06 问答已整理实践状态：s07 已观察空目录负例，修复后加载全文待验证；其他实验待补学习优先级：理解后进行小实验说明：保留 s05 &#x2F; s06 内容；s07 已合并函数协作、内存与上下文、索引方案、路径修复及图示差异  1. 本分类目标与来源目标：清单状态、约束与模型执行计划的关系；独立消息上下文、返回结果与共享工作目录；目录注入、完整正文加载与上下文开销。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 s05 本次核对：2026-10-13，HEAD 为 02bc90d59c29702e373724f35fe5ff1e117f1401；依据当前工作区的中文 README 和 code.py（含用户修改）。以下行号仅辅助定位，以符号名为准。 本章问答来源：本会话中的字典取值、To...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/06-%E5%AE%9A%E6%97%B6%E8%B0%83%E5%BA%A6%E4%B8%8E%E5%A4%9AAgent%E5%8D%8F%E4%BD%9C.html" title="定时调度与多 Agent 协作"><img class="cover" src="/img/notes/learnclaude-06/local/4607e98ff7a8-cron-scheduler-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">定时调度与多 Agent 协作</div></div><div class="info-2"><div class="info-item-1">定时调度与多 Agent 协作 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-26 20:02:20 +08:00状态：s12 学习中，源码注释与细化流程图已补；s13 学习中，注释、协作流程图、协议图与用户问答已补实践状态：未运行学习优先级：第一轮概览，深入实践后置说明：s12 调度交付与恢复、s13 组队 &#x2F; 队友循环 &#x2F; 消息投递 &#x2F; 控制协议已静态整理；本分类尚无运行复现证据  1. 本分类目标与来源目标：到期入队、交付、持久化与宿主运行边界；消息通信、原子认领、控制协议与任务绑定工作区。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次核对：2026-10-26，本地 HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据 s12 &#x2F; s13 的 code.py、中文 README、s06 子 Agent 实现与用户提供截图，图示细节以本地源码为准。未读取网...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/05-%E4%BB%BB%E5%8A%A1%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%90%8E%E5%8F%B0%E6%89%A7%E8%A1%8C.html" title="任务系统与后台执行"><img class="cover" src="/img/notes/learnclaude-05/local/cd3e0d5e1e8d-task-system-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">任务系统与后台执行</div></div><div class="info-2"><div class="info-item-1">任务系统与后台执行 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-22 20:05:03 +08:00状态：s10 &#x2F; s11 学习中，类关系、后台执行时序与当前问答已静态整理实践状态：未运行学习优先级：重点深入说明：s10 已补类图；s11 已补中文注释、启动时序图与线程 &#x2F; 锁 &#x2F; global 问答；均无真实课程运行证据  1. 本分类目标与来源目标：稳定 ID、依赖、状态与持久化；启动 ID、后台执行、完成队列和结果注入。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次核对：2026-10-22，HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据本地 s10&#x2F;code.py 与中文 README，静态核对对象关系、依赖检查和工具入口。 网页辅助：教程入口，按主题查找对应页，记录实际页面 URL 与日期；不照搬网页版编号。     本地章节 阅读材料 实现...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/07-MCP%E6%8E%A5%E5%85%A5%E4%B8%8EHarness%E9%9B%86%E6%88%90.html" title="MCP 接入与 Harness 集成"><img class="cover" src="/img/notes/learnclaude-07/local/6fc7bea53fa9-s14-mcp-runtime-flow.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">MCP 接入与 Harness 集成</div></div><div class="info-2"><div class="info-item-1">MCP 接入与 Harness 集成 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-11-02 17:19:58 +08:00状态：s14 学习中，核心行尾注释、MCP 流程图与用户问答已补；s15 待读实践状态：未运行学习优先级：重点读接入与集成路径说明：已静态整理工具发现、动态组装、模型选择、宿主分发与结果写回；尚无课程运行证据  1. 本分类目标与来源目标：发现、命名、动态工具池与宿主策略；多种机制在模型调用与工具执行前后的接入位置。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本轮核对：2026-11-02，本地 HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据 s14&#x2F;code.py、本地中文 README 与 s07 的 SkillLoader.load，静态核对问答和图示。此前 2026-10-26 的源码注释校验证据保留；本轮不运行课程。 网页辅助：教程入口，按主题查找对应页，记录...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">cyt</div><div class="author-info-description">归途也还可爱</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/yigeyouzia" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://blog.csdn.net/c_cjwkwjsnsj" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=1793402316&amp;website=www.oicqzone.com" target="_blank" title="QQ"><i class="fab fa-qq"></i></a><a class="social-icon" href="mailto:1793402316@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Agent-%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8"><span class="toc-number">1.</span> <span class="toc-text">Agent 循环与工具调用</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%9C%AC%E5%88%86%E7%B1%BB%E7%9B%AE%E6%A0%87%E4%B8%8E%E6%9D%A5%E6%BA%90"><span class="toc-number">1.1.</span> <span class="toc-text">1. 本分类目标与来源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%80%90%E7%AB%A0%E5%AD%A6%E4%B9%A0%E5%8C%BA"><span class="toc-number">1.2.</span> <span class="toc-text">2. 逐章学习区</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#s01-Agent-Loop"><span class="toc-number">1.2.1.</span> <span class="toc-text">s01 Agent Loop</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-1-%E6%80%8E%E6%A0%B7%E5%BC%80%E5%A7%8B%E8%AF%BB%E6%BA%90%E7%A0%81"><span class="toc-number">1.2.1.1.</span> <span class="toc-text">2.1.1 怎样开始读源码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%89%E4%B8%A4%E4%B8%AA-while-True"><span class="toc-number">1.2.1.2.</span> <span class="toc-text">2.1.2 为什么有两个 while True</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-3-history-%E4%B8%8E-messages-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%83%BD%E5%9C%A8%E5%8F%98"><span class="toc-number">1.2.1.3.</span> <span class="toc-text">2.1.3 history 与 messages 为什么都在变</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-4-%E6%A0%B8%E5%BF%83%E8%B0%83%E7%94%A8%E9%93%BE%E4%B8%8E%E4%BA%94%E4%B8%AA%E4%BB%A3%E7%A0%81%E4%BD%8D%E7%BD%AE"><span class="toc-number">1.2.1.4.</span> <span class="toc-text">2.1.4 核心调用链与五个代码位置</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-5-block-%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">1.2.1.5.</span> <span class="toc-text">2.1.5 block 到底是什么</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-6-%E7%9C%9F%E5%AE%9E%E6%97%A5%E5%BF%97%EF%BC%9A%E7%BB%9F%E4%B8%80%E6%95%B4%E7%90%86%E4%B8%BA%E4%B8%80%E4%B8%AA%E5%AE%8C%E6%95%B4%E5%B5%8C%E5%A5%97%E5%AD%97%E5%85%B8"><span class="toc-number">1.2.1.6.</span> <span class="toc-text">2.1.6 真实日志：统一整理为一个完整嵌套字典</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-7-%E8%B0%83%E8%AF%95%E9%97%AE%E9%A2%98%E4%B8%8E%E6%8E%A8%E8%8D%90%E8%A7%82%E5%AF%9F%E4%BD%8D%E7%BD%AE"><span class="toc-number">1.2.1.7.</span> <span class="toc-text">2.1.7 调试问题与推荐观察位置</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#s02-Tool-Use"><span class="toc-number">1.2.2.</span> <span class="toc-text">s02 Tool Use</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-1-%E6%9C%AC%E7%AB%A0%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98%E4%B8%8E%E6%9D%A5%E6%BA%90"><span class="toc-number">1.2.2.1.</span> <span class="toc-text">2.2.1 本章解决什么问题与来源</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-2-%E6%9C%AC%E5%9C%B0%E6%95%99%E5%AD%A6%E5%9B%BE%E4%B8%8E%E6%95%B4%E4%BD%93%E6%B5%81%E7%A8%8B"><span class="toc-number">1.2.2.2.</span> <span class="toc-text">2.2.2 本地教学图与整体流程</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-3-%E5%B7%A5%E5%85%B7%E5%AE%9A%E4%B9%89%E3%80%81%E6%B3%A8%E5%86%8C%E4%B8%8E%E6%89%A7%E8%A1%8C"><span class="toc-number">1.2.2.3.</span> <span class="toc-text">2.2.3 工具定义、注册与执行</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-4-%E6%8F%90%E9%97%AE%EF%BC%9Aglob-%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8"><span class="toc-number">1.2.2.4.</span> <span class="toc-text">2.2.4 提问：glob 有什么用</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-5-%E6%8F%90%E9%97%AE%EF%BC%9A%E9%80%90%E8%A1%8C%E7%90%86%E8%A7%A3-run-glob"><span class="toc-number">1.2.2.5.</span> <span class="toc-text">2.2.5 提问：逐行理解 run_glob</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-6-%E6%8F%90%E9%97%AE%EF%BC%9A%E6%A8%A1%E5%9E%8B%E8%BF%94%E5%9B%9E%E6%9C%89%E9%A1%BA%E5%BA%8F%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BF%98%E8%AE%A8%E8%AE%BA%E5%B9%B6%E5%8F%91"><span class="toc-number">1.2.2.6.</span> <span class="toc-text">2.2.6 提问：模型返回有顺序，为什么还讨论并发</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-7-%E6%8F%90%E9%97%AE%EF%BC%9AisConcurrencySafe-%E4%B8%8E%E8%BF%9E%E7%BB%AD%E5%88%86%E5%8C%BA%E7%AE%97%E6%B3%95"><span class="toc-number">1.2.2.7.</span> <span class="toc-text">2.2.7 提问：isConcurrencySafe 与连续分区算法</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-8-%E6%8F%90%E9%97%AE%EF%BC%9A%E6%95%99%E7%A8%8B%E5%BC%95%E7%94%A8%E7%9A%84-CC-TypeScript-%E6%96%87%E4%BB%B6%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="toc-number">1.2.2.8.</span> <span class="toc-text">2.2.8 提问：教程引用的 CC TypeScript 文件在哪里</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-9-%E8%AF%BE%E7%A8%8B%E7%BB%83%E4%B9%A0%E3%80%81%E6%BA%90%E7%A0%81%E8%BE%B9%E7%95%8C%E4%B8%8E%E8%87%AA%E6%B5%8B"><span class="toc-number">1.2.2.9.</span> <span class="toc-text">2.2.9 课程练习、源码边界与自测</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%98%85%E8%AF%BB%E6%97%B6%E5%85%88%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">1.3.</span> <span class="toc-text">3. 阅读时先回答的问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%AE%9E%E9%AA%8C%E8%AE%A1%E5%88%92%E4%B8%8E%E8%AF%81%E6%8D%AE"><span class="toc-number">1.4.</span> <span class="toc-text">4. 实验计划与证据</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%B2%E8%A7%82%E5%AF%9F%E8%AE%B0%E5%BD%95%EF%BC%9A%E8%BA%AB%E4%BB%BD%E6%8F%90%E9%97%AE%E8%A7%A6%E5%8F%91-bash"><span class="toc-number">1.4.1.</span> <span class="toc-text">已观察记录：身份提问触发 bash</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8E%E7%BB%AD%E5%AE%9E%E9%AA%8C"><span class="toc-number">1.4.2.</span> <span class="toc-text">后续实验</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%B7%A5%E7%A8%8B%E8%BE%B9%E7%95%8C%E4%B8%8E-HelloAgents-%E5%AF%B9%E7%85%A7"><span class="toc-number">1.5.</span> <span class="toc-text">5. 工程边界与 HelloAgents 对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%80%BB%E7%BB%93%E3%80%81%E9%AA%8C%E6%94%B6%E4%B8%8E%E8%87%AA%E6%B5%8B"><span class="toc-number">1.6.</span> <span class="toc-text">6. 总结、验收与自测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-TODO-%E4%B8%8E%E4%BC%9A%E8%AF%9D%E4%BA%A4%E6%8E%A5"><span class="toc-number">1.7.</span> <span class="toc-text">7. TODO 与会话交接</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口">LangChain、RAG 与 LangGraph：飞书课程笔记入口</a><time datetime="2026-12-05T09:27:04.000Z" title="发表于 2026-12-05 17:27:04">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Agent 循环与工具调用"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用">Agent 循环与工具调用</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="上下文压缩与长期记忆"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆">上下文压缩与长期记忆</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="权限控制与生命周期 Hooks"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks">权限控制与生命周期 Hooks</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计划、子 Agent 与技能加载"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载">计划、子 Agent 与技能加载</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By cyt</span></div><div class="footer_custom_text"><img src="https://haiyong.site/img/icp.png"><a href="https://beian.miit.gov.cn/#/Integrated/index"  style="color:white" target="_blank">蜀ICP备2023010926号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><div class="js-pjax"><script>(() => {
+  const abcjsInit = () => {
+    const abcjsFn = () => {
+      setTimeout(() => {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.children.length > 0) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.innerHTML, options)
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("https://cdn.jsdelivr.net/npm/abcjs/dist/abcjs-basic-min.min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script></div><canvas class="fireworks" mobile="true"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

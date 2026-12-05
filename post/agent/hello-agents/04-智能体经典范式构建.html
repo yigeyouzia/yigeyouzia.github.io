@@ -1,0 +1,1213 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>智能体经典范式：ReAct、Plan-and-Solve 与 Reflection | cyt的笔记屋</title><meta name="author" content="cyt"><meta name="copyright" content="cyt"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="ReAct、Plan-and-Solve 与 Reflection 的控制流程、源码结构和实践记录。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="智能体经典范式：ReAct、Plan-and-Solve 与 Reflection">
+<meta property="og:url" content="https://youcyt.ltd/post/agent/hello-agents/04-%E6%99%BA%E8%83%BD%E4%BD%93%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA.html">
+<meta property="og:site_name" content="cyt的笔记屋">
+<meta property="og:description" content="ReAct、Plan-and-Solve 与 Reflection 的控制流程、源码结构和实践记录。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://youcyt.ltd/img/notes/hello-agents-classic-paradigms/remote/5bea9cc954f579b4b91f.png">
+<meta property="article:published_time" content="2026-09-07T12:58:16.000Z">
+<meta property="article:modified_time" content="2026-12-05T09:18:56.846Z">
+<meta property="article:author" content="cyt">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Hello-Agents">
+<meta property="article:tag" content="ReAct">
+<meta property="article:tag" content="Plan-and-Solve">
+<meta property="article:tag" content="Reflection">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://youcyt.ltd/img/notes/hello-agents-classic-paradigms/remote/5bea9cc954f579b4b91f.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "智能体经典范式：ReAct、Plan-and-Solve 与 Reflection",
+  "url": "https://youcyt.ltd/post/agent/hello-agents/04-%E6%99%BA%E8%83%BD%E4%BD%93%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA.html",
+  "image": "https://youcyt.ltd/img/notes/hello-agents-classic-paradigms/remote/5bea9cc954f579b4b91f.png",
+  "datePublished": "2026-09-07T12:58:16.000Z",
+  "dateModified": "2026-12-05T09:18:56.846Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "cyt",
+      "url": "https://youcyt.ltd"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://youcyt.ltd/post/agent/hello-agents/04-%E6%99%BA%E8%83%BD%E4%BD%93%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '智能体经典范式：ReAct、Plan-and-Solve 与 Reflection',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/background.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/agent-categories.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg" style="background-image: url(/img/bg/gongga.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/notes/hello-agents-classic-paradigms/remote/5bea9cc954f579b4b91f.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">cyt的笔记屋</span></a><a class="nav-page-title" href="/"><span class="site-name">智能体经典范式：ReAct、Plan-and-Solve 与 Reflection</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">智能体经典范式：ReAct、Plan-and-Solve 与 Reflection</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-09-07T12:58:16.000Z" title="发表于 2026-09-07 20:58:16">2026-09-07</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T09:18:56.846Z" title="更新于 2026-12-05 17:18:56">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/">agent</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/Hello-Agents/">hello-agents</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">8k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>30分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="第四章-智能体经典范式构建"><a href="#第四章-智能体经典范式构建" class="headerlink" title="第四章 智能体经典范式构建"></a>第四章 智能体经典范式构建</h1><blockquote>
+<p>来源：Hello-Agents《从零开始构建智能体》第四章<br>官方章节：<code>docs/chapter4/第四章 智能体经典范式构建.md</code><br>关键源码：<code>code/chapter4/</code><br>状态：<strong>概念与源码结构已总结；ReAct 已复现并记录 Parser Failure；Reflection 已复现并记录耗时 &#x2F; 过度优化问题；Plan-and-Solve 继续实践中</strong><br>更新时间：2026-09-07</p>
+</blockquote>
+<h2 id="本章学习目标"><a href="#本章学习目标" class="headerlink" title="本章学习目标"></a>本章学习目标</h2><p>前三章解决“Agent 与 LLM 是什么”，第四章开始真正回答：<strong>如何把 LLM、Tool、State 与控制循环组装成一个可运行的 Agent。</strong></p>
+<p>本章重点不是背三种范式的定义，而是理解它们如何组织“思考、行动、状态与反馈”，并能从源码中找到对应实现。</p>
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>核心策略</th>
+<th>最重要的控制结构</th>
+<th>适合任务</th>
+<th>当前实践状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ReAct</td>
+<td>边思考、边行动、边观察</td>
+<td>Thought → Action → Observation Loop</td>
+<td>外部工具、动态环境、探索型任务</td>
+<td>✅ 已复现</td>
+</tr>
+<tr>
+<td>Plan-and-Solve</td>
+<td>先完整规划，再逐步执行</td>
+<td>Planner → Executor</td>
+<td>结构清晰、多步骤任务</td>
+<td>⏳ 实践中</td>
+</tr>
+<tr>
+<td>Reflection</td>
+<td>先执行，再反思，再优化</td>
+<td>Execute → Reflect → Refine Loop</td>
+<td>高质量输出、代码优化、复杂推理</td>
+<td>✅ 已复现</td>
+</tr>
+</tbody></table>
+<p><strong>本章最终应做到</strong></p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 能说清三种范式的控制逻辑；</li>
+<li><input checked="" disabled="" type="checkbox"> 能定位 Hello-Agents 对应核心源码；</li>
+<li><input checked="" disabled="" type="checkbox"> 跑通 <code>ReAct.py</code>；</li>
+<li><input disabled="" type="checkbox"> 给 ReAct 新增至少一个 Tool；</li>
+<li><input disabled="" type="checkbox"> 完成 Plan-and-Solve 对比 &#x2F; 失败实验；</li>
+<li><input checked="" disabled="" type="checkbox"> 跑通 <code>Reflection.py</code>；</li>
+<li><input checked="" disabled="" type="checkbox"> 至少记录一个真实失败 &#x2F; 失效案例；</li>
+<li><input disabled="" type="checkbox"> 完成官方实践题；</li>
+<li><input disabled="" type="checkbox"> 根据实际运行结果完成三种范式最终对比。</li>
+</ul>
+<hr>
+<h2 id="4-1-环境准备与基础工具定义"><a href="#4-1-环境准备与基础工具定义" class="headerlink" title="4.1 环境准备与基础工具定义"></a>4.1 环境准备与基础工具定义</h2><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+<th>对应源码</th>
+<th>Agent 后端意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.env</code></td>
+<td>保存模型与搜索服务配置</td>
+<td><code>code/chapter4/.env copy</code></td>
+<td>配置与代码分离</td>
+</tr>
+<tr>
+<td><code>HelloAgentsLLM</code></td>
+<td>统一封装 LLM API</td>
+<td><code>llm_client.py</code></td>
+<td>Model Provider 抽象</td>
+</tr>
+<tr>
+<td><code>ToolExecutor</code></td>
+<td>注册、发现、执行工具</td>
+<td><code>tools.py</code></td>
+<td>Tool Registry &#x2F; Runtime</td>
+</tr>
+<tr>
+<td><code>search()</code></td>
+<td>使用 SerpApi 搜索网页</td>
+<td><code>tools.py</code></td>
+<td>Agent 获取实时外部信息</td>
+</tr>
+<tr>
+<td><code>ReActAgent</code></td>
+<td>管理 ReAct 循环</td>
+<td><code>ReAct.py</code></td>
+<td>Agent Runtime</td>
+</tr>
+</tbody></table>
+<p><strong>本节重点掌握</strong></p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 知道 LLM Client 为什么需要单独封装；</li>
+<li><input checked="" disabled="" type="checkbox"> 理解 Tool Registry 与 Tool Function 的区别；</li>
+<li><input checked="" disabled="" type="checkbox"> 知道 <code>.env</code> 只负责配置，不能提交真实密钥；</li>
+<li><input checked="" disabled="" type="checkbox"> 实际配置 LLM API；</li>
+<li><input checked="" disabled="" type="checkbox"> 实际配置 SerpApi 并通过 ReAct 验证 Search Tool。</li>
+</ul>
+<h3 id="环境配置"><a href="#环境配置" class="headerlink" title="环境配置"></a>环境配置</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> code/chapter4</span><br><span class="line"><span class="built_in">cp</span> <span class="string">&quot;.env copy&quot;</span> .<span class="built_in">env</span></span><br></pre></td></tr></table></figure>
+
+<p>需要配置：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">LLM_MODEL_ID=your_model</span><br><span class="line">LLM_API_KEY=your_key</span><br><span class="line">LLM_BASE_URL=your_base_url</span><br><span class="line">LLM_TIMEOUT=60</span><br><span class="line">SERPAPI_API_KEY=your_serpapi_key</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>实践状态：已配置并通过 ReAct 实测。</strong> 密钥只保存在本地 <code>.env</code>，不写入笔记或 GitHub。</p>
+</blockquote>
+<h3 id="LLM-Client：把模型调用从-Agent-控制逻辑中抽离"><a href="#LLM-Client：把模型调用从-Agent-控制逻辑中抽离" class="headerlink" title="LLM Client：把模型调用从 Agent 控制逻辑中抽离"></a>LLM Client：把模型调用从 Agent 控制逻辑中抽离</h3><p><code>HelloAgentsLLM.think()</code> 的核心职责只有一件事：把 <code>messages</code> 发给兼容 OpenAI API 的模型，并返回完整文本。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">response = self.client.chat.completions.create(</span><br><span class="line">    model=self.model,</span><br><span class="line">    messages=messages,</span><br><span class="line">    temperature=temperature,</span><br><span class="line">    stream=<span class="literal">True</span>,</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>这层抽象很重要：<strong>Agent Runtime 不应该关心底层具体是 OpenAI、Qwen 还是其他兼容模型。</strong></p>
+<h3 id="ToolExecutor：工具不是-LLM-自己执行的"><a href="#ToolExecutor：工具不是-LLM-自己执行的" class="headerlink" title="ToolExecutor：工具不是 LLM 自己执行的"></a>ToolExecutor：工具不是 LLM 自己执行的</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ToolExecutor</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        self.tools = &#123;&#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">registerTool</span>(<span class="params">self, name, description, func</span>):</span><br><span class="line">        self.tools[name] = &#123;</span><br><span class="line">            <span class="string">&quot;description&quot;</span>: description,</span><br><span class="line">            <span class="string">&quot;func&quot;</span>: func,</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">getTool</span>(<span class="params">self, name</span>):</span><br><span class="line">        <span class="keyword">return</span> self.tools.get(name, &#123;&#125;).get(<span class="string">&quot;func&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>必须分清：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">LLM</span><br><span class="line">只负责生成“我要调用 Search”</span><br><span class="line">        ↓</span><br><span class="line">Python Runtime / ToolExecutor</span><br><span class="line">真正找到 search 函数并执行</span><br><span class="line">        ↓</span><br><span class="line">Observation</span><br><span class="line">再返回给 LLM</span><br></pre></td></tr></table></figure>
+
+<h4 id="补充：生产环境中的-Tool-层还缺什么"><a href="#补充：生产环境中的-Tool-层还缺什么" class="headerlink" title="补充：生产环境中的 Tool 层还缺什么"></a>补充：生产环境中的 Tool 层还缺什么</h4><p>教程的 <code>ToolExecutor</code> 是最小实现，生产环境通常还需要：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>为什么需要</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>参数 Schema</td>
+<td>防止 LLM 生成非法参数</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>执行前校验类型、范围、必填项</td>
+</tr>
+<tr>
+<td>Permission</td>
+<td>不同用户不能随意调用敏感工具</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>外部 API 不能无限等待</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>临时网络错误需要有边界地重试</td>
+</tr>
+<tr>
+<td>Trace</td>
+<td>知道每次调用了什么、耗时多少</td>
+</tr>
+<tr>
+<td>Error Mapping</td>
+<td>将底层异常转换成 Agent 可理解的 Observation</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="4-2-ReAct"><a href="#4-2-ReAct" class="headerlink" title="4.2 ReAct"></a>4.2 ReAct</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>全称</td>
+<td>Reasoning and Acting</td>
+</tr>
+<tr>
+<td>核心思想</td>
+<td>推理与行动交替进行</td>
+</tr>
+<tr>
+<td>核心状态</td>
+<td>Question + History</td>
+</tr>
+<tr>
+<td>核心轨迹</td>
+<td>Thought → Action → Observation</td>
+</tr>
+<tr>
+<td>外部反馈</td>
+<td>Tool Result</td>
+</tr>
+<tr>
+<td>终止条件</td>
+<td><code>Finish[...]</code> 或达到 <code>max_steps</code></td>
+</tr>
+<tr>
+<td>源码入口</td>
+<td><code>code/chapter4/ReAct.py</code></td>
+</tr>
+<tr>
+<td>适合</td>
+<td>搜索、计算、API、动态环境</td>
+</tr>
+</tbody></table>
+<p><strong>本节重点掌握</strong></p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 能画出 ReAct Loop；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释 Observation 为什么必须写回 History；</li>
+<li><input checked="" disabled="" type="checkbox"> 能指出 Prompt、Parser、ToolExecutor、<code>max_steps</code> 的职责；</li>
+<li><input checked="" disabled="" type="checkbox"> 跑通 Search 示例；</li>
+<li><input disabled="" type="checkbox"> 新增 Calculator Tool；</li>
+<li><input checked="" disabled="" type="checkbox"> 制造一次 Parser 失败并定位原因。</li>
+</ul>
+<h3 id="ReAct-的核心循环"><a href="#ReAct-的核心循环" class="headerlink" title="ReAct 的核心循环"></a>ReAct 的核心循环</h3><p><img src="/img/notes/hello-agents-classic-paradigms/remote/5bea9cc954f579b4b91f.png" alt="图 4.1 ReAct 范式中的“思考-行动-观察”协同循环"></p>
+<p><em>图 4.1 ReAct 范式中的“思考-行动-观察”协同循环（Hello-Agents 官方教程原图）。</em></p>
+<p><strong>这张图重点看：</strong> LLM 不是一次性给出答案，而是根据每次真实的 Observation 决定下一步 Action，形成闭环。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">Question</span><br><span class="line">   ↓</span><br><span class="line">Prompt + History + Tools</span><br><span class="line">   ↓</span><br><span class="line">LLM</span><br><span class="line">   ↓</span><br><span class="line">Thought</span><br><span class="line">   ↓</span><br><span class="line">Action</span><br><span class="line">   ↓</span><br><span class="line">ToolExecutor</span><br><span class="line">   ↓</span><br><span class="line">Observation</span><br><span class="line">   ↓</span><br><span class="line">写回 History</span><br><span class="line">   ↓</span><br><span class="line">下一轮 LLM</span><br><span class="line">   ↓</span><br><span class="line">...</span><br><span class="line">   ↓</span><br><span class="line">Finish</span><br></pre></td></tr></table></figure>
+
+<h3 id="结合当前代码的-ReAct-时序图"><a href="#结合当前代码的-ReAct-时序图" class="headerlink" title="结合当前代码的 ReAct 时序图"></a>结合当前代码的 ReAct 时序图</h3><p>下面的时序图直接对应当前 <code>ReAct.py</code>、<code>llm_client.py</code> 与 <code>tools.py</code> 的实际函数调用。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><span class="line">sequenceDiagram</span><br><span class="line">    autonumber</span><br><span class="line"></span><br><span class="line">    participant U as User</span><br><span class="line">    participant A as ReActAgent.run()</span><br><span class="line">    participant T as ToolExecutor</span><br><span class="line">    participant L as HelloAgentsLLM.think()</span><br><span class="line">    participant R as Parser</span><br><span class="line">    participant S as search()</span><br><span class="line">    participant API as SerpApi</span><br><span class="line">    participant H as self.history</span><br><span class="line"></span><br><span class="line">    U-&gt;&gt;A: question</span><br><span class="line"></span><br><span class="line">    loop current_step &lt; max_steps</span><br><span class="line">        A-&gt;&gt;T: getAvailableTools()</span><br><span class="line">        T--&gt;&gt;A: tools_desc</span><br><span class="line"></span><br><span class="line">        A-&gt;&gt;H: join(history)</span><br><span class="line">        H--&gt;&gt;A: history_str</span><br><span class="line"></span><br><span class="line">        Note over A: REACT_PROMPT_TEMPLATE.format(tools, question, history)</span><br><span class="line">        A-&gt;&gt;L: think(messages)</span><br><span class="line">        L--&gt;&gt;A: response_text</span><br><span class="line"></span><br><span class="line">        A-&gt;&gt;R: _parse_output(response_text)</span><br><span class="line">        R--&gt;&gt;A: thought, action</span><br><span class="line"></span><br><span class="line">        alt action = Finish[...]</span><br><span class="line">            A-&gt;&gt;R: 解析 Finish</span><br><span class="line">            R--&gt;&gt;A: final_answer</span><br><span class="line">            A--&gt;&gt;U: return final_answer</span><br><span class="line">        else action = Tool[input]</span><br><span class="line">            A-&gt;&gt;R: _parse_action(action)</span><br><span class="line">            R--&gt;&gt;A: tool_name, tool_input</span><br><span class="line"></span><br><span class="line">            A-&gt;&gt;T: getTool(tool_name)</span><br><span class="line">            T--&gt;&gt;A: tool_function</span><br><span class="line"></span><br><span class="line">            A-&gt;&gt;S: tool_function(tool_input)</span><br><span class="line">            S-&gt;&gt;API: 搜索请求</span><br><span class="line">            API--&gt;&gt;S: 搜索结果</span><br><span class="line">            S--&gt;&gt;A: observation</span><br><span class="line"></span><br><span class="line">            A-&gt;&gt;H: append(Action)</span><br><span class="line">            A-&gt;&gt;H: append(Observation)</span><br><span class="line">            Note over A,H: Action + Observation 进入下一轮 Prompt</span><br><span class="line">        end</span><br><span class="line">    end</span><br></pre></td></tr></table></figure>
+
+<p><strong>函数调用主线：</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">reactAgent.run(question)</span><br><span class="line">   ↓</span><br><span class="line">ToolExecutor.getAvailableTools()</span><br><span class="line">   ↓</span><br><span class="line">REACT_PROMPT_TEMPLATE.format(...)</span><br><span class="line">   ↓</span><br><span class="line">HelloAgentsLLM.think(messages)</span><br><span class="line">   ↓</span><br><span class="line">_parse_output(response_text)</span><br><span class="line">   ↓</span><br><span class="line">Action 是 Tool？</span><br><span class="line">   ├── Yes → _parse_action()</span><br><span class="line">   │          ↓</span><br><span class="line">   │       ToolExecutor.getTool()</span><br><span class="line">   │          ↓</span><br><span class="line">   │       search(tool_input)</span><br><span class="line">   │          ↓</span><br><span class="line">   │       SerpApi</span><br><span class="line">   │          ↓</span><br><span class="line">   │       Observation → self.history</span><br><span class="line">   │</span><br><span class="line">   └── No / Finish → 解析最终答案 → return</span><br></pre></td></tr></table></figure>
+
+<h3 id="ReAct-源码结构"><a href="#ReAct-源码结构" class="headerlink" title="ReAct 源码结构"></a>ReAct 源码结构</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">code/chapter4/</span><br><span class="line">├── ReAct.py       # Agent Loop、Prompt、Parser、Finish</span><br><span class="line">├── llm_client.py  # 模型调用</span><br><span class="line">└── tools.py       # Search + ToolExecutor</span><br></pre></td></tr></table></figure>
+
+<p>读源码时先找 5 个位置：</p>
+<ol>
+<li>用户问题从哪里进入：<code>ReActAgent.run(question)</code>；</li>
+<li>State 在哪里：<code>self.history</code>；</li>
+<li>LLM 看到了什么：<code>tools + question + history</code>；</li>
+<li>Action 如何执行：<code>ToolExecutor.getTool()</code> → 调用函数；</li>
+<li>什么时候结束：<code>Finish[...]</code> 或 <code>max_steps</code>。</li>
+</ol>
+<h3 id="Prompt-是-ReAct-Runtime-的协议"><a href="#Prompt-是-ReAct-Runtime-的协议" class="headerlink" title="Prompt 是 ReAct Runtime 的协议"></a>Prompt 是 ReAct Runtime 的协议</h3><p>教程通过 Prompt 强制模型输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Thought: ...</span><br><span class="line">Action: ToolName[input]</span><br></pre></td></tr></table></figure>
+
+<p>或：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Thought: ...</span><br><span class="line">Action: Finish[最终答案]</span><br></pre></td></tr></table></figure>
+
+<p>Prompt 的作用不只是“提示模型思考”，更重要的是定义 <strong>LLM 与 Python Runtime 的通信协议</strong>。</p>
+<h3 id="Parser：把自然语言转成可执行-Action"><a href="#Parser：把自然语言转成可执行-Action" class="headerlink" title="Parser：把自然语言转成可执行 Action"></a>Parser：把自然语言转成可执行 Action</h3><p>教程使用正则表达式解析：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">thought_match = re.search(</span><br><span class="line">    <span class="string">r&quot;Thought:\s*(.*?)(?=\nAction:|$)&quot;</span>,</span><br><span class="line">    text,</span><br><span class="line">    re.DOTALL,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">action_match = re.search(</span><br><span class="line">    <span class="string">r&quot;Action:\s*(.*?)$&quot;</span>,</span><br><span class="line">    text,</span><br><span class="line">    re.DOTALL,</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>再将：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Search[华为最新手机]</span><br></pre></td></tr></table></figure>
+
+<p>解析成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Tool Name = Search</span><br><span class="line">Tool Input = 华为最新手机</span><br></pre></td></tr></table></figure>
+
+<h4 id="补充：为什么正则-Parser-很脆弱"><a href="#补充：为什么正则-Parser-很脆弱" class="headerlink" title="补充：为什么正则 Parser 很脆弱"></a>补充：为什么正则 Parser 很脆弱</h4><p>可能失败的情况包括：</p>
+<ul>
+<li>模型输出 <code>Action ：</code> 而不是 <code>Action:</code>；</li>
+<li>模型额外输出 Markdown；</li>
+<li>一个响应里出现多个 <code>Action:</code>；</li>
+<li>Tool 参数本身包含特殊符号或多行文本；</li>
+<li>模型没有遵守格式；</li>
+<li><code>Finish[...]</code> 中包含复杂括号。</li>
+</ul>
+<p>生产环境更常见的方向是：<strong>Function Calling &#x2F; Structured Output &#x2F; JSON Schema &#x2F; Pydantic Validation</strong>。</p>
+<h3 id="Thought、Action、Observation-在当前-History-中分别做什么"><a href="#Thought、Action、Observation-在当前-History-中分别做什么" class="headerlink" title="Thought、Action、Observation 在当前 History 中分别做什么"></a>Thought、Action、Observation 在当前 History 中分别做什么</h3><p>当前这份教学实现里，<code>Thought</code> 被解析后只打印给开发者看：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> thought:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;Thought(ReAct): <span class="subst">&#123;thought&#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>真正进入 <code>self.history</code> 的只有：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">self.history.append(<span class="string">f&quot;Action: <span class="subst">&#123;action&#125;</span>&quot;</span>)</span><br><span class="line">self.history.append(<span class="string">f&quot;Observation: <span class="subst">&#123;observation&#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>因此当前代码的跨轮状态可以理解为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">第 1 轮</span><br><span class="line">Question</span><br><span class="line">   ↓</span><br><span class="line">LLM → Thought₁ + Action₁</span><br><span class="line">       │          │</span><br><span class="line">       │          └── 执行 Tool</span><br><span class="line">       │                  ↓</span><br><span class="line">       │             Observation₁</span><br><span class="line">       │                  ↓</span><br><span class="line">       └── 只打印      Action₁ + Observation₁</span><br><span class="line">                            ↓</span><br><span class="line">                         History</span><br><span class="line">                            ↓</span><br><span class="line">第 2 轮 Prompt = Question + Tools + History</span><br><span class="line">                            ↓</span><br><span class="line">                         LLM</span><br><span class="line">                            ↓</span><br><span class="line">                    Thought₂ + Action₂</span><br></pre></td></tr></table></figure>
+
+<p>也就是说，<strong>在当前实现中 Thought 是当前轮的决策解释 &#x2F; 调试信息；Action + Observation 才是跨轮保存的 Agent State。</strong> 这只是当前教程代码的实现方式，并不代表所有 ReAct 系统都必须丢弃 Thought；经典 ReAct 也可以保存完整 Thought-Action-Observation 轨迹。</p>
+<h3 id="Observation-为什么必须回写-History"><a href="#Observation-为什么必须回写-History" class="headerlink" title="Observation 为什么必须回写 History"></a>Observation 为什么必须回写 History</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">self.history.append(<span class="string">f&quot;Action: <span class="subst">&#123;action&#125;</span>&quot;</span>)</span><br><span class="line">self.history.append(<span class="string">f&quot;Observation: <span class="subst">&#123;observation&#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>如果不回写 Observation：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">LLM 不知道 Tool 已经执行了什么</span><br><span class="line">        ↓</span><br><span class="line">无法利用真实结果修正下一步</span><br><span class="line">        ↓</span><br><span class="line">Agent Loop 退化成重复猜测</span><br></pre></td></tr></table></figure>
+
+<p>所以 ReAct 最核心的不是显式 <code>Thought</code>，而是：</p>
+<blockquote>
+<p><strong>Action 执行后，真实环境反馈必须进入下一轮决策上下文。</strong></p>
+</blockquote>
+<h3 id="max-steps-是最小安全阀"><a href="#max-steps-是最小安全阀" class="headerlink" title="max_steps 是最小安全阀"></a><code>max_steps</code> 是最小安全阀</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> current_step &lt; self.max_steps:</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p>它解决的是最基础的失控风险：Agent 可能反复搜索、工具调用失败后重复尝试，甚至永远不输出 Finish。</p>
+<p>生产系统一般还会增加：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Max Steps</span><br><span class="line">+ Max Tokens</span><br><span class="line">+ Max Cost</span><br><span class="line">+ Overall Timeout</span><br><span class="line">+ Per-Tool Timeout</span><br><span class="line">+ Duplicate Action Detection</span><br><span class="line">+ Human Approval</span><br></pre></td></tr></table></figure>
+
+<h3 id="ReAct-的优势与局限"><a href="#ReAct-的优势与局限" class="headerlink" title="ReAct 的优势与局限"></a>ReAct 的优势与局限</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>优势</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>环境适应</td>
+<td>每步利用最新 Observation</td>
+<td>容易只关注局部信息</td>
+</tr>
+<tr>
+<td>Tool 使用</td>
+<td>天然适合动态调用 Tool</td>
+<td>Tool 选择可能错误</td>
+</tr>
+<tr>
+<td>调试</td>
+<td>执行轨迹清晰</td>
+<td>Prompt &#x2F; Parser 脆弱</td>
+</tr>
+<tr>
+<td>灵活性</td>
+<td>可以随反馈调整方向</td>
+<td>缺乏稳定的全局计划</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>需要多少步就执行多少步</td>
+<td>多次串行 LLM 调用导致延迟与成本上升</td>
+</tr>
+</tbody></table>
+<h3 id="ReAct-实践记录"><a href="#ReAct-实践记录" class="headerlink" title="ReAct 实践记录"></a>ReAct 实践记录</h3><blockquote>
+<p>状态：<strong>Search ReAct 已复现；Parser Failure 已复现；Calculator Tool 待实践。</strong></p>
+</blockquote>
+<p>当前实际代码：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">agent/hello-agents/02-构建你的大语言模型智能体/code/</span><br><span class="line">├── ReAct.py</span><br><span class="line">├── ReAct.log</span><br><span class="line">├── llm_client.py</span><br><span class="line">└── tools.py</span><br></pre></td></tr></table></figure>
+
+<h4 id="成功案例：实时-GPU-查询"><a href="#成功案例：实时-GPU-查询" class="headerlink" title="成功案例：实时 GPU 查询"></a>成功案例：实时 GPU 查询</h4><p>实际输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">请告诉我英伟达最新的GPU型号是什么？</span><br></pre></td></tr></table></figure>
+
+<p>实际执行轨迹：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">第 1 轮</span><br><span class="line">LLM 判断问题具有时效性</span><br><span class="line">   ↓</span><br><span class="line">Action: Search[...]</span><br><span class="line">   ↓</span><br><span class="line">ToolExecutor.getTool(&quot;Search&quot;)</span><br><span class="line">   ↓</span><br><span class="line">search(...)</span><br><span class="line">   ↓</span><br><span class="line">SerpApi</span><br><span class="line">   ↓</span><br><span class="line">Observation: RTX 50 / RTX 5090 / Blackwell 等搜索结果</span><br><span class="line">   ↓</span><br><span class="line">Action + Observation 写入 History</span><br><span class="line"></span><br><span class="line">第 2 轮</span><br><span class="line">Question + Tools + History</span><br><span class="line">   ↓</span><br><span class="line">LLM 判断信息已经足够</span><br><span class="line">   ↓</span><br><span class="line">Action: Finish[...]</span><br><span class="line">   ↓</span><br><span class="line">返回最终答案</span><br></pre></td></tr></table></figure>
+
+<p>这次运行证明：<strong>LLM 负责选择 Action，Python Runtime 负责真正执行 Tool，Observation 会进入下一轮 Context。</strong></p>
+<h4 id="Parser-Failure-1：多行-Finish-解析失败"><a href="#Parser-Failure-1：多行-Finish-解析失败" class="headerlink" title="Parser Failure #1：多行 Finish 解析失败"></a>Parser Failure #1：多行 <code>Finish</code> 解析失败</h4><p>实际输入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">快速排序是什么？请给我一个详细的解释。</span><br></pre></td></tr></table></figure>
+
+<p>模型本身具备该算法知识，因此第一轮判断<strong>不需要 Search Tool</strong>，直接生成 <code>Finish[...]</code>。这个决策本身没有问题。</p>
+<p><strong>现象：</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">AttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;group&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>原代码：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> action.startswith(<span class="string">&quot;Finish&quot;</span>):</span><br><span class="line">    final_answer = re.<span class="keyword">match</span>(<span class="string">r&quot;Finish\[(.*)\]&quot;</span>, action).group(<span class="number">1</span>)</span><br></pre></td></tr></table></figure>
+
+<p><strong>根因：</strong> LLM 返回的是包含多行详细解释的 <code>Finish[...]</code>。<code>_parse_output()</code> 使用了 <code>re.DOTALL</code>，因此能够拿到整个多行 Action；但最终解析 <code>Finish</code> 的 <code>re.match()</code> 没有使用 <code>re.DOTALL</code>，默认情况下正则中的 <code>.</code> 不能跨换行，导致：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">re.match(...) → None</span><br><span class="line">        ↓</span><br><span class="line">None.group(1)</span><br><span class="line">        ↓</span><br><span class="line">AttributeError</span><br></pre></td></tr></table></figure>
+
+<p>答案内部出现诸如 <code>[6, 1, 5, 3, 9, 2]</code> 的数组<strong>不是这次报错的直接原因</strong>，但它说明 <code>Finish[任意自然语言]</code> 这种协议本身存在嵌套 <code>[]</code> 与边界歧义，进一步体现 Regex Parser 的脆弱性。</p>
+<p><strong>最小改进思路：</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">match</span> = re.fullmatch(</span><br><span class="line">    <span class="string">r&quot;Finish\[(.*)\]\s*&quot;</span>,</span><br><span class="line">    action,</span><br><span class="line">    re.DOTALL,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> <span class="keyword">match</span>:</span><br><span class="line">    final_answer = <span class="keyword">match</span>.group(<span class="number">1</span>)</span><br><span class="line">    <span class="keyword">return</span> final_answer</span><br><span class="line"></span><br><span class="line">self.history.append(</span><br><span class="line">    <span class="string">&quot;Observation: Finish 格式解析失败，请严格使用 Finish[最终答案]。&quot;</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>这里：</p>
+<ul>
+<li><code>re.DOTALL</code>：让 <code>.</code> 可以匹配换行，因此支持多行最终答案；</li>
+<li><code>group(1)</code>：取出第一对 <code>()</code> 捕获的内容，也就是 <code>Finish[...]</code> 中真正的答案；</li>
+<li><code>re.fullmatch()</code>：要求整个 Action 都符合协议；</li>
+<li>解析失败不要让 Runtime 直接崩溃，而应转换成 Observation &#x2F; Retry。</li>
+</ul>
+<p><strong>工程结论：</strong></p>
+<blockquote>
+<p>LLM 输出应该视为不可信输入。进入 Runtime 之前必须经过 <strong>Parse → Validate → Error Feedback &#x2F; Retry → Execute</strong>。这也是后续 Structured Output、JSON Schema、Pydantic Validation、Function Calling 存在的重要原因。</p>
+</blockquote>
+<hr>
+<h2 id="4-3-Plan-and-Solve"><a href="#4-3-Plan-and-Solve" class="headerlink" title="4.3 Plan-and-Solve"></a>4.3 Plan-and-Solve</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心思想</td>
+<td>先 Plan，再 Solve</td>
+</tr>
+<tr>
+<td>规划组件</td>
+<td><code>Planner</code></td>
+</tr>
+<tr>
+<td>执行组件</td>
+<td><code>Executor</code></td>
+</tr>
+<tr>
+<td>State</td>
+<td>完整 Plan + 已执行步骤 History</td>
+</tr>
+<tr>
+<td>控制方式</td>
+<td>先固定整体路径，再串行执行</td>
+</tr>
+<tr>
+<td>源码入口</td>
+<td><code>code/chapter4/Plan_and_solve.py</code></td>
+</tr>
+<tr>
+<td>适合</td>
+<td>结构清晰、目标明确、多步骤任务</td>
+</tr>
+</tbody></table>
+<p><strong>本节重点掌握</strong></p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 能解释为什么 Planner 与 Executor 要拆开；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释执行阶段为什么需要带上 History；</li>
+<li><input checked="" disabled="" type="checkbox"> 能指出教程版本“静态计划”的局限；</li>
+<li><input disabled="" type="checkbox"> 完成多类测试问题并总结结果；</li>
+<li><input disabled="" type="checkbox"> 改造成一个执行失败后可以 Re-plan 的版本。</li>
+</ul>
+<h3 id="Plan-and-Solve-两阶段工作流"><a href="#Plan-and-Solve-两阶段工作流" class="headerlink" title="Plan-and-Solve 两阶段工作流"></a>Plan-and-Solve 两阶段工作流</h3><p><img src="/img/notes/hello-agents-classic-paradigms/remote/979e2600654f7e07ce63.png" alt="Plan-and-Solve 两阶段工作流"></p>
+<p><strong>这张图重点看：</strong> Planning 和 Solving 被明确解耦；执行阶段不是边走边随意规划，而是围绕已有 Plan 推进。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Question</span><br><span class="line">   ↓</span><br><span class="line">Planner</span><br><span class="line">   ↓</span><br><span class="line">Plan = [Step1, Step2, Step3...]</span><br><span class="line">   ↓</span><br><span class="line">Executor</span><br><span class="line">   ↓</span><br><span class="line">Step1 → Result1</span><br><span class="line">   ↓</span><br><span class="line">Step2 + History → Result2</span><br><span class="line">   ↓</span><br><span class="line">...</span><br><span class="line">   ↓</span><br><span class="line">Final Answer</span><br></pre></td></tr></table></figure>
+
+<h3 id="Planner：先把复杂任务变成可执行步骤"><a href="#Planner：先把复杂任务变成可执行步骤" class="headerlink" title="Planner：先把复杂任务变成可执行步骤"></a>Planner：先把复杂任务变成可执行步骤</h3><p>教程要求模型输出 Python List：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">[</span><br><span class="line">    <span class="string">&quot;步骤1&quot;</span>,</span><br><span class="line">    <span class="string">&quot;步骤2&quot;</span>,</span><br><span class="line">    <span class="string">&quot;步骤3&quot;</span>,</span><br><span class="line">]</span><br></pre></td></tr></table></figure>
+
+<p>然后使用：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">plan = ast.literal_eval(plan_str)</span><br></pre></td></tr></table></figure>
+
+<p>解析为 Python <code>list</code>。</p>
+<p>这里真正要掌握的是：<strong>Planner 的输出必须变成 Runtime 能理解的结构化 Plan，而不只是自然语言建议。</strong></p>
+<h3 id="Executor：执行结果本身也是-State"><a href="#Executor：执行结果本身也是-State" class="headerlink" title="Executor：执行结果本身也是 State"></a>Executor：执行结果本身也是 State</h3><p>执行器每完成一步就更新：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">history += (</span><br><span class="line">    <span class="string">f&quot;步骤 <span class="subst">&#123;i&#125;</span>: <span class="subst">&#123;step&#125;</span>\n&quot;</span></span><br><span class="line">    <span class="string">f&quot;结果: <span class="subst">&#123;response_text&#125;</span>\n\n&quot;</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>下一步看到的不只是当前 Step，还包括：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Original Question</span><br><span class="line">+ Full Plan</span><br><span class="line">+ Previous Results</span><br><span class="line">+ Current Step</span><br></pre></td></tr></table></figure>
+
+<p>这就是最简单的状态传递。</p>
+<h3 id="Planner-Executor-分离的工程意义"><a href="#Planner-Executor-分离的工程意义" class="headerlink" title="Planner &#x2F; Executor 分离的工程意义"></a>Planner &#x2F; Executor 分离的工程意义</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>主要职责</th>
+<th>后续可独立替换</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Planner</td>
+<td>Task Decomposition</td>
+<td>更强模型、规则规划器、Hierarchical Planner</td>
+</tr>
+<tr>
+<td>Executor</td>
+<td>执行单个 Step</td>
+<td>Tool Agent、Code Agent、Worker Agent</td>
+</tr>
+<tr>
+<td>Orchestrator</td>
+<td>组织生命周期</td>
+<td>LangGraph &#x2F; Workflow Engine</td>
+</tr>
+</tbody></table>
+<p>教程里的 <code>PlanAndSolveAgent</code> 更像一个 Orchestrator：自身不承担复杂智能，而是协调 Planner 和 Executor。</p>
+<h3 id="静态计划的核心问题"><a href="#静态计划的核心问题" class="headerlink" title="静态计划的核心问题"></a>静态计划的核心问题</h3><p>当前实现：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Plan 一次生成</span><br><span class="line">   ↓</span><br><span class="line">执行过程中不修改</span><br></pre></td></tr></table></figure>
+
+<p>如果某一步失败：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Step 3 API 失败</span><br><span class="line">        ↓</span><br><span class="line">后面的 Step 4 / 5 仍基于原计划</span><br><span class="line">        ↓</span><br><span class="line">整个 Plan 可能失效</span><br></pre></td></tr></table></figure>
+
+<h4 id="补充：动态-Re-planning"><a href="#补充：动态-Re-planning" class="headerlink" title="补充：动态 Re-planning"></a>补充：动态 Re-planning</h4><p>更接近生产 Agent 的设计：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Generate Plan</span><br><span class="line">   ↓</span><br><span class="line">Execute Step</span><br><span class="line">   ↓</span><br><span class="line">Success? ── Yes ─→ Next Step</span><br><span class="line">   │</span><br><span class="line">   No</span><br><span class="line">   ↓</span><br><span class="line">Re-plan Based on Current State</span><br><span class="line">   ↓</span><br><span class="line">New Plan</span><br></pre></td></tr></table></figure>
+
+<p>后面学习 LangGraph 时，可以把这种 Planner → Executor → Replanner 显式建模成状态图。</p>
+<h3 id="实践记录"><a href="#实践记录" class="headerlink" title="实践记录"></a>实践记录</h3><blockquote>
+<p>状态：<strong>基础代码已提交；继续补充多类型测试与失败实验。</strong></p>
+</blockquote>
+<p>计划：</p>
+<ul>
+<li>用依赖计算题观察 History；</li>
+<li>用工程问题观察 Planner 的任务分解质量；</li>
+<li>用需要最终综合结论的问题观察最后 Step 是否正确收束；</li>
+<li>故意让 Planner 输出不合法格式，观察 <code>ast.literal_eval</code> 失败；</li>
+<li>尝试加入动态 Re-plan；</li>
+<li>记录静态计划与动态规划在状态管理上的差异。</li>
+</ul>
+<hr>
+<h2 id="4-4-Reflection"><a href="#4-4-Reflection" class="headerlink" title="4.4 Reflection"></a>4.4 Reflection</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心思想</td>
+<td>Execute → Reflect → Refine</td>
+</tr>
+<tr>
+<td>初始产物</td>
+<td>Initial Execution</td>
+</tr>
+<tr>
+<td>反馈来源</td>
+<td>Reviewer &#x2F; Critic</td>
+</tr>
+<tr>
+<td>状态</td>
+<td><code>Memory</code> 中的 Execution + Reflection 轨迹</td>
+</tr>
+<tr>
+<td>终止条件</td>
+<td>“无需改进”或达到 <code>max_iterations</code></td>
+</tr>
+<tr>
+<td>当前源码</td>
+<td><code>code/Reflection.py</code> + <code>code/memory.py</code></td>
+</tr>
+<tr>
+<td>适合</td>
+<td>代码、报告、复杂推理、高质量输出</td>
+</tr>
+</tbody></table>
+<p><strong>本节重点掌握</strong></p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 能解释 Reflection 为什么属于“事后纠错”；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释 Initial &#x2F; Reflect &#x2F; Refine 三种 Prompt 的角色；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释同一个 LLM 如何通过不同 Prompt 扮演 Actor &#x2F; Reviewer；</li>
+<li><input checked="" disabled="" type="checkbox"> 能画出当前 <code>Reflection.py</code> 的执行时序；</li>
+<li><input checked="" disabled="" type="checkbox"> 跑通素数代码优化示例；</li>
+<li><input checked="" disabled="" type="checkbox"> 识别这次实验中的耗时与过度优化问题；</li>
+<li><input disabled="" type="checkbox"> 修改 Reviewer &#x2F; Refine Prompt 后做对比实验；</li>
+<li><input disabled="" type="checkbox"> 设计更可靠的停止条件与外部验证。</li>
+</ul>
+<h3 id="Execute-→-Reflect-→-Refine"><a href="#Execute-→-Reflect-→-Refine" class="headerlink" title="Execute → Reflect → Refine"></a>Execute → Reflect → Refine</h3><p><img src="/img/notes/hello-agents-classic-paradigms/remote/9c5f5f6d9b9b83a17a6d.png" alt="Reflection 执行-反思-优化循环"></p>
+<p><strong>这张图重点看：</strong> Reflection 的反馈不是 ReAct 那种外部 Tool Observation，而是对上一版输出本身进行评审，再把 Feedback 作为下一版生成的 Context。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Task</span><br><span class="line">  ↓</span><br><span class="line">Initial Execution</span><br><span class="line">  ↓</span><br><span class="line">Output v1</span><br><span class="line">  ↓</span><br><span class="line">Reflect / Critic</span><br><span class="line">  ↓</span><br><span class="line">Feedback</span><br><span class="line">  ↓</span><br><span class="line">Refine</span><br><span class="line">  ↓</span><br><span class="line">Output v2</span><br><span class="line">  ↓</span><br><span class="line">再次 Reflect</span><br><span class="line">  ↓</span><br><span class="line">满足终止条件 / 达到 Max Iterations</span><br></pre></td></tr></table></figure>
+
+<h3 id="结合当前代码的-Reflection-时序图"><a href="#结合当前代码的-Reflection-时序图" class="headerlink" title="结合当前代码的 Reflection 时序图"></a>结合当前代码的 Reflection 时序图</h3><p>当前代码只有一个 <code>HelloAgentsLLM</code> 实例，三种 Prompt 让同一个模型切换不同角色：Initial &#x2F; Refine 主要对应 Actor，Reflect 对应 Reviewer &#x2F; Critic。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line">sequenceDiagram</span><br><span class="line">    autonumber</span><br><span class="line"></span><br><span class="line">    participant U as User / main</span><br><span class="line">    participant A as ReflectionAgent.run()</span><br><span class="line">    participant M as Memory</span><br><span class="line">    participant L as HelloAgentsLLM.think()</span><br><span class="line"></span><br><span class="line">    U-&gt;&gt;A: task</span><br><span class="line"></span><br><span class="line">    Note over A,L: Initial / Actor</span><br><span class="line">    A-&gt;&gt;L: INITIAL_PROMPT_TEMPLATE(task)</span><br><span class="line">    L--&gt;&gt;A: initial_code</span><br><span class="line">    A-&gt;&gt;M: add_record(&quot;execution&quot;, initial_code)</span><br><span class="line"></span><br><span class="line">    loop i &lt; max_iterations</span><br><span class="line">        Note over A,L: Reflect / Reviewer</span><br><span class="line">        A-&gt;&gt;M: get_last_execution()</span><br><span class="line">        M--&gt;&gt;A: last_code</span><br><span class="line">        A-&gt;&gt;L: REFLECT_PROMPT_TEMPLATE(task, last_code)</span><br><span class="line">        L--&gt;&gt;A: feedback</span><br><span class="line">        A-&gt;&gt;M: add_record(&quot;reflection&quot;, feedback)</span><br><span class="line"></span><br><span class="line">        alt feedback 包含“无需改进”</span><br><span class="line">            Note over A: 满足停止条件</span><br><span class="line">            A-&gt;&gt;M: get_last_execution()</span><br><span class="line">            M--&gt;&gt;A: final_code</span><br><span class="line">            A--&gt;&gt;U: return final_code</span><br><span class="line">        else 仍需优化</span><br><span class="line">            Note over A,L: Refine / Actor</span><br><span class="line">            A-&gt;&gt;L: REFINE_PROMPT_TEMPLATE(task, last_code, feedback)</span><br><span class="line">            L--&gt;&gt;A: refined_code</span><br><span class="line">            A-&gt;&gt;M: add_record(&quot;execution&quot;, refined_code)</span><br><span class="line">        end</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">    A-&gt;&gt;M: get_last_execution()</span><br><span class="line">    M--&gt;&gt;A: final_code</span><br><span class="line">    A--&gt;&gt;U: return final_code</span><br></pre></td></tr></table></figure>
+
+<p><strong>函数调用主线：</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">ReflectionAgent.run(task)</span><br><span class="line">   ↓</span><br><span class="line">INITIAL_PROMPT_TEMPLATE.format(task)</span><br><span class="line">   ↓</span><br><span class="line">_get_llm_response()</span><br><span class="line">   ↓</span><br><span class="line">HelloAgentsLLM.think()</span><br><span class="line">   ↓</span><br><span class="line">Memory.add_record(&quot;execution&quot;, initial_code)</span><br><span class="line">   ↓</span><br><span class="line">for i in range(max_iterations)</span><br><span class="line">   ↓</span><br><span class="line">Memory.get_last_execution()</span><br><span class="line">   ↓</span><br><span class="line">REFLECT_PROMPT_TEMPLATE → LLM → feedback</span><br><span class="line">   ↓</span><br><span class="line">Memory.add_record(&quot;reflection&quot;, feedback)</span><br><span class="line">   ↓</span><br><span class="line">“无需改进”？</span><br><span class="line">   ├── Yes → get_last_execution() → return</span><br><span class="line">   └── No  → REFINE_PROMPT_TEMPLATE</span><br><span class="line">             ↓</span><br><span class="line">           LLM → refined_code</span><br><span class="line">             ↓</span><br><span class="line">           Memory.add_record(&quot;execution&quot;, refined_code)</span><br></pre></td></tr></table></figure>
+
+<h3 id="Memory：记录轨迹，但当前-Runtime-主要读取最新版代码"><a href="#Memory：记录轨迹，但当前-Runtime-主要读取最新版代码" class="headerlink" title="Memory：记录轨迹，但当前 Runtime 主要读取最新版代码"></a>Memory：记录轨迹，但当前 Runtime 主要读取最新版代码</h3><p>当前 <code>memory.py</code> 用：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">self.records = []</span><br></pre></td></tr></table></figure>
+
+<p>保存两种记录：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">execution</span><br><span class="line">reflection</span><br></pre></td></tr></table></figure>
+
+<p>因此 Memory 能保存：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Output v1</span><br><span class="line">+ Feedback v1</span><br><span class="line">+ Output v2</span><br><span class="line">+ Feedback v2</span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+
+<p>但当前 <code>ReflectionAgent</code> 每轮实际使用的是：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">last_code = self.memory.get_last_execution()</span><br></pre></td></tr></table></figure>
+
+<p>而不是把 <code>get_trajectory()</code> 的全部历史都重新塞给模型。因此这次耗时增加<strong>不是 Memory 历史无限膨胀导致的</strong>，主要来自多次串行 LLM 调用，以及后续生成代码 &#x2F; Feedback 本身越来越复杂、越来越长。</p>
+<h3 id="三种-Prompt-对应三种职责"><a href="#三种-Prompt-对应三种职责" class="headerlink" title="三种 Prompt 对应三种职责"></a>三种 Prompt 对应三种职责</h3><table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>角色</th>
+<th>目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INITIAL_PROMPT_TEMPLATE</code></td>
+<td>Actor &#x2F; Programmer</td>
+<td>生成第一版代码</td>
+</tr>
+<tr>
+<td><code>REFLECT_PROMPT_TEMPLATE</code></td>
+<td>Reviewer &#x2F; Critic</td>
+<td>检查上一版代码、指出问题</td>
+</tr>
+<tr>
+<td><code>REFINE_PROMPT_TEMPLATE</code></td>
+<td>Actor &#x2F; Refiner</td>
+<td>根据 Feedback 生成新版代码</td>
+</tr>
+</tbody></table>
+<p>三个 Prompt <strong>不是三个不同模型</strong>。当前实现始终调用同一个：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">self.llm_client.think(...)</span><br></pre></td></tr></table></figure>
+
+<p>只是 Prompt 改变了模型当前承担的角色。</p>
+<h3 id="当前终止条件的问题"><a href="#当前终止条件的问题" class="headerlink" title="当前终止条件的问题"></a>当前终止条件的问题</h3><p>当前代码通过：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> <span class="string">&quot;无需改进&quot;</span> <span class="keyword">in</span> feedback:</span><br><span class="line">    <span class="keyword">break</span></span><br></pre></td></tr></table></figure>
+
+<p>终止。</p>
+<p>这很直观，但工程上很脆弱：</p>
+<ul>
+<li>文本表达可能变化；</li>
+<li>Reviewer 可能说“基本无需改进，但……”；</li>
+<li>没有量化 Improvement；</li>
+<li>无法判断结果是否真的满足外部测试；</li>
+<li>Reviewer 的评价目标本身可能偏离真实业务目标。</li>
+</ul>
+<h4 id="补充：更可靠的终止方式"><a href="#补充：更可靠的终止方式" class="headerlink" title="补充：更可靠的终止方式"></a>补充：更可靠的终止方式</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Max Iterations</span><br><span class="line">+ Structured Critic Score</span><br><span class="line">+ Unit Test / Evaluator</span><br><span class="line">+ Improvement Threshold</span><br><span class="line">+ Cost Budget</span><br><span class="line">+ Human Approval</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;score&quot;</span><span class="punctuation">:</span> <span class="number">9.2</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;needs_refinement&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;issues&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Reflection-实践记录：素数代码优化"><a href="#Reflection-实践记录：素数代码优化" class="headerlink" title="Reflection 实践记录：素数代码优化"></a>Reflection 实践记录：素数代码优化</h3><blockquote>
+<p>状态：<strong>已复现</strong><br>模型：<code>Qwen/Qwen3.8-Flash-Next</code><br>日志：<code>code/Reflection.log</code><br>配置：<code>max_iterations=3</code></p>
+</blockquote>
+<p>实际任务：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">编写一个 Python 函数，找出 1 到 n 之间所有的素数。</span><br></pre></td></tr></table></figure>
+
+<p>实际调用轨迹：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">LLM #1  Initial</span><br><span class="line">        ↓</span><br><span class="line">经典埃拉托斯特尼筛</span><br><span class="line">        ↓</span><br><span class="line">LLM #2  Reflect</span><br><span class="line">        ↓</span><br><span class="line">建议 bytearray / 奇数筛 / 更进一步优化</span><br><span class="line">        ↓</span><br><span class="line">LLM #3  Refine</span><br><span class="line">        ↓</span><br><span class="line">奇数 + bytearray 埃氏筛</span><br><span class="line">        ↓</span><br><span class="line">LLM #4  Reflect</span><br><span class="line">        ↓</span><br><span class="line">继续建议分段筛 + wheel 等优化</span><br><span class="line">        ↓</span><br><span class="line">LLM #5  Refine</span><br><span class="line">        ↓</span><br><span class="line">更复杂的 segmented / wheel 实现</span><br><span class="line">        ↓</span><br><span class="line">LLM #6  Reflect</span><br><span class="line">        ↓</span><br><span class="line">“无需改进” → Finish</span><br></pre></td></tr></table></figure>
+
+<p>这里 <code>max_iterations=3</code> 并不等于“只调用 3 次模型”。一次 Initial 调用，再加上每轮最多一次 Reflect + 一次 Refine，本次实际产生了 <strong>6 次串行 LLM 调用</strong>。</p>
+<h3 id="问题-1：为什么一次-Reflection-跑了十来分钟"><a href="#问题-1：为什么一次-Reflection-跑了十来分钟" class="headerlink" title="问题 1：为什么一次 Reflection 跑了十来分钟"></a>问题 1：为什么一次 Reflection 跑了十来分钟</h3><p>主要原因：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">多次 LLM 串行调用</span><br><span class="line">+</span><br><span class="line">每次必须等待完整流式响应</span><br><span class="line">+</span><br><span class="line">后续代码和 Feedback 越来越长</span><br><span class="line">=</span><br><span class="line">总延迟明显累积</span><br></pre></td></tr></table></figure>
+
+<p>当前 <code>_get_llm_response()</code> 必须等 <code>HelloAgentsLLM.think()</code> 完整结束才能进入下一阶段，因此 Initial &#x2F; Reflect &#x2F; Refine 不能并行执行。</p>
+<blockquote>
+<p><strong>结论：Reflection 本质上是用额外的模型调用次数、Token、延迟和成本换质量。</strong></p>
+</blockquote>
+<h3 id="问题-2：为什么最后代码越来越抽象-过度优化"><a href="#问题-2：为什么最后代码越来越抽象-过度优化" class="headerlink" title="问题 2：为什么最后代码越来越抽象 &#x2F; 过度优化"></a>问题 2：为什么最后代码越来越抽象 &#x2F; 过度优化</h3><p>初版代码其实已经是标准埃氏筛，但当前 Reviewer Prompt 强调：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">“对代码性能有极致的要求”</span><br><span class="line">“只有算法层面已经达到最优，才能回答无需改进”</span><br></pre></td></tr></table></figure>
+
+<p>这等于把 Evaluator 的目标函数近似设置为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Score ≈ Performance</span><br></pre></td></tr></table></figure>
+
+<p>于是优化方向逐步变成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">普通埃氏筛</span><br><span class="line">   ↓</span><br><span class="line">奇数筛 + bytearray</span><br><span class="line">   ↓</span><br><span class="line">分段筛 / wheel / 更低层实现</span><br><span class="line">   ↓</span><br><span class="line">代码复杂度明显增加</span><br></pre></td></tr></table></figure>
+
+<p>这说明：</p>
+<blockquote>
+<p><strong>Reflection 不保证“每反思一次就一定更好”。Evaluator 定义了优化方向；评价标准过于单一时，Agent 会非常认真地朝错误或不必要的方向继续优化。</strong></p>
+</blockquote>
+<p>更合理的工程评价应该综合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Correctness</span><br><span class="line">+ Performance</span><br><span class="line">+ Readability</span><br><span class="line">+ Maintainability</span><br><span class="line">+ Simplicity</span><br></pre></td></tr></table></figure>
+
+<h3 id="问题-3：当前没有证明“新代码真的更快”"><a href="#问题-3：当前没有证明“新代码真的更快”" class="headerlink" title="问题 3：当前没有证明“新代码真的更快”"></a>问题 3：当前没有证明“新代码真的更快”</h3><p>当前流程主要是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Generate Code</span><br><span class="line">   ↓</span><br><span class="line">LLM Reviewer 看代码</span><br><span class="line">   ↓</span><br><span class="line">LLM 认为可以优化</span><br><span class="line">   ↓</span><br><span class="line">Refine</span><br></pre></td></tr></table></figure>
+
+<p>但没有真正执行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Unit Test</span><br><span class="line">+ Benchmark</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<blockquote>
+<p><strong>“Reviewer 认为更快”不等于“实际运行更快”。</strong></p>
+</blockquote>
+<p>尤其在 Python 中，理论复杂度更优的纯 Python 循环，不一定比大量工作发生在 C 层的 <code>bytearray</code> &#x2F; slicing 实现更快。生产 Reflection 应尽量引入真实测试与 Benchmark 作为外部反馈。</p>
+<h3 id="下一步改进：给-Reflection-设置优化边界"><a href="#下一步改进：给-Reflection-设置优化边界" class="headerlink" title="下一步改进：给 Reflection 设置优化边界"></a>下一步改进：给 Reflection 设置优化边界</h3><p>为了避免“越优化越抽象”，下一轮实验优先修改 Prompt，而不是先重写 Runtime。</p>
+<p>Reviewer 建议加入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">- 同时评价正确性、性能、可读性、可维护性、实现复杂度；</span><br><span class="line">- 不要为了理论上的极致性能显著增加复杂度；</span><br><span class="line">- 只有存在明显、可验证收益时才建议修改；</span><br><span class="line">- 如果当前方案已取得合理平衡，直接回答“无需改进”。</span><br></pre></td></tr></table></figure>
+
+<p>Refiner 建议加入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">- 优先进行最小必要修改；</span><br><span class="line">- 保留上一版已经正确、清晰的部分；</span><br><span class="line">- 不要因为微小或未经验证的性能收益整体重写；</span><br><span class="line">- 多个方案都可行时优先选择最简单方案。</span><br></pre></td></tr></table></figure>
+
+<p>同时可把教学实验的：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">max_iterations=<span class="number">3</span></span><br></pre></td></tr></table></figure>
+
+<p>先降为：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">max_iterations=<span class="number">2</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>状态：以上 Prompt &#x2F; 迭代次数改进方案尚未做对比复现，暂时只作为下一轮实验设计，不标记为已完成。</strong></p>
+</blockquote>
+<h3 id="Reflection-的成本收益"><a href="#Reflection-的成本收益" class="headerlink" title="Reflection 的成本收益"></a>Reflection 的成本收益</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>收益</th>
+<th>成本 &#x2F; 风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>质量</td>
+<td>可以持续改进初版答案</td>
+<td>不保证每轮都变好</td>
+</tr>
+<tr>
+<td>可靠性</td>
+<td>增加额外自检步骤</td>
+<td>Reviewer 自身也可能判断错误</td>
+</tr>
+<tr>
+<td>复杂任务</td>
+<td>更容易发现遗漏</td>
+<td>多次串行调用导致高延迟</td>
+</tr>
+<tr>
+<td>工程调试</td>
+<td>可保留 Execution &#x2F; Reflection 轨迹</td>
+<td>状态、Prompt、Cost 管理更复杂</td>
+</tr>
+<tr>
+<td>优化能力</td>
+<td>可以根据 Feedback 自动改写</td>
+<td>容易 Over-reflection &#x2F; Over-engineering</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="4-5-本章小结"><a href="#4-5-本章小结" class="headerlink" title="4.5 本章小结"></a>4.5 本章小结</h2><h3 id="三种-Agent-Loop-的选择"><a href="#三种-Agent-Loop-的选择" class="headerlink" title="三种 Agent Loop 的选择"></a>三种 Agent Loop 的选择</h3><p><img src="/img/notes/hello-agents-classic-paradigms/remote/570cd25ded3e0b3f1b6e.png" alt="不同 Agent Loop 的选择策略"></p>
+<p><strong>这张图重点看：</strong> 三种范式并不是互相替代，而是在“动态反馈、全局规划、结果质量”三个不同维度解决问题。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>ReAct</th>
+<th>Plan-and-Solve</th>
+<th>Reflection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>思考与行动</td>
+<td>交替进行</td>
+<td>先规划后执行</td>
+<td>执行后再反思优化</td>
+</tr>
+<tr>
+<td>主要反馈</td>
+<td>外部 Observation</td>
+<td>Step Result &#x2F; History</td>
+<td>Critic Feedback</td>
+</tr>
+<tr>
+<td>全局计划</td>
+<td>弱</td>
+<td>强</td>
+<td>取决于底层执行器</td>
+</tr>
+<tr>
+<td>动态适应</td>
+<td>强</td>
+<td>教程版本较弱</td>
+<td>通过迭代修正结果</td>
+</tr>
+<tr>
+<td>Tool 友好度</td>
+<td>很强</td>
+<td>可结合 Tool</td>
+<td>可用于评审 Tool 结果</td>
+</tr>
+<tr>
+<td>延迟 &#x2F; 成本</td>
+<td>中到高</td>
+<td>中到高</td>
+<td>通常最高</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>循环、Tool 错误、局部最优</td>
+<td>初始 Plan 错误传播</td>
+<td>评价目标偏移、过度优化、成本失控</td>
+</tr>
+<tr>
+<td>当前最值得掌握</td>
+<td><strong>Agent Loop + Tool</strong></td>
+<td><strong>Planner &#x2F; State &#x2F; Orchestrator</strong></td>
+<td><strong>Evaluator &#x2F; Memory &#x2F; Iteration</strong></td>
+</tr>
+</tbody></table>
+<h3 id="一个更接近生产环境的组合方式"><a href="#一个更接近生产环境的组合方式" class="headerlink" title="一个更接近生产环境的组合方式"></a>一个更接近生产环境的组合方式</h3><p>三种范式可以组合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">User Task</span><br><span class="line">   ↓</span><br><span class="line">Planner</span><br><span class="line">   ↓</span><br><span class="line">High-Level Plan</span><br><span class="line">   ↓</span><br><span class="line">ReAct Worker</span><br><span class="line">   ↓</span><br><span class="line">Tool / Observation</span><br><span class="line">   ↓</span><br><span class="line">Result</span><br><span class="line">   ↓</span><br><span class="line">Reflection / Evaluator</span><br><span class="line">   ↓</span><br><span class="line">Pass? ── Yes ─→ Final Answer</span><br><span class="line">   │</span><br><span class="line">   No</span><br><span class="line">   ↓</span><br><span class="line">Re-plan / Retry / Refine</span><br></pre></td></tr></table></figure>
+
+<p>这已经非常接近后续复杂 Agent 系统：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Planning</span><br><span class="line">+ Execution</span><br><span class="line">+ Tool Use</span><br><span class="line">+ State</span><br><span class="line">+ Evaluation</span><br><span class="line">+ Retry / Re-plan</span><br></pre></td></tr></table></figure>
+
+<h3 id="Agent-后端视角：这一章真正要带走什么"><a href="#Agent-后端视角：这一章真正要带走什么" class="headerlink" title="Agent 后端视角：这一章真正要带走什么"></a>Agent 后端视角：这一章真正要带走什么</h3><table>
+<thead>
+<tr>
+<th>教程概念</th>
+<th>Agent 后端对应问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>history</code></td>
+<td>State 存内存、Redis 还是 DB？</td>
+</tr>
+<tr>
+<td><code>while</code> &#x2F; <code>for</code> Loop</td>
+<td>长任务如何异步执行？</td>
+</tr>
+<tr>
+<td>Tool Call</td>
+<td>超时、重试、权限、幂等怎么做？</td>
+</tr>
+<tr>
+<td>Parser</td>
+<td>Structured Output 如何校验？</td>
+</tr>
+<tr>
+<td><code>max_steps</code> &#x2F; <code>max_iterations</code></td>
+<td>如何控制 Token &#x2F; Cost &#x2F; Runtime Budget？</td>
+</tr>
+<tr>
+<td>Reflection</td>
+<td>如何接入 Evaluator &#x2F; Unit Test &#x2F; Benchmark &#x2F; LLM-as-Judge？</td>
+</tr>
+<tr>
+<td>Prompt</td>
+<td>如何版本管理、测试和回滚？</td>
+</tr>
+<tr>
+<td>打印日志</td>
+<td>生产环境如何做 Trace &#x2F; Observability？</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="核心知识总结表"><a href="#核心知识总结表" class="headerlink" title="核心知识总结表"></a>核心知识总结表</h2><table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>一句话理解</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ReAct</td>
+<td>用 Observation 驱动下一轮动态决策</td>
+</tr>
+<tr>
+<td>ToolExecutor</td>
+<td>LLM 选择 Action，Runtime 真正执行 Tool</td>
+</tr>
+<tr>
+<td>History</td>
+<td>将执行结果带入下一轮 Context 的最小 State</td>
+</tr>
+<tr>
+<td><code>max_steps</code></td>
+<td>防止 Agent 无限循环的最小安全阀</td>
+</tr>
+<tr>
+<td>Plan-and-Solve</td>
+<td>将 Task Decomposition 与 Step Execution 解耦</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td>把复杂任务变成 Runtime 可执行的结构化 Plan</td>
+</tr>
+<tr>
+<td>Executor</td>
+<td>根据 Plan + History 串行推进任务</td>
+</tr>
+<tr>
+<td>Re-planning</td>
+<td>执行环境变化后重新生成 Plan</td>
+</tr>
+<tr>
+<td>Reflection</td>
+<td>对上一版结果进行 Critique 并迭代优化</td>
+</tr>
+<tr>
+<td>Reflection Memory</td>
+<td>保存 Execution &#x2F; Reflection 轨迹；当前 Runtime 主要读取 latest execution</td>
+</tr>
+<tr>
+<td>Evaluator</td>
+<td>Reflection 的优化方向由评价标准决定</td>
+</tr>
+<tr>
+<td>Over-reflection</td>
+<td>Critic 过严或目标单一时可能越改越复杂，而非越改越好</td>
+</tr>
+</tbody></table>
+<h2 id="掌握清单"><a href="#掌握清单" class="headerlink" title="掌握清单"></a>掌握清单</h2><h3 id="理论与源码"><a href="#理论与源码" class="headerlink" title="理论与源码"></a>理论与源码</h3><ul>
+<li><input checked="" disabled="" type="checkbox"> 能解释 ReAct &#x2F; Plan-and-Solve &#x2F; Reflection 的区别；</li>
+<li><input checked="" disabled="" type="checkbox"> 能定位三个源码入口；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释 ReAct 中 Prompt、Parser、ToolExecutor、History、Finish；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释 Planner &#x2F; Executor &#x2F; Orchestrator；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释 Reflection 中 Memory、Critic、Refine、Termination；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释 Reflection 的三个 Prompt 与同一个 LLM 角色切换关系；</li>
+<li><input checked="" disabled="" type="checkbox"> 能解释为什么 Evaluator 目标会影响最终优化方向。</li>
+</ul>
+<h3 id="实践"><a href="#实践" class="headerlink" title="实践"></a>实践</h3><ul>
+<li><input checked="" disabled="" type="checkbox"> <code>llm_client.py</code> 已通过 ReAct &#x2F; Reflection 实际调用验证；</li>
+<li><input checked="" disabled="" type="checkbox"> <code>tools.py</code> Search 已通过 ReAct 实际调用验证；</li>
+<li><input checked="" disabled="" type="checkbox"> <code>ReAct.py</code> 运行成功；</li>
+<li><input disabled="" type="checkbox"> 新增 Calculator Tool；</li>
+<li><input disabled="" type="checkbox"> 完成 Plan-and-Solve 多类问题 &#x2F; Failure 对比实验；</li>
+<li><input checked="" disabled="" type="checkbox"> <code>Reflection.py</code> 运行成功；</li>
+<li><input checked="" disabled="" type="checkbox"> 保存并分析 <code>Reflection.log</code>；</li>
+<li><input checked="" disabled="" type="checkbox"> 制造并定位一个真实 ReAct Parser 错误；</li>
+<li><input checked="" disabled="" type="checkbox"> 记录 Reflection 的高延迟与过度优化问题；</li>
+<li><input disabled="" type="checkbox"> 修改 Reflection Reviewer &#x2F; Refine Prompt 并重新运行对比；</li>
+<li><input disabled="" type="checkbox"> 用 Unit Test &#x2F; Benchmark 验证 Reflection 优化收益。</li>
+</ul>
+<hr>
+<h2 id="官方习题与答案思路"><a href="#官方习题与答案思路" class="headerlink" title="官方习题与答案思路"></a>官方习题与答案思路</h2><blockquote>
+<p>当前状态：<strong>概念题已整理；ReAct 已完成复现与 Parser Failure；Reflection 已完成第一轮真实复现并记录 Over-reflection；其余代码修改 &#x2F; 对比实验继续实践。</strong></p>
+</blockquote>
+<h3 id="习题-1：三种范式的区别、智能家居与混合架构"><a href="#习题-1：三种范式的区别、智能家居与混合架构" class="headerlink" title="习题 1：三种范式的区别、智能家居与混合架构"></a>习题 1：三种范式的区别、智能家居与混合架构</h3><p><strong>答案思路</strong></p>
+<ul>
+<li>ReAct：决策与行动交替，适合实时设备状态和动态环境；</li>
+<li>Plan-and-Solve：先建立整体设备操作计划，再执行，适合跨设备联动；</li>
+<li>Reflection：对执行结果或策略做二次检查，适合高风险动作。</li>
+</ul>
+<p>智能家居更适合混合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">用户目标</span><br><span class="line">  ↓</span><br><span class="line">Planner 生成高层计划</span><br><span class="line">  ↓</span><br><span class="line">ReAct 根据传感器状态实时执行设备 Tool</span><br><span class="line">  ↓</span><br><span class="line">高风险动作 / 异常状态</span><br><span class="line">  ↓</span><br><span class="line">Reflection / Policy Check</span><br></pre></td></tr></table></figure>
+
+<h3 id="习题-2：正则-Parser-的脆弱性与更可靠输出格式"><a href="#习题-2：正则-Parser-的脆弱性与更可靠输出格式" class="headerlink" title="习题 2：正则 Parser 的脆弱性与更可靠输出格式"></a>习题 2：正则 Parser 的脆弱性与更可靠输出格式</h3><p><strong>答案思路</strong></p>
+<p>脆弱点：格式漂移、多 Action、Markdown、特殊字符、多行参数、嵌套 <code>[]</code>。</p>
+<p>已复现实例：<code>Finish[...]</code> 中包含多行快速排序解释时，最终 <code>Finish</code> 正则未使用 <code>re.DOTALL</code>，导致 <code>re.match()</code> 返回 <code>None</code>，随后 <code>.group(1)</code> 抛出异常。</p>
+<p>更可靠方案：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Function Calling</span><br><span class="line">Structured Output</span><br><span class="line">JSON Schema</span><br><span class="line">Pydantic Validation</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>实践：已完成 Regex Parser Failure 定位；待将 ReAct Action 从正则字符串改为 JSON &#x2F; Structured Output 后再补真实比较。</p>
+</blockquote>
+<h3 id="习题-3：Calculator-Tool、工具失败处理与大量工具管理"><a href="#习题-3：Calculator-Tool、工具失败处理与大量工具管理" class="headerlink" title="习题 3：Calculator Tool、工具失败处理与大量工具管理"></a>习题 3：Calculator Tool、工具失败处理与大量工具管理</h3><p><strong>答案思路</strong></p>
+<p>Calculator Tool 需要：明确参数 Schema、避免直接执行任意 Python、限制表达式范围。</p>
+<p>工具调用失败可设计：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Tool Error</span><br><span class="line">  ↓</span><br><span class="line">结构化 Observation</span><br><span class="line">  ↓</span><br><span class="line">记录 failed_tool / reason</span><br><span class="line">  ↓</span><br><span class="line">LLM 重选 Tool 或修正参数</span><br><span class="line">  ↓</span><br><span class="line">超过阈值后停止 / 人工介入</span><br></pre></td></tr></table></figure>
+
+<p>工具达到 50–100 个时，不应把全部描述直接塞 Prompt，可考虑：Tool Category、Tool Retrieval、Embedding Search、Router、MCP Server 分域。</p>
+<blockquote>
+<p>实践：Calculator Tool 待实现。</p>
+</blockquote>
+<h3 id="习题-4：动态-Re-planning、旅行任务与分层规划"><a href="#习题-4：动态-Re-planning、旅行任务与分层规划" class="headerlink" title="习题 4：动态 Re-planning、旅行任务与分层规划"></a>习题 4：动态 Re-planning、旅行任务与分层规划</h3><p><strong>答案思路</strong></p>
+<p>动态 Re-planning：Executor 每步返回状态；失败或环境变化时进入 Replanner，用“当前状态 + 剩余目标”重新生成后续 Plan。</p>
+<p>旅行预订更适合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Plan-and-Solve 做高层规划</span><br><span class="line">+</span><br><span class="line">ReAct 处理实时机票 / 酒店 / 租车 Tool</span><br></pre></td></tr></table></figure>
+
+<p>分层规划优势：减少单次 Plan 复杂度、支持局部重规划、便于并行 Worker 执行。</p>
+<h3 id="习题-5：Reflection-的模型分工、终止条件与论文写作助手"><a href="#习题-5：Reflection-的模型分工、终止条件与论文写作助手" class="headerlink" title="习题 5：Reflection 的模型分工、终止条件与论文写作助手"></a>习题 5：Reflection 的模型分工、终止条件与论文写作助手</h3><p><strong>答案思路</strong></p>
+<p>可以用快模型执行、强模型反思，以成本换取关键评价质量。当前教学实现则是同一个 LLM 通过 Initial &#x2F; Reflect &#x2F; Refine Prompt 扮演不同角色。</p>
+<p>终止条件不应只依赖“无需改进”文本，更合理的是：评分阈值、外部测试、连续两轮提升小于阈值、最大成本 &#x2F; 次数。</p>
+<p>本次实践进一步说明：Reviewer 的评价目标不能只追求单一性能指标，否则容易导致过度优化；真实代码优化最好再接 Unit Test &#x2F; Benchmark。</p>
+<p>论文写作 Reflection 可拆：</p>
+<table>
+<thead>
+<tr>
+<th>Reviewer</th>
+<th>检查内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Logic Reviewer</td>
+<td>段落与论证逻辑</td>
+</tr>
+<tr>
+<td>Method Reviewer</td>
+<td>方法合理性与创新性</td>
+</tr>
+<tr>
+<td>Writing Reviewer</td>
+<td>语言表达与结构</td>
+</tr>
+<tr>
+<td>Citation Reviewer</td>
+<td>引用完整性与规范</td>
+</tr>
+</tbody></table>
+<h3 id="习题-6：三种-Prompt-的设计差异、角色设定与-Few-shot"><a href="#习题-6：三种-Prompt-的设计差异、角色设定与-Few-shot" class="headerlink" title="习题 6：三种 Prompt 的设计差异、角色设定与 Few-shot"></a>习题 6：三种 Prompt 的设计差异、角色设定与 Few-shot</h3><p><strong>答案思路</strong></p>
+<ul>
+<li>ReAct Prompt：重点定义 Tool、Action 格式、History；</li>
+<li>Planner Prompt：重点约束任务分解与 Plan 数据结构；</li>
+<li>Reflection Prompt：重点定义 Reviewer 标准和反馈维度。</li>
+</ul>
+<p>角色设定会改变评价偏好，因此 Prompt 本质上也是 Agent Policy 的一部分。本次 Reflection 已实际观察到：强调“极致性能”会把代码不断推向更复杂实现。</p>
+<blockquote>
+<p>实践：已观察 Reviewer 角色 &#x2F; 指令对优化方向的影响；待修改 Prompt 后做 A&#x2F;B 对比。</p>
+</blockquote>
+<h3 id="习题-7：电商客服-Agent-架构设计"><a href="#习题-7：电商客服-Agent-架构设计" class="headerlink" title="习题 7：电商客服 Agent 架构设计"></a>习题 7：电商客服 Agent 架构设计</h3><p><strong>答案思路</strong></p>
+<p>推荐组合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">Plan / Workflow</span><br><span class="line">  ↓</span><br><span class="line">ReAct Tool Agent</span><br><span class="line">  ├── Order Query</span><br><span class="line">  ├── Logistics Query</span><br><span class="line">  ├── Refund Policy</span><br><span class="line">  └── Email Sender</span><br><span class="line">  ↓</span><br><span class="line">Policy / Confidence Check</span><br><span class="line">  ↓</span><br><span class="line">存在争议？</span><br><span class="line">  ├── No → Execute</span><br><span class="line">  └── Yes → Reflection + Human-in-the-loop</span><br></pre></td></tr></table></figure>
+
+<p>关键 Tool 至少包括：订单查询、物流查询、退款规则查询、邮件发送。</p>
+<p>风险重点：越权退款、错误 Tool 参数、隐私泄露、Prompt Injection、政策解释错误、重复发送、低置信度却自动执行。工程上需要权限、审计、结构化规则、幂等、人工审批和 Trace。</p>
+<hr>
+<h2 id="实践问题与踩坑记录"><a href="#实践问题与踩坑记录" class="headerlink" title="实践问题与踩坑记录"></a>实践问题与踩坑记录</h2><blockquote>
+<p>本节用于复现时持续追加。每次遇到有学习价值的问题，记录为：<strong>现象 → 原因 → 解决 → 最终理解 → 工程启示</strong>。</p>
+</blockquote>
+<h3 id="ReAct：Search-Loop-已跑通"><a href="#ReAct：Search-Loop-已跑通" class="headerlink" title="ReAct：Search Loop 已跑通"></a>ReAct：Search Loop 已跑通</h3><ul>
+<li><strong>现象</strong>：模型第一轮选择 Search，拿到 SerpApi Observation 后第二轮输出 Finish；</li>
+<li><strong>结论</strong>：<code>Action + Observation</code> 成功写入 History，并影响下一轮 LLM 决策；</li>
+<li><strong>日志</strong>：<code>code/ReAct.log</code>。</li>
+</ul>
+<h3 id="ReAct-Parser-Failure：多行-Finish"><a href="#ReAct-Parser-Failure：多行-Finish" class="headerlink" title="ReAct Parser Failure：多行 Finish"></a>ReAct Parser Failure：多行 Finish</h3><ul>
+<li><strong>现象</strong>：询问快速排序时模型无需 Tool，第一轮直接 Finish，但 Runtime 抛出 <code>AttributeError: &#39;NoneType&#39; object has no attribute &#39;group&#39;</code>；</li>
+<li><strong>原因</strong>：最终 <code>Finish</code> 正则未开启 <code>re.DOTALL</code>，无法匹配包含换行的详细答案；</li>
+<li><strong>补充</strong>：答案内部的数组 <code>[]</code> 不是本次失败直接原因，但说明字符串协议存在嵌套边界风险；</li>
+<li><strong>改进</strong>：使用 <code>re.fullmatch(..., re.DOTALL)</code> 并在匹配失败时进行 Validation &#x2F; Observation &#x2F; Retry；</li>
+<li><strong>最终理解</strong>：LLM 输出不能直接信任，Agent Runtime 必须做结构校验与错误恢复。</li>
+</ul>
+<h3 id="Reflection：高延迟与-Over-reflection"><a href="#Reflection：高延迟与-Over-reflection" class="headerlink" title="Reflection：高延迟与 Over-reflection"></a>Reflection：高延迟与 Over-reflection</h3><ul>
+<li><strong>现象</strong>：<code>max_iterations=3</code> 的素数任务执行约十来分钟，最终代码从标准埃氏筛演化成更复杂的 wheel &#x2F; segmented 实现；</li>
+<li><strong>原因 1（耗时）</strong>：实际执行 1 次 Initial + 3 次 Reflect + 2 次 Refine，共 6 次串行 LLM 调用；</li>
+<li><strong>原因 2（抽象）</strong>：Reviewer Prompt 过度强调“极致性能”，评价目标过于单一；</li>
+<li><strong>补充</strong>：当前 Runtime 每轮主要读取 latest execution，而非整个 Memory trajectory，因此主要瓶颈不是历史无限增长；</li>
+<li><strong>风险</strong>：没有 Unit Test &#x2F; Benchmark，不能仅凭 LLM 评价证明新版真的更快；</li>
+<li><strong>下一步</strong>：Reviewer 改成综合正确性、性能、可读性、可维护性、简洁度；Refiner 强调最小必要修改；<code>max_iterations</code> 先降为 2 做 A&#x2F;B 实验；</li>
+<li><strong>工程启示</strong>：Reflection 的质量高度依赖 Evaluator；需要明确优化边界，并引入真实验证信号。</li>
+</ul>
+<h3 id="待实践-TODO"><a href="#待实践-TODO" class="headerlink" title="待实践 TODO"></a>待实践 TODO</h3><ul>
+<li><input checked="" disabled="" type="checkbox"> 配置 Chapter 4 环境；</li>
+<li><input checked="" disabled="" type="checkbox"> 通过 ReAct &#x2F; Reflection 验证 <code>llm_client.py</code>；</li>
+<li><input checked="" disabled="" type="checkbox"> 通过 ReAct 验证 <code>tools.py</code> Search；</li>
+<li><input checked="" disabled="" type="checkbox"> 运行 <code>ReAct.py</code>；</li>
+<li><input checked="" disabled="" type="checkbox"> 复现并定位一次 Parser Failure；</li>
+<li><input disabled="" type="checkbox"> 增加 Calculator Tool；</li>
+<li><input disabled="" type="checkbox"> 尝试 Structured Action；</li>
+<li><input disabled="" type="checkbox"> 完成 Plan-and-Solve 多类问题与失败实验；</li>
+<li><input disabled="" type="checkbox"> 实现一次动态 Re-plan；</li>
+<li><input checked="" disabled="" type="checkbox"> 运行 <code>Reflection.py</code>；</li>
+<li><input checked="" disabled="" type="checkbox"> 保存并分析 <code>Reflection.log</code>；</li>
+<li><input disabled="" type="checkbox"> 修改 Reviewer &#x2F; Refine Prompt 并做 A&#x2F;B 对比；</li>
+<li><input disabled="" type="checkbox"> 给 Reflection 增加 Unit Test &#x2F; Benchmark；</li>
+<li><input disabled="" type="checkbox"> 尝试 Structured Reflection Output；</li>
+<li><input disabled="" type="checkbox"> 用真实实验完善三范式对比；</li>
+<li><input disabled="" type="checkbox"> 完成并回写剩余官方实践题。</li>
+</ul>
+<h2 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h2><ul>
+<li>Hello-Agents 第四章：<code>docs/chapter4/第四章 智能体经典范式构建.md</code></li>
+<li>ReAct：<code>code/chapter4/ReAct.py</code></li>
+<li>ReAct 实际运行日志：<code>code/ReAct.log</code></li>
+<li>Plan-and-Solve：<code>code/chapter4/Plan_and_solve.py</code></li>
+<li>Reflection：<code>code/chapter4/Reflection.py</code></li>
+<li>Reflection 本地实践代码：<code>code/Reflection.py</code></li>
+<li>Reflection Memory：<code>code/memory.py</code></li>
+<li>Reflection 实际运行日志：<code>code/Reflection.log</code></li>
+<li>LLM Client：<code>code/chapter4/llm_client.py</code></li>
+<li>Tools：<code>code/chapter4/tools.py</code></li>
+<li>Yao et al., <em>ReAct: Synergizing Reasoning and Acting in Language Models</em></li>
+<li>Wang et al., <em>Plan-and-Solve Prompting</em></li>
+<li>Shinn et al., <em>Reflexion: Language Agents with Verbal Reinforcement Learning</em></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://youcyt.ltd">cyt</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://youcyt.ltd/post/agent/hello-agents/04-%E6%99%BA%E8%83%BD%E4%BD%93%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA.html">https://youcyt.ltd/post/agent/hello-agents/04-智能体经典范式构建.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://youcyt.ltd" target="_blank">cyt的笔记屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/Hello-Agents/">Hello-Agents</a><a class="post-meta__tags" href="/tags/ReAct/">ReAct</a><a class="post-meta__tags" href="/tags/Plan-and-Solve/">Plan-and-Solve</a><a class="post-meta__tags" href="/tags/Reflection/">Reflection</a></div><div class="post-share"><div class="social-share" data-image="/img/notes/hello-agents-classic-paradigms/remote/5bea9cc954f579b4b91f.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/post/agent/hello-agents/06-%E6%A1%86%E6%9E%B6%E5%BC%80%E5%8F%91%E5%AE%9E%E8%B7%B5.html" title="框架开发实践：AutoGen、AgentScope 与 LangGraph"><img class="cover" src="/img/notes/hello-agents-framework-practice/remote/99cd6c5e7e4a5bb28182.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">框架开发实践：AutoGen、AgentScope 与 LangGraph</div></div><div class="info-2"><div class="info-item-1">第六章 框架开发实践 来源：Hello-Agents《从零开始构建智能体》第六章官方章节：docs/chapter6/第六章 框架开发实践.md官方源码：code/chapter6/状态：初步总结完成；四个框架源码入口已定位；AgentScope 架构 &#x2F; 源码流程已深入总结；LangGraph State &#x2F; Node &#x2F; Edge &#x2F; Runtime 源码机制与时序图已总结；真实运行 &#x2F; 修改实验 &#x2F; Failure 待实践更新时间：2026-09-09  本章学习目标第四章我们直接用 Python 写出了 ReAct、Plan-and-Solve、Reflection 的控制循环；第六章要回答的是：  成熟 Agent Framework 到底替我们封装了第四章里的哪些东西？这些框架为什么会选择不同的控制方式？  本章不以“记 API”为目标，而是继续沿用第四章的学习方法： 123456789101112131415看架构 / 官方图      ↓理解执行流程      ↓定位核心源码      ↓实际运行 + 保...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/01-%E6%99%BA%E8%83%BD%E4%BD%93%E4%B8%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80.html" title="智能体与大语言模型基础"><img class="cover" src="/img/notes/hello-agents-foundations/remote/f5a948c15541164e9480.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">智能体与大语言模型基础</div></div><div class="info-2"><div class="info-item-1">第一部分：智能体与语言模型基础 来源：Hello-Agents《从零开始构建智能体》第一部分（Chapter 1–3）官方文档：https://hello-agents.datawhale.cc/上游仓库：https://github.com/datawhalechina/hello-agents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：已总结习题状态：概念题已整理；实践题待实际运行更新时间：2026-09-06  本部分学习目标第一部分的目标不是把大模型底层数学全部学完，而是建立进入 Chapter 4 之后学习 ReAct、Planning、Reflection、LangGraph、Memory、RAG、MCP 所需要的基础认知。    核心问题 学完后应该能回答    Agent 是什么 为什么 Agent 不等于 Chatbot，也不等于一次 LLM 调用   Agent 怎么运行 Environment、State、Tool、Action、Observation、Agent Loop 分别做什么   LLM ...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/post/agent/hello-agents/01-%E6%99%BA%E8%83%BD%E4%BD%93%E4%B8%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80.html" title="智能体与大语言模型基础"><img class="cover" src="/img/notes/hello-agents-foundations/remote/f5a948c15541164e9480.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-07</div><div class="info-item-2">智能体与大语言模型基础</div></div><div class="info-2"><div class="info-item-1">第一部分：智能体与语言模型基础 来源：Hello-Agents《从零开始构建智能体》第一部分（Chapter 1–3）官方文档：https://hello-agents.datawhale.cc/上游仓库：https://github.com/datawhalechina/hello-agents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：已总结习题状态：概念题已整理；实践题待实际运行更新时间：2026-09-06  本部分学习目标第一部分的目标不是把大模型底层数学全部学完，而是建立进入 Chapter 4 之后学习 ReAct、Planning、Reflection、LangGraph、Memory、RAG、MCP 所需要的基础认知。    核心问题 学完后应该能回答    Agent 是什么 为什么 Agent 不等于 Chatbot，也不等于一次 LLM 调用   Agent 怎么运行 Environment、State、Tool、Action、Observation、Agent Loop 分别做什么   LLM ...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/06-%E6%A1%86%E6%9E%B6%E5%BC%80%E5%8F%91%E5%AE%9E%E8%B7%B5.html" title="框架开发实践：AutoGen、AgentScope 与 LangGraph"><img class="cover" src="/img/notes/hello-agents-framework-practice/remote/99cd6c5e7e4a5bb28182.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-09</div><div class="info-item-2">框架开发实践：AutoGen、AgentScope 与 LangGraph</div></div><div class="info-2"><div class="info-item-1">第六章 框架开发实践 来源：Hello-Agents《从零开始构建智能体》第六章官方章节：docs/chapter6/第六章 框架开发实践.md官方源码：code/chapter6/状态：初步总结完成；四个框架源码入口已定位；AgentScope 架构 &#x2F; 源码流程已深入总结；LangGraph State &#x2F; Node &#x2F; Edge &#x2F; Runtime 源码机制与时序图已总结；真实运行 &#x2F; 修改实验 &#x2F; Failure 待实践更新时间：2026-09-09  本章学习目标第四章我们直接用 Python 写出了 ReAct、Plan-and-Solve、Reflection 的控制循环；第六章要回答的是：  成熟 Agent Framework 到底替我们封装了第四章里的哪些东西？这些框架为什么会选择不同的控制方式？  本章不以“记 API”为目标，而是继续沿用第四章的学习方法： 123456789101112131415看架构 / 官方图      ↓理解执行流程      ↓定位核心源码      ↓实际运行 + 保...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/07-%E6%9E%84%E5%BB%BA%E4%BD%A0%E7%9A%84Agent%E6%A1%86%E6%9E%B6.html" title="构建你的 Agent 框架"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-09</div><div class="info-item-2">构建你的 Agent 框架</div></div><div class="info-2"><div class="info-item-1">第七章 构建你的 Agent 框架 来源：Hello-Agents《从零开始构建智能体》第七章官方章节：docs/chapter7/第七章 构建你的Agent框架.md官方源码 &#x2F; 测试：code/chapter7/个人代码：agent/hello-agents/02-构建你的大语言模型智能体/code/ch7/状态：学习中；框架架构、核心接口、Agent 范式框架化与工具系统已总结；个人 Ch7 初始代码已搭建；test_simple_agent.py 已运行到 Streaming 阶段并记录 Failure；其余实践继续补充更新时间：2026-09-09  7.1 框架整体架构设计本节总览第七章的核心不是再学一个新的 Agent Pattern，而是把前面已经学过的能力组织成一个可扩展的 Agent Framework。 123456789101112131415Ch4ReAct / Reflection / Plan-and-Solve= 理解 Agent Pattern        ↓Ch6AutoGen / AgentScope / LangGraph= 阅...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/08-%E8%AE%B0%E5%BF%86%E4%B8%8E%E6%A3%80%E7%B4%A2.html" title="智能体记忆与检索"><img class="cover" src="/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-14</div><div class="info-item-2">智能体记忆与检索</div></div><div class="info-2"><div class="info-item-1">第八章 记忆与检索 来源：Hello-Agents《从零开始构建智能体》第八章官方文档：docs/chapter8/第八章 记忆与检索.md官方代码：code/chapter8/上游仓库：https://github.com/datawhalechina/hello-agents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：学习中；第一轮概念 &#x2F; 架构总结已完成，真实 Failure 已记录；Memory &#x2F; RAG 分层验证与综合项目仍待完成更新时间：2026-09-14   星级说明：★★★★★ &#x3D; Agent 后端必须掌握；★★★★ &#x3D; 重点掌握；★★★ &#x3D; 理解机制并能解释；★★ &#x3D; 知道用途即可。   本章定位：从 Agent Framework 进入数据基础设施第七章主要解决： 12345678Agent Framework 怎么搭？LLM+ Message+ Agent+ Tool+ Config+ Runtime    第八章继续解决： 12345...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B-%E5%9B%BE%E8%B0%B1%E4%B8%8E%E9%97%AE%E7%AD%94%E9%99%84%E5%BD%95.html" title="上下文工程：图谱与问答附录"><img class="cover" src="/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-15</div><div class="info-item-2">上下文工程：图谱与问答附录</div></div><div class="info-2"><div class="info-item-1">第九章 上下文工程：图谱与问答附录 创建时间：2026-09-14 20:42:19 +08:00更新时间：2026-09-14 21:25:27 +08:00对应主笔记：09-上下文工程.md来源：Hello-Agents Chapter 9 + 本轮源码阅读 &#x2F; Debug &#x2F; 问答整理目的：把本轮专门要求绘制的 5 张核心图与对应文字说明集中在一起，作为 Chapter 9 的视觉复习入口。状态：概念 &#x2F; 架构图谱已完成；官方长程三天工作流尚未完整复现   图片说明：以下均为本轮对话中实际生成的图，用户已替换为 PNG 原图并推送到仓库；本笔记直接引用 assets/ch09/ 下对应 PNG 文件。   0. 先看哪几张图   图 核心问题 推荐程度 最适合的图类型    GSSC Pipeline Context 如何从杂乱候选信息变成 Final Context？ ★★★★★ 流程图 + 数据流图   Select + Token Budget 哪些信息真正进入 Context？ ★★★★★ 算法流程图 + 预算图   JIT + Pro...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B.html" title="智能体上下文工程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-14</div><div class="info-item-2">智能体上下文工程</div></div><div class="info-2"><div class="info-item-1">第九章 上下文工程 来源：Hello-Agents《从零开始构建智能体》第九章官方文档：docs/chapter9/第九章 上下文工程.md官方代码：code/chapter9/核心源码：hello_agents/context/builder.py、hello_agents/tools/builtin/note_tool.py、hello_agents/tools/builtin/terminal_tool.py上游仓库：https://github.com/datawhalechina/hello-agents框架源码：https://github.com/jjyaoao/HelloAgents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：学习中；第一轮概念 &#x2F; 架构总结已完成，ContextBuilder &#x2F; NoteTool &#x2F; TerminalTool 源码运行与长程工作流实践待完成更新时间：2026-09-14   星级说明：★★★★★ &#x3D; Agent 后端必须掌握；★★...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">cyt</div><div class="author-info-description">归途也还可爱</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/yigeyouzia" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://blog.csdn.net/c_cjwkwjsnsj" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=1793402316&amp;website=www.oicqzone.com" target="_blank" title="QQ"><i class="fab fa-qq"></i></a><a class="social-icon" href="mailto:1793402316@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E5%9B%9B%E7%AB%A0-%E6%99%BA%E8%83%BD%E4%BD%93%E7%BB%8F%E5%85%B8%E8%8C%83%E5%BC%8F%E6%9E%84%E5%BB%BA"><span class="toc-number">1.</span> <span class="toc-text">第四章 智能体经典范式构建</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E7%AB%A0%E5%AD%A6%E4%B9%A0%E7%9B%AE%E6%A0%87"><span class="toc-number">1.1.</span> <span class="toc-text">本章学习目标</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-%E7%8E%AF%E5%A2%83%E5%87%86%E5%A4%87%E4%B8%8E%E5%9F%BA%E7%A1%80%E5%B7%A5%E5%85%B7%E5%AE%9A%E4%B9%89"><span class="toc-number">1.2.</span> <span class="toc-text">4.1 环境准备与基础工具定义</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-number">1.2.1.</span> <span class="toc-text">环境配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#LLM-Client%EF%BC%9A%E6%8A%8A%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%E4%BB%8E-Agent-%E6%8E%A7%E5%88%B6%E9%80%BB%E8%BE%91%E4%B8%AD%E6%8A%BD%E7%A6%BB"><span class="toc-number">1.2.2.</span> <span class="toc-text">LLM Client：把模型调用从 Agent 控制逻辑中抽离</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ToolExecutor%EF%BC%9A%E5%B7%A5%E5%85%B7%E4%B8%8D%E6%98%AF-LLM-%E8%87%AA%E5%B7%B1%E6%89%A7%E8%A1%8C%E7%9A%84"><span class="toc-number">1.2.3.</span> <span class="toc-text">ToolExecutor：工具不是 LLM 自己执行的</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9A%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E4%B8%AD%E7%9A%84-Tool-%E5%B1%82%E8%BF%98%E7%BC%BA%E4%BB%80%E4%B9%88"><span class="toc-number">1.2.3.1.</span> <span class="toc-text">补充：生产环境中的 Tool 层还缺什么</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-ReAct"><span class="toc-number">1.3.</span> <span class="toc-text">4.2 ReAct</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ReAct-%E7%9A%84%E6%A0%B8%E5%BF%83%E5%BE%AA%E7%8E%AF"><span class="toc-number">1.3.1.</span> <span class="toc-text">ReAct 的核心循环</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E5%90%88%E5%BD%93%E5%89%8D%E4%BB%A3%E7%A0%81%E7%9A%84-ReAct-%E6%97%B6%E5%BA%8F%E5%9B%BE"><span class="toc-number">1.3.2.</span> <span class="toc-text">结合当前代码的 ReAct 时序图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ReAct-%E6%BA%90%E7%A0%81%E7%BB%93%E6%9E%84"><span class="toc-number">1.3.3.</span> <span class="toc-text">ReAct 源码结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Prompt-%E6%98%AF-ReAct-Runtime-%E7%9A%84%E5%8D%8F%E8%AE%AE"><span class="toc-number">1.3.4.</span> <span class="toc-text">Prompt 是 ReAct Runtime 的协议</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Parser%EF%BC%9A%E6%8A%8A%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E8%BD%AC%E6%88%90%E5%8F%AF%E6%89%A7%E8%A1%8C-Action"><span class="toc-number">1.3.5.</span> <span class="toc-text">Parser：把自然语言转成可执行 Action</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%AD%A3%E5%88%99-Parser-%E5%BE%88%E8%84%86%E5%BC%B1"><span class="toc-number">1.3.5.1.</span> <span class="toc-text">补充：为什么正则 Parser 很脆弱</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Thought%E3%80%81Action%E3%80%81Observation-%E5%9C%A8%E5%BD%93%E5%89%8D-History-%E4%B8%AD%E5%88%86%E5%88%AB%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-number">1.3.6.</span> <span class="toc-text">Thought、Action、Observation 在当前 History 中分别做什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Observation-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%9B%9E%E5%86%99-History"><span class="toc-number">1.3.7.</span> <span class="toc-text">Observation 为什么必须回写 History</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#max-steps-%E6%98%AF%E6%9C%80%E5%B0%8F%E5%AE%89%E5%85%A8%E9%98%80"><span class="toc-number">1.3.8.</span> <span class="toc-text">max_steps 是最小安全阀</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ReAct-%E7%9A%84%E4%BC%98%E5%8A%BF%E4%B8%8E%E5%B1%80%E9%99%90"><span class="toc-number">1.3.9.</span> <span class="toc-text">ReAct 的优势与局限</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ReAct-%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95"><span class="toc-number">1.3.10.</span> <span class="toc-text">ReAct 实践记录</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%88%90%E5%8A%9F%E6%A1%88%E4%BE%8B%EF%BC%9A%E5%AE%9E%E6%97%B6-GPU-%E6%9F%A5%E8%AF%A2"><span class="toc-number">1.3.10.1.</span> <span class="toc-text">成功案例：实时 GPU 查询</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Parser-Failure-1%EF%BC%9A%E5%A4%9A%E8%A1%8C-Finish-%E8%A7%A3%E6%9E%90%E5%A4%B1%E8%B4%A5"><span class="toc-number">1.3.10.2.</span> <span class="toc-text">Parser Failure #1：多行 Finish 解析失败</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-Plan-and-Solve"><span class="toc-number">1.4.</span> <span class="toc-text">4.3 Plan-and-Solve</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Plan-and-Solve-%E4%B8%A4%E9%98%B6%E6%AE%B5%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="toc-number">1.4.1.</span> <span class="toc-text">Plan-and-Solve 两阶段工作流</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Planner%EF%BC%9A%E5%85%88%E6%8A%8A%E5%A4%8D%E6%9D%82%E4%BB%BB%E5%8A%A1%E5%8F%98%E6%88%90%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%AD%A5%E9%AA%A4"><span class="toc-number">1.4.2.</span> <span class="toc-text">Planner：先把复杂任务变成可执行步骤</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Executor%EF%BC%9A%E6%89%A7%E8%A1%8C%E7%BB%93%E6%9E%9C%E6%9C%AC%E8%BA%AB%E4%B9%9F%E6%98%AF-State"><span class="toc-number">1.4.3.</span> <span class="toc-text">Executor：执行结果本身也是 State</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Planner-Executor-%E5%88%86%E7%A6%BB%E7%9A%84%E5%B7%A5%E7%A8%8B%E6%84%8F%E4%B9%89"><span class="toc-number">1.4.4.</span> <span class="toc-text">Planner &#x2F; Executor 分离的工程意义</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9D%99%E6%80%81%E8%AE%A1%E5%88%92%E7%9A%84%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98"><span class="toc-number">1.4.5.</span> <span class="toc-text">静态计划的核心问题</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9A%E5%8A%A8%E6%80%81-Re-planning"><span class="toc-number">1.4.5.1.</span> <span class="toc-text">补充：动态 Re-planning</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95"><span class="toc-number">1.4.6.</span> <span class="toc-text">实践记录</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-4-Reflection"><span class="toc-number">1.5.</span> <span class="toc-text">4.4 Reflection</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Execute-%E2%86%92-Reflect-%E2%86%92-Refine"><span class="toc-number">1.5.1.</span> <span class="toc-text">Execute → Reflect → Refine</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E5%90%88%E5%BD%93%E5%89%8D%E4%BB%A3%E7%A0%81%E7%9A%84-Reflection-%E6%97%B6%E5%BA%8F%E5%9B%BE"><span class="toc-number">1.5.2.</span> <span class="toc-text">结合当前代码的 Reflection 时序图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Memory%EF%BC%9A%E8%AE%B0%E5%BD%95%E8%BD%A8%E8%BF%B9%EF%BC%8C%E4%BD%86%E5%BD%93%E5%89%8D-Runtime-%E4%B8%BB%E8%A6%81%E8%AF%BB%E5%8F%96%E6%9C%80%E6%96%B0%E7%89%88%E4%BB%A3%E7%A0%81"><span class="toc-number">1.5.3.</span> <span class="toc-text">Memory：记录轨迹，但当前 Runtime 主要读取最新版代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E7%A7%8D-Prompt-%E5%AF%B9%E5%BA%94%E4%B8%89%E7%A7%8D%E8%81%8C%E8%B4%A3"><span class="toc-number">1.5.4.</span> <span class="toc-text">三种 Prompt 对应三种职责</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BD%93%E5%89%8D%E7%BB%88%E6%AD%A2%E6%9D%A1%E4%BB%B6%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">1.5.5.</span> <span class="toc-text">当前终止条件的问题</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%EF%BC%9A%E6%9B%B4%E5%8F%AF%E9%9D%A0%E7%9A%84%E7%BB%88%E6%AD%A2%E6%96%B9%E5%BC%8F"><span class="toc-number">1.5.5.1.</span> <span class="toc-text">补充：更可靠的终止方式</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Reflection-%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95%EF%BC%9A%E7%B4%A0%E6%95%B0%E4%BB%A3%E7%A0%81%E4%BC%98%E5%8C%96"><span class="toc-number">1.5.6.</span> <span class="toc-text">Reflection 实践记录：素数代码优化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98-1%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%80%E6%AC%A1-Reflection-%E8%B7%91%E4%BA%86%E5%8D%81%E6%9D%A5%E5%88%86%E9%92%9F"><span class="toc-number">1.5.7.</span> <span class="toc-text">问题 1：为什么一次 Reflection 跑了十来分钟</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98-2%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%80%E5%90%8E%E4%BB%A3%E7%A0%81%E8%B6%8A%E6%9D%A5%E8%B6%8A%E6%8A%BD%E8%B1%A1-%E8%BF%87%E5%BA%A6%E4%BC%98%E5%8C%96"><span class="toc-number">1.5.8.</span> <span class="toc-text">问题 2：为什么最后代码越来越抽象 &#x2F; 过度优化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%97%AE%E9%A2%98-3%EF%BC%9A%E5%BD%93%E5%89%8D%E6%B2%A1%E6%9C%89%E8%AF%81%E6%98%8E%E2%80%9C%E6%96%B0%E4%BB%A3%E7%A0%81%E7%9C%9F%E7%9A%84%E6%9B%B4%E5%BF%AB%E2%80%9D"><span class="toc-number">1.5.9.</span> <span class="toc-text">问题 3：当前没有证明“新代码真的更快”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E4%B8%80%E6%AD%A5%E6%94%B9%E8%BF%9B%EF%BC%9A%E7%BB%99-Reflection-%E8%AE%BE%E7%BD%AE%E4%BC%98%E5%8C%96%E8%BE%B9%E7%95%8C"><span class="toc-number">1.5.10.</span> <span class="toc-text">下一步改进：给 Reflection 设置优化边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Reflection-%E7%9A%84%E6%88%90%E6%9C%AC%E6%94%B6%E7%9B%8A"><span class="toc-number">1.5.11.</span> <span class="toc-text">Reflection 的成本收益</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-%E6%9C%AC%E7%AB%A0%E5%B0%8F%E7%BB%93"><span class="toc-number">1.6.</span> <span class="toc-text">4.5 本章小结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E7%A7%8D-Agent-Loop-%E7%9A%84%E9%80%89%E6%8B%A9"><span class="toc-number">1.6.1.</span> <span class="toc-text">三种 Agent Loop 的选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E6%9B%B4%E6%8E%A5%E8%BF%91%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83%E7%9A%84%E7%BB%84%E5%90%88%E6%96%B9%E5%BC%8F"><span class="toc-number">1.6.2.</span> <span class="toc-text">一个更接近生产环境的组合方式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Agent-%E5%90%8E%E7%AB%AF%E8%A7%86%E8%A7%92%EF%BC%9A%E8%BF%99%E4%B8%80%E7%AB%A0%E7%9C%9F%E6%AD%A3%E8%A6%81%E5%B8%A6%E8%B5%B0%E4%BB%80%E4%B9%88"><span class="toc-number">1.6.3.</span> <span class="toc-text">Agent 后端视角：这一章真正要带走什么</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%9F%A5%E8%AF%86%E6%80%BB%E7%BB%93%E8%A1%A8"><span class="toc-number">1.7.</span> <span class="toc-text">核心知识总结表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%8C%E6%8F%A1%E6%B8%85%E5%8D%95"><span class="toc-number">1.8.</span> <span class="toc-text">掌握清单</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%90%86%E8%AE%BA%E4%B8%8E%E6%BA%90%E7%A0%81"><span class="toc-number">1.8.1.</span> <span class="toc-text">理论与源码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9E%E8%B7%B5"><span class="toc-number">1.8.2.</span> <span class="toc-text">实践</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E4%B9%A0%E9%A2%98%E4%B8%8E%E7%AD%94%E6%A1%88%E6%80%9D%E8%B7%AF"><span class="toc-number">1.9.</span> <span class="toc-text">官方习题与答案思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-1%EF%BC%9A%E4%B8%89%E7%A7%8D%E8%8C%83%E5%BC%8F%E7%9A%84%E5%8C%BA%E5%88%AB%E3%80%81%E6%99%BA%E8%83%BD%E5%AE%B6%E5%B1%85%E4%B8%8E%E6%B7%B7%E5%90%88%E6%9E%B6%E6%9E%84"><span class="toc-number">1.9.1.</span> <span class="toc-text">习题 1：三种范式的区别、智能家居与混合架构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-2%EF%BC%9A%E6%AD%A3%E5%88%99-Parser-%E7%9A%84%E8%84%86%E5%BC%B1%E6%80%A7%E4%B8%8E%E6%9B%B4%E5%8F%AF%E9%9D%A0%E8%BE%93%E5%87%BA%E6%A0%BC%E5%BC%8F"><span class="toc-number">1.9.2.</span> <span class="toc-text">习题 2：正则 Parser 的脆弱性与更可靠输出格式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-3%EF%BC%9ACalculator-Tool%E3%80%81%E5%B7%A5%E5%85%B7%E5%A4%B1%E8%B4%A5%E5%A4%84%E7%90%86%E4%B8%8E%E5%A4%A7%E9%87%8F%E5%B7%A5%E5%85%B7%E7%AE%A1%E7%90%86"><span class="toc-number">1.9.3.</span> <span class="toc-text">习题 3：Calculator Tool、工具失败处理与大量工具管理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-4%EF%BC%9A%E5%8A%A8%E6%80%81-Re-planning%E3%80%81%E6%97%85%E8%A1%8C%E4%BB%BB%E5%8A%A1%E4%B8%8E%E5%88%86%E5%B1%82%E8%A7%84%E5%88%92"><span class="toc-number">1.9.4.</span> <span class="toc-text">习题 4：动态 Re-planning、旅行任务与分层规划</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-5%EF%BC%9AReflection-%E7%9A%84%E6%A8%A1%E5%9E%8B%E5%88%86%E5%B7%A5%E3%80%81%E7%BB%88%E6%AD%A2%E6%9D%A1%E4%BB%B6%E4%B8%8E%E8%AE%BA%E6%96%87%E5%86%99%E4%BD%9C%E5%8A%A9%E6%89%8B"><span class="toc-number">1.9.5.</span> <span class="toc-text">习题 5：Reflection 的模型分工、终止条件与论文写作助手</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-6%EF%BC%9A%E4%B8%89%E7%A7%8D-Prompt-%E7%9A%84%E8%AE%BE%E8%AE%A1%E5%B7%AE%E5%BC%82%E3%80%81%E8%A7%92%E8%89%B2%E8%AE%BE%E5%AE%9A%E4%B8%8E-Few-shot"><span class="toc-number">1.9.6.</span> <span class="toc-text">习题 6：三种 Prompt 的设计差异、角色设定与 Few-shot</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-7%EF%BC%9A%E7%94%B5%E5%95%86%E5%AE%A2%E6%9C%8D-Agent-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1"><span class="toc-number">1.9.7.</span> <span class="toc-text">习题 7：电商客服 Agent 架构设计</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E8%B7%B5%E9%97%AE%E9%A2%98%E4%B8%8E%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95"><span class="toc-number">1.10.</span> <span class="toc-text">实践问题与踩坑记录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ReAct%EF%BC%9ASearch-Loop-%E5%B7%B2%E8%B7%91%E9%80%9A"><span class="toc-number">1.10.1.</span> <span class="toc-text">ReAct：Search Loop 已跑通</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ReAct-Parser-Failure%EF%BC%9A%E5%A4%9A%E8%A1%8C-Finish"><span class="toc-number">1.10.2.</span> <span class="toc-text">ReAct Parser Failure：多行 Finish</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Reflection%EF%BC%9A%E9%AB%98%E5%BB%B6%E8%BF%9F%E4%B8%8E-Over-reflection"><span class="toc-number">1.10.3.</span> <span class="toc-text">Reflection：高延迟与 Over-reflection</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BE%85%E5%AE%9E%E8%B7%B5-TODO"><span class="toc-number">1.10.4.</span> <span class="toc-text">待实践 TODO</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83"><span class="toc-number">1.11.</span> <span class="toc-text">参考</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口">LangChain、RAG 与 LangGraph：飞书课程笔记入口</a><time datetime="2026-12-05T09:27:04.000Z" title="发表于 2026-12-05 17:27:04">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Agent 循环与工具调用"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用">Agent 循环与工具调用</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="上下文压缩与长期记忆"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆">上下文压缩与长期记忆</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="权限控制与生命周期 Hooks"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks">权限控制与生命周期 Hooks</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计划、子 Agent 与技能加载"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载">计划、子 Agent 与技能加载</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By cyt</span></div><div class="footer_custom_text"><img src="https://haiyong.site/img/icp.png"><a href="https://beian.miit.gov.cn/#/Integrated/index"  style="color:white" target="_blank">蜀ICP备2023010926号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><div class="js-pjax"><script>(() => {
+  const abcjsInit = () => {
+    const abcjsFn = () => {
+      setTimeout(() => {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.children.length > 0) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.innerHTML, options)
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("https://cdn.jsdelivr.net/npm/abcjs/dist/abcjs-basic-min.min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script></div><canvas class="fireworks" mobile="true"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

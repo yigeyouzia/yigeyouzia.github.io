@@ -1,0 +1,1730 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>智能体记忆与检索 | cyt的笔记屋</title><meta name="author" content="cyt"><meta name="copyright" content="cyt"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="智能体记忆与检索学习笔记。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="智能体记忆与检索">
+<meta property="og:url" content="https://youcyt.ltd/post/agent/hello-agents/08-%E8%AE%B0%E5%BF%86%E4%B8%8E%E6%A3%80%E7%B4%A2.html">
+<meta property="og:site_name" content="cyt的笔记屋">
+<meta property="og:description" content="智能体记忆与检索学习笔记。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://youcyt.ltd/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png">
+<meta property="article:published_time" content="2026-09-14T08:09:44.000Z">
+<meta property="article:modified_time" content="2026-12-05T09:27:24.111Z">
+<meta property="article:author" content="cyt">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="记忆">
+<meta property="article:tag" content="RAG">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://youcyt.ltd/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "智能体记忆与检索",
+  "url": "https://youcyt.ltd/post/agent/hello-agents/08-%E8%AE%B0%E5%BF%86%E4%B8%8E%E6%A3%80%E7%B4%A2.html",
+  "image": "https://youcyt.ltd/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png",
+  "datePublished": "2026-09-14T08:09:44.000Z",
+  "dateModified": "2026-12-05T09:27:24.111Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "cyt",
+      "url": "https://youcyt.ltd"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://youcyt.ltd/post/agent/hello-agents/08-%E8%AE%B0%E5%BF%86%E4%B8%8E%E6%A3%80%E7%B4%A2.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '智能体记忆与检索',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/background.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/agent-categories.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg" style="background-image: url(/img/bg/gongga.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">cyt的笔记屋</span></a><a class="nav-page-title" href="/"><span class="site-name">智能体记忆与检索</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">智能体记忆与检索</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-09-14T08:09:44.000Z" title="发表于 2026-09-14 16:09:44">2026-09-14</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T09:27:24.111Z" title="更新于 2026-12-05 17:27:24">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/">agent</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/Hello-Agents/">hello-agents</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">7.9k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>30分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="第八章-记忆与检索"><a href="#第八章-记忆与检索" class="headerlink" title="第八章 记忆与检索"></a>第八章 记忆与检索</h1><blockquote>
+<p>来源：Hello-Agents《从零开始构建智能体》第八章<br>官方文档：<code>docs/chapter8/第八章 记忆与检索.md</code><br>官方代码：<code>code/chapter8/</code><br>上游仓库：<a target="_blank" rel="noopener" href="https://github.com/datawhalechina/hello-agents">https://github.com/datawhalechina/hello-agents</a><br>个人学习仓库：<a target="_blank" rel="noopener" href="https://github.com/yigeyouzia/hello-agents">https://github.com/yigeyouzia/hello-agents</a><br>状态：<strong>学习中；第一轮概念 &#x2F; 架构总结已完成，真实 Failure 已记录；Memory &#x2F; RAG 分层验证与综合项目仍待完成</strong><br>更新时间：2026-09-14</p>
+</blockquote>
+<blockquote>
+<p>星级说明：★★★★★ &#x3D; Agent 后端必须掌握；★★★★ &#x3D; 重点掌握；★★★ &#x3D; 理解机制并能解释；★★ &#x3D; 知道用途即可。</p>
+</blockquote>
+<hr>
+<h2 id="本章定位：从-Agent-Framework-进入数据基础设施"><a href="#本章定位：从-Agent-Framework-进入数据基础设施" class="headerlink" title="本章定位：从 Agent Framework 进入数据基础设施"></a>本章定位：从 Agent Framework 进入数据基础设施</h2><p>第七章主要解决：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">Agent Framework 怎么搭？</span><br><span class="line"></span><br><span class="line">LLM</span><br><span class="line">+ Message</span><br><span class="line">+ Agent</span><br><span class="line">+ Tool</span><br><span class="line">+ Config</span><br><span class="line">+ Runtime</span><br></pre></td></tr></table></figure>
+<img width="3840" height="1756" alt="image" src="https://github.com/user-attachments/assets/fdb36b40-4a77-4307-8318-2b162f3308e9" />
+
+
+<p>第八章继续解决：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Agent 运行久了以后：</span><br><span class="line">过去的信息怎么记？</span><br><span class="line">外部知识怎么查？</span><br><span class="line">检索结果怎么进入本轮模型？</span><br><span class="line">哪些信息值得长期保存？</span><br></pre></td></tr></table></figure>
+
+<p>因此 Ch8 不是新的 Agent Pattern，而是在 Ch7 Framework 上增加两类关键数据能力：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Memory</span><br><span class="line">+</span><br><span class="line">RAG</span><br></pre></td></tr></table></figure>
+
+<h3 id="本章学习主线"><a href="#本章学习主线" class="headerlink" title="本章学习主线"></a>本章学习主线</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">8.1 History / Memory / RAG / Context</span><br><span class="line">        ↓</span><br><span class="line">8.2 Memory System</span><br><span class="line">Write → Store → Retrieve → Consolidate → Forget</span><br><span class="line">        ↓</span><br><span class="line">8.3 RAG</span><br><span class="line">Document → Chunk → Embedding → Vector DB</span><br><span class="line">Query → Retrieve → Rank → Context → LLM</span><br><span class="line">        ↓</span><br><span class="line">8.4 Memory + RAG Integration</span><br><span class="line">        ↓</span><br><span class="line">设计模式 + Failure + Backend 工程</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>优先级</th>
+<th>学习目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>History &#x2F; Memory &#x2F; RAG &#x2F; Context</td>
+<td>★★★★★</td>
+<td>能独立画图解释</td>
+</tr>
+<tr>
+<td>四类 Memory</td>
+<td>★★★★★</td>
+<td>能按“现在 &#x2F; 经历 &#x2F; 知识 &#x2F; 感知”区分</td>
+</tr>
+<tr>
+<td>MemoryTool → MemoryManager → Memory Type</td>
+<td>★★★★★</td>
+<td>能定位框架职责边界</td>
+</tr>
+<tr>
+<td>TF-IDF &#x2F; Embedding &#x2F; Vector DB &#x2F; Retriever</td>
+<td>★★★★★</td>
+<td>能区分轻量词项检索与语义检索</td>
+</tr>
+<tr>
+<td>RAG Indexing + Query 两条 Pipeline</td>
+<td>★★★★★</td>
+<td>能独立画完整数据流</td>
+</tr>
+<tr>
+<td>Memory 与 RAG 联动</td>
+<td>★★★★★</td>
+<td>能解释两者如何共同进入 Context</td>
+</tr>
+<tr>
+<td>Chunking</td>
+<td>★★★★★</td>
+<td>理解对召回、Token、Context 的影响</td>
+</tr>
+<tr>
+<td>设计模式</td>
+<td>★★★★</td>
+<td>能说明代码位置、收益和边界</td>
+</tr>
+<tr>
+<td>MQE &#x2F; HyDE</td>
+<td>★★★</td>
+<td>理解解决什么检索问题即可</td>
+</tr>
+<tr>
+<td>Perceptual Memory</td>
+<td>★★★</td>
+<td>当前先掌握定位</td>
+</tr>
+<tr>
+<td>8.4 Gradio 综合项目</td>
+<td>★★★</td>
+<td>跑通并理解集成，不逐段总结 UI</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="8-1-从认知科学到智能体记忆"><a href="#8-1-从认知科学到智能体记忆" class="headerlink" title="8.1 从认知科学到智能体记忆"></a>8.1 从认知科学到智能体记忆</h2><h3 id="★★★★★-History、Memory、RAG、Context-四者关系"><a href="#★★★★★-History、Memory、RAG、Context-四者关系" class="headerlink" title="★★★★★ History、Memory、RAG、Context 四者关系"></a>★★★★★ History、Memory、RAG、Context 四者关系</h3><p>先记一句话：</p>
+<blockquote>
+<p><strong>History 是“刚才发生过什么”，Memory 是“过去有什么值得记住”，RAG 是“外部有什么相关知识”，Context 是“这一轮最终给 LLM 看什么”。</strong></p>
+</blockquote>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">                         ┌──────── System Prompt</span><br><span class="line">User Query ──────────────┤</span><br><span class="line">Recent History ──────────┤</span><br><span class="line">Memory Retrieval ────────┤</span><br><span class="line">                         ├──→ Context Builder → LLM → Response</span><br><span class="line">RAG Retrieval ───────────┤                         ├→ append History</span><br><span class="line">Tool Observation ────────┤                         └→ selectively write Memory</span><br><span class="line">Other Instructions ──────┘</span><br></pre></td></tr></table></figure>
+
+<h4 id="四者职责对比"><a href="#四者职责对比" class="headerlink" title="四者职责对比"></a>四者职责对比</h4><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>本质</th>
+<th>典型数据</th>
+<th>生命周期</th>
+<th>是否直接等于模型 Context</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>History</td>
+<td>原始交互轨迹 &#x2F; 消息序列</td>
+<td>最近 user &#x2F; assistant &#x2F; tool 消息</td>
+<td>常与 Session 绑定</td>
+<td>否，只是来源之一</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>被长期管理、可检索的过去信息与经验</td>
+<td>用户偏好、经历、长期事实、任务经验</td>
+<td>支持更新 &#x2F; 遗忘 &#x2F; 整合，可跨会话</td>
+<td>否，需要 Retrieve</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>从外部知识源检索相关知识的机制</td>
+<td>PDF、网页、知识库、数据库</td>
+<td>知识库独立维护</td>
+<td>否，检索结果进入 Context</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>当前一次 LLM 调用真正可见的信息</td>
+<td>Prompt + Query + Selected History + Memory + RAG + Tool Result</td>
+<td>单次调用级别</td>
+<td><strong>是</strong></td>
+</tr>
+</tbody></table>
+<h3 id="History：聊天流水账，不等于长期-Memory"><a href="#History：聊天流水账，不等于长期-Memory" class="headerlink" title="History：聊天流水账，不等于长期 Memory"></a>History：聊天流水账，不等于长期 Memory</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">History</span><br><span class="line">├── 原始</span><br><span class="line">├── 顺序性强</span><br><span class="line">├── 通常 Session 级</span><br><span class="line">└── 越积越多越消耗 Context Token</span><br><span class="line"></span><br><span class="line">Memory</span><br><span class="line">├── 被筛选</span><br><span class="line">├── 可结构化</span><br><span class="line">├── 可检索</span><br><span class="line">├── 可跨 Session</span><br><span class="line">├── 可更新</span><br><span class="line">├── 可整合</span><br><span class="line">└── 可遗忘</span><br></pre></td></tr></table></figure>
+
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">History：</span><br><span class="line">用户：我更喜欢 Python，不太使用 Java。</span><br><span class="line"></span><br><span class="line">经过记忆提取：</span><br><span class="line">Semantic Memory：用户技术偏好 = Python</span><br></pre></td></tr></table></figure>
+
+<h3 id="★★★★★-Memory-与-RAG-的区别"><a href="#★★★★★-Memory-与-RAG-的区别" class="headerlink" title="★★★★★ Memory 与 RAG 的区别"></a>★★★★★ Memory 与 RAG 的区别</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Memory</th>
+<th>RAG</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>核心问题</td>
+<td>Agent 如何记住过去</td>
+<td>Agent 如何获取外部知识</td>
+</tr>
+<tr>
+<td>数据来源</td>
+<td>用户交互、Agent 经历、任务状态、偏好</td>
+<td>PDF、网页、数据库、企业知识库</td>
+</tr>
+<tr>
+<td>数据语义</td>
+<td>personal &#x2F; historical &#x2F; agent-centric</td>
+<td>external &#x2F; knowledge &#x2F; document-centric</td>
+</tr>
+<tr>
+<td>写入时机</td>
+<td>运行过程中持续产生</td>
+<td>通常通过独立 Ingestion 建库</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>Add &#x2F; Update &#x2F; Forget &#x2F; Consolidate</td>
+<td>Add Document &#x2F; Re-index &#x2F; Delete</td>
+</tr>
+<tr>
+<td>个性化</td>
+<td>强</td>
+<td>通常较弱</td>
+</tr>
+<tr>
+<td>检索目标</td>
+<td>Memory Item &#x2F; Experience</td>
+<td>Document Chunk</td>
+</tr>
+<tr>
+<td>底层技术</td>
+<td>RAM &#x2F; SQLite &#x2F; Qdrant &#x2F; Neo4j</td>
+<td>Chunk + Embedding + Vector DB</td>
+</tr>
+</tbody></table>
+<p>结论：</p>
+<blockquote>
+<p><strong>Memory ≠ RAG，但两者可以共享 Embedding、Qdrant、Retriever 等基础设施。</strong></p>
+</blockquote>
+<h3 id="★★★★★-Memory-与-RAG-如何联动"><a href="#★★★★★-Memory-与-RAG-如何联动" class="headerlink" title="★★★★★ Memory 与 RAG 如何联动"></a>★★★★★ Memory 与 RAG 如何联动</h3><p>最常见读取链路：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">User Query</span><br><span class="line">   │</span><br><span class="line">   ├──→ Memory Retrieval</span><br><span class="line">   │      “关于用户 / 过去”</span><br><span class="line">   │</span><br><span class="line">   └──→ RAG Retrieval</span><br><span class="line">          “关于外部知识”</span><br><span class="line">             │</span><br><span class="line">             ▼</span><br><span class="line">       Context Builder</span><br><span class="line">             ↓</span><br><span class="line">            LLM</span><br><span class="line">             ↓</span><br><span class="line">          Response</span><br></pre></td></tr></table></figure>
+
+<p>Memory 还可以帮助 RAG 做个性化 Query Rewrite：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Query：推荐一个适合我的 Agent 项目</span><br><span class="line">        ↓</span><br><span class="line">Memory：Python + FastAPI + Agent 后端 + 已学 Memory/RAG</span><br><span class="line">        ↓</span><br><span class="line">Rewrite Query</span><br><span class="line">        ↓</span><br><span class="line">RAG Retrieve</span><br></pre></td></tr></table></figure>
+
+<p>RAG 结果也可以经过筛选后写入 Memory：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">RAG Result</span><br><span class="line">   ↓</span><br><span class="line">是否长期有价值？</span><br><span class="line">   ├─ No → 不存</span><br><span class="line">   └─ Yes</span><br><span class="line">        ↓</span><br><span class="line">   Semantic / Episodic Memory</span><br></pre></td></tr></table></figure>
+
+<p>关键原则：</p>
+<blockquote>
+<p><strong>不要把每个 Retrieved Chunk 都写入 Memory。Memory 强调 selective write。</strong></p>
+</blockquote>
+<h3 id="★★★★-四种-Memory-对比"><a href="#★★★★-四种-Memory-对比" class="headerlink" title="★★★★ 四种 Memory 对比"></a>★★★★ 四种 Memory 对比</h3><p>官方将记忆划分为 Working、Episodic、Semantic、Perceptual 四类。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>核心问题</th>
+<th>主要存什么</th>
+<th>生命周期</th>
+<th>典型检索</th>
+<th>HelloAgents 中的定位</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WorkingMemory</td>
+<td>我现在正在处理什么？</td>
+<td>当前任务、临时状态、Tool Result、中间信息</td>
+<td>很短，有 TTL &#x2F; capacity</td>
+<td>TF-IDF + keyword + recency &#x2F; importance</td>
+<td>主要内存保存</td>
+<td>“用户刚才要求输出 JSON”</td>
+</tr>
+<tr>
+<td>EpisodicMemory</td>
+<td>我经历过什么？</td>
+<td>某次事件、交互、任务、时间、Session、上下文</td>
+<td>中长期</td>
+<td>时间 + 向量检索</td>
+<td>SQLite + Qdrant 等</td>
+<td>“9 月 14 日用户运行了 Ch8 集成测试”</td>
+</tr>
+<tr>
+<td>SemanticMemory</td>
+<td>我知道什么？</td>
+<td>稳定事实、用户偏好、知识、规则、概念关系</td>
+<td>长期稳定</td>
+<td>Embedding &#x2F; Vector &#x2F; Graph</td>
+<td>Qdrant + Neo4j 思路</td>
+<td>“用户是一名 Python 开发者”</td>
+</tr>
+<tr>
+<td>PerceptualMemory</td>
+<td>我看过 &#x2F; 听过什么？</td>
+<td>图片、音频、视频、OCR、感知特征</td>
+<td>视系统策略</td>
+<td>多模态 Embedding &#x2F; 特征检索</td>
+<td>多模态记忆</td>
+<td>“用户上传过一张系统架构图”</td>
+</tr>
+</tbody></table>
+<p>记忆口诀：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Working   = 现在脑子里正在处理什么</span><br><span class="line">Episodic  = 我经历过什么</span><br><span class="line">Semantic  = 我知道什么</span><br><span class="line">Perceptual= 我看过 / 听过什么</span><br></pre></td></tr></table></figure>
+
+<h4 id="Episodic-与-Semantic-最容易混"><a href="#Episodic-与-Semantic-最容易混" class="headerlink" title="Episodic 与 Semantic 最容易混"></a>Episodic 与 Semantic 最容易混</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Episodic：</span><br><span class="line">2026-09-14 用户说“以后主要学 Agent 后端”</span><br><span class="line"></span><br><span class="line">        ↓ 提炼</span><br><span class="line"></span><br><span class="line">Semantic：</span><br><span class="line">用户学习方向 = Agent 后端</span><br></pre></td></tr></table></figure>
+
+<p>即：</p>
+<blockquote>
+<p><strong>Episodic 更像经历日志，Semantic 更像从经历中形成的稳定知识。</strong></p>
+</blockquote>
+<h4 id="Working-Memory-与-History-也不完全相同"><a href="#Working-Memory-与-History-也不完全相同" class="headerlink" title="Working Memory 与 History 也不完全相同"></a>Working Memory 与 History 也不完全相同</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">History</span><br><span class="line">= 原始消息流水</span><br><span class="line"></span><br><span class="line">Working Memory</span><br><span class="line">= 当前任务真正需要保留的临时工作信息</span><br></pre></td></tr></table></figure>
+
+<p>Working Memory 可以来自 History，也可以包含 Plan、Tool Result、中间变量和 Runtime State。</p>
+<h3 id="官方整体架构图"><a href="#官方整体架构图" class="headerlink" title="官方整体架构图"></a>官方整体架构图</h3><div align="center">
+  <img src="/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png" width="95%" />
+  <p>教程原图：HelloAgents Memory + RAG 整体架构</p>
+</div>
+
+<p><strong>重点看：</strong> <code>MemoryTool</code> 与 <code>RAGTool</code> 是独立入口，但底层可共享 Embedding &#x2F; Vector Store；Memory 强调生命周期，RAG 强调知识检索 Pipeline。</p>
+<hr>
+<h2 id="8-2-记忆系统：让智能体拥有记忆"><a href="#8-2-记忆系统：让智能体拥有记忆" class="headerlink" title="8.2 记忆系统：让智能体拥有记忆"></a>8.2 记忆系统：让智能体拥有记忆</h2><h3 id="★★★★★-Memory-Lifecycle"><a href="#★★★★★-Memory-Lifecycle" class="headerlink" title="★★★★★ Memory Lifecycle"></a>★★★★★ Memory Lifecycle</h3><p>不要先背类名，先追踪一条记忆如何流动：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Interaction / Event</span><br><span class="line">        ↓</span><br><span class="line">判断是否值得保存</span><br><span class="line">        ↓</span><br><span class="line">Encode / Classify</span><br><span class="line">        ↓</span><br><span class="line">选择 Memory Type</span><br><span class="line">        ↓</span><br><span class="line">Store</span><br><span class="line">        ↓</span><br><span class="line">Retrieve</span><br><span class="line">        ↓</span><br><span class="line">Rank / Filter</span><br><span class="line">        ↓</span><br><span class="line">Consolidate / Update / Forget</span><br><span class="line">        ↓</span><br><span class="line">进入未来 Context</span><br></pre></td></tr></table></figure>
+
+<p>官方可压缩为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Encoding</span><br><span class="line">   ↓</span><br><span class="line">Storage</span><br><span class="line">   ↓</span><br><span class="line">Retrieval</span><br><span class="line">   ↓</span><br><span class="line">Consolidation</span><br><span class="line">   ↓</span><br><span class="line">Forgetting</span><br></pre></td></tr></table></figure>
+
+<div align="center">
+  <img src="/img/notes/hello-agents-memory/remote/f05129f165ba160eeebe.png" width="95%" />
+  <p>教程原图：HelloAgents Memory System 工作流程</p>
+</div>
+
+<h3 id="★★★★★-Memory-架构职责"><a href="#★★★★★-Memory-架构职责" class="headerlink" title="★★★★★ Memory 架构职责"></a>★★★★★ Memory 架构职责</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Agent / ToolRegistry</span><br><span class="line">        ↓</span><br><span class="line">     MemoryTool</span><br><span class="line">        ↓</span><br><span class="line">   MemoryManager</span><br><span class="line">        ↓</span><br><span class="line">┌───────┼──────────┬───────────┐</span><br><span class="line">▼       ▼          ▼           ▼</span><br><span class="line">Working Episodic Semantic Perceptual</span><br><span class="line">        │</span><br><span class="line">        ▼</span><br><span class="line">Storage / Embedding</span><br><span class="line">├── RAM</span><br><span class="line">├── SQLite</span><br><span class="line">├── Qdrant</span><br><span class="line">├── Neo4j</span><br><span class="line">└── Embedding Service</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+<th>不应该承担的职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MemoryTool</code></td>
+<td>给 Agent 一个统一 Tool 入口</td>
+<td>不塞所有 DB 细节</td>
+</tr>
+<tr>
+<td><code>MemoryManager</code></td>
+<td>协调不同 Memory Type、统一管理生命周期</td>
+<td>不做 Agent 业务决策</td>
+</tr>
+<tr>
+<td><code>MemoryItem</code></td>
+<td>统一记忆数据结构</td>
+<td>不负责存储策略</td>
+</tr>
+<tr>
+<td><code>BaseMemory</code></td>
+<td>定义不同 Memory 的共同接口</td>
+<td>不决定具体数据库</td>
+</tr>
+<tr>
+<td>Memory Type</td>
+<td>定义不同记忆语义与检索策略</td>
+<td>不控制整个 Agent</td>
+</tr>
+<tr>
+<td>Storage Backend</td>
+<td>持久化 &#x2F; 向量 &#x2F; 图关系</td>
+<td>不决定“该不该记住”</td>
+</tr>
+<tr>
+<td>Embedding Service</td>
+<td>Text → Vector</td>
+<td>不负责最终回答</td>
+</tr>
+</tbody></table>
+<h3 id="★★★★★-MemoryTool-方法表"><a href="#★★★★★-MemoryTool-方法表" class="headerlink" title="★★★★★ MemoryTool 方法表"></a>★★★★★ MemoryTool 方法表</h3><p><code>MemoryTool.run(parameters)</code> 通过 <code>action</code> 路由不同操作。</p>
+<table>
+<thead>
+<tr>
+<th>action</th>
+<th>作用</th>
+<th>常见参数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>add</code></td>
+<td>添加记忆</td>
+<td><code>content</code>, <code>memory_type</code>, <code>importance</code></td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td>搜索记忆</td>
+<td><code>query</code>, <code>limit</code>, <code>memory_type</code>, <code>min_importance</code></td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>获取记忆摘要</td>
+<td><code>limit</code></td>
+</tr>
+<tr>
+<td><code>stats</code></td>
+<td>获取统计</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td>更新记忆</td>
+<td><code>memory_id</code>, <code>content</code>, <code>importance</code></td>
+</tr>
+<tr>
+<td><code>remove</code></td>
+<td>删除记忆</td>
+<td><code>memory_id</code></td>
+</tr>
+<tr>
+<td><code>forget</code></td>
+<td>按策略遗忘</td>
+<td><code>strategy</code>, <code>threshold</code>, <code>max_age_days</code></td>
+</tr>
+<tr>
+<td><code>consolidate</code></td>
+<td>从一种记忆整合到另一种</td>
+<td><code>from_type</code>, <code>to_type</code>, <code>importance_threshold</code></td>
+</tr>
+<tr>
+<td><code>clear_all</code></td>
+<td>清空全部记忆</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>注意：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">action=store  ×</span><br><span class="line">action=add    ✓</span><br></pre></td></tr></table></figure>
+
+<h3 id="★★★★★-MemoryManager-的作用"><a href="#★★★★★-MemoryManager-的作用" class="headerlink" title="★★★★★ MemoryManager 的作用"></a>★★★★★ MemoryManager 的作用</h3><p><code>MemoryManager</code> 更像统一 Service &#x2F; Coordinator，而不是数据库。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">MemoryTool.add(...)</span><br><span class="line">       ↓</span><br><span class="line">MemoryManager.add_memory(...)</span><br><span class="line">       ↓</span><br><span class="line">创建 MemoryItem</span><br><span class="line">       ↓</span><br><span class="line">根据 memory_type 路由</span><br><span class="line">       ↓</span><br><span class="line">Working / Episodic / Semantic / Perceptual</span><br></pre></td></tr></table></figure>
+
+<p>检索时：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Query</span><br><span class="line">  ↓</span><br><span class="line">MemoryManager</span><br><span class="line">  ├── Working.retrieve()</span><br><span class="line">  ├── Episodic.retrieve()</span><br><span class="line">  ├── Semantic.retrieve()</span><br><span class="line">  └── Perceptual.retrieve()</span><br><span class="line">          ↓</span><br><span class="line">      Merge / Sort</span><br><span class="line">          ↓</span><br><span class="line">         Top-K</span><br></pre></td></tr></table></figure>
+
+<p>一句话：</p>
+<blockquote>
+<p><strong>MemoryTool 是入口，MemoryManager 是调度中心，四种 Memory 是具体策略，Qdrant &#x2F; Neo4j &#x2F; SQLite &#x2F; RAM 是底层存储。</strong></p>
+</blockquote>
+<h3 id="★★★★★-WorkingMemory-中的-TF-IDF-Keyword"><a href="#★★★★★-WorkingMemory-中的-TF-IDF-Keyword" class="headerlink" title="★★★★★ WorkingMemory 中的 TF-IDF + Keyword"></a>★★★★★ WorkingMemory 中的 TF-IDF + Keyword</h3><p>TF-IDF：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">TF = Term Frequency</span><br><span class="line">   = 一个词在当前文档里有多常见</span><br><span class="line"></span><br><span class="line">IDF = Inverse Document Frequency</span><br><span class="line">    = 一个词在所有文档里有多稀有</span><br><span class="line"></span><br><span class="line">TF-IDF = TF × IDF</span><br><span class="line">       = 当前文档重要 × 全局有辨识度</span><br></pre></td></tr></table></figure>
+
+<p>WorkingMemory 的轻量检索思路：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Query</span><br><span class="line"> ↓</span><br><span class="line">TF-IDF Vector</span><br><span class="line"> ↓</span><br><span class="line">Cosine Similarity</span><br><span class="line">    +</span><br><span class="line">Keyword Match</span><br><span class="line"> ↓</span><br><span class="line">Relevance</span><br><span class="line"> ↓</span><br><span class="line">Time Decay</span><br><span class="line"> ↓</span><br><span class="line">Importance Weight</span><br><span class="line"> ↓</span><br><span class="line">Final Score</span><br></pre></td></tr></table></figure>
+
+<p>核心区别：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>主要看什么</th>
+<th>优点</th>
+<th>局限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TF-IDF</td>
+<td>词项出现与稀有程度</td>
+<td>本地、快、便宜</td>
+<td>语义能力弱</td>
+</tr>
+<tr>
+<td>Keyword Match</td>
+<td>是否直接命中词</td>
+<td>简单可解释</td>
+<td>同义词能力差</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>语义空间距离</td>
+<td>同义表达更强</td>
+<td>模型 &#x2F; API &#x2F; DB 成本更高</td>
+</tr>
+</tbody></table>
+<p>因此：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Working Memory</span><br><span class="line">数据少 + 生命周期短</span><br><span class="line">→ TF-IDF / Keyword 很合理</span><br><span class="line"></span><br><span class="line">Long-term Memory / RAG</span><br><span class="line">数据多 + 需要语义召回</span><br><span class="line">→ Embedding + Vector DB 更合适</span><br></pre></td></tr></table></figure>
+
+<p>注意中文场景：默认 TF-IDF tokenizer 对中文切词不够理想，真实项目可考虑中文 tokenizer、char n-gram 或直接使用 Embedding。</p>
+<h3 id="★★★★★-Embedding-的角色"><a href="#★★★★★-Embedding-的角色" class="headerlink" title="★★★★★ Embedding 的角色"></a>★★★★★ Embedding 的角色</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">&quot;Python 后端开发&quot;</span><br><span class="line">        ↓</span><br><span class="line">Embedding Model</span><br><span class="line">        ↓</span><br><span class="line">[0.12, -0.44, 0.81, ...]</span><br></pre></td></tr></table></figure>
+
+<p>Embedding 不是生成模型，它负责：</p>
+<blockquote>
+<p><strong>把文本映射到可计算的语义空间。</strong></p>
+</blockquote>
+<h3 id="★★★★★-不同存储的职责"><a href="#★★★★★-不同存储的职责" class="headerlink" title="★★★★★ 不同存储的职责"></a>★★★★★ 不同存储的职责</h3><table>
+<thead>
+<tr>
+<th>存储</th>
+<th>擅长</th>
+<th>Ch8 典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RAM</td>
+<td>极低延迟临时状态</td>
+<td>Working Memory</td>
+</tr>
+<tr>
+<td>SQLite &#x2F; Document Store</td>
+<td>结构化持久化、元数据</td>
+<td>Episodic &#x2F; 原始 Memory</td>
+</tr>
+<tr>
+<td>Qdrant &#x2F; Vector DB</td>
+<td>语义相似检索</td>
+<td>Memory &#x2F; RAG Retrieval</td>
+</tr>
+<tr>
+<td>Neo4j &#x2F; Graph DB</td>
+<td>实体关系、多跳查询</td>
+<td>Semantic Memory &#x2F; Knowledge Graph</td>
+</tr>
+</tbody></table>
+<p>不要形成误区：</p>
+<blockquote>
+<p><strong>Memory 并不一定必须使用 Vector DB。</strong></p>
+</blockquote>
+<p>如果只是少量确定属性，关系数据库或 KV 可能更简单。</p>
+<h3 id="Memory-源码阅读顺序"><a href="#Memory-源码阅读顺序" class="headerlink" title="Memory 源码阅读顺序"></a>Memory 源码阅读顺序</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">01_MemoryTool_Basic_Operations.py</span><br><span class="line">        ↓</span><br><span class="line">02_MemoryTool_Architecture.py</span><br><span class="line">        ↓</span><br><span class="line">03_WorkingMemory_Implementation.py</span><br><span class="line">        ↓</span><br><span class="line">MemoryTool / MemoryManager 正式源码</span><br><span class="line">        ↓</span><br><span class="line">EpisodicMemory</span><br><span class="line">        ↓</span><br><span class="line">SemanticMemory</span><br><span class="line">        ↓</span><br><span class="line">09_Memory_Types_Deep_Dive.py</span><br><span class="line">        ↓</span><br><span class="line">PerceptualMemory（快速了解）</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="8-3-RAG-系统：知识检索增强"><a href="#8-3-RAG-系统：知识检索增强" class="headerlink" title="8.3 RAG 系统：知识检索增强"></a>8.3 RAG 系统：知识检索增强</h2><h3 id="★★★★★-RAG-到底解决什么"><a href="#★★★★★-RAG-到底解决什么" class="headerlink" title="★★★★★ RAG 到底解决什么"></a>★★★★★ RAG 到底解决什么</h3><p>RAG &#x3D; Retrieval-Augmented Generation。</p>
+<p>它不修改 LLM 参数，而是在生成前临时补充外部知识：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Question</span><br><span class="line">   ↓</span><br><span class="line">Retrieve External Knowledge</span><br><span class="line">   ↓</span><br><span class="line">Relevant Context</span><br><span class="line">   ↓</span><br><span class="line">LLM</span><br><span class="line">   ↓</span><br><span class="line">Answer</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>词</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Retrieval</td>
+<td>从知识库找到相关内容</td>
+</tr>
+<tr>
+<td>Augmented</td>
+<td>把检索结果加入 Prompt &#x2F; Context</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>LLM 根据 Query + Context 生成答案</td>
+</tr>
+</tbody></table>
+<h3 id="★★★★★-RAG-核心概念表"><a href="#★★★★★-RAG-核心概念表" class="headerlink" title="★★★★★ RAG 核心概念表"></a>★★★★★ RAG 核心概念表</h3><table>
+<thead>
+<tr>
+<th>概念</th>
+<th>是什么</th>
+<th>在 RAG 中做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Knowledge Base</td>
+<td>外部知识库</td>
+<td>保存 PDF、文档、网页等</td>
+</tr>
+<tr>
+<td>Document</td>
+<td>原始文档对象</td>
+<td>Ingestion 起点</td>
+</tr>
+<tr>
+<td>Parsing</td>
+<td>文档解析</td>
+<td>文件 → 可处理文本</td>
+</tr>
+<tr>
+<td>Cleaning</td>
+<td>文本清洗</td>
+<td>去页眉页脚、噪音等</td>
+</tr>
+<tr>
+<td>Chunking</td>
+<td>文档分块</td>
+<td>长文本 → 可检索单元</td>
+</tr>
+<tr>
+<td><code>chunk_size</code></td>
+<td>Chunk 大小</td>
+<td>控制语义完整度与检索粒度</td>
+</tr>
+<tr>
+<td><code>chunk_overlap</code></td>
+<td>相邻块重叠</td>
+<td>降低边界切断信息风险</td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td>Chunk 附带信息</td>
+<td>source &#x2F; doc_id &#x2F; namespace &#x2F; position</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>Text → Vector</td>
+<td>为语义搜索提供表示</td>
+</tr>
+<tr>
+<td>Vector Store</td>
+<td>向量数据库</td>
+<td>保存并搜索向量</td>
+</tr>
+<tr>
+<td>Retriever</td>
+<td>检索逻辑</td>
+<td>Query → Candidate Chunks</td>
+</tr>
+<tr>
+<td><code>top_k</code></td>
+<td>返回前 K 条</td>
+<td>控制召回量</td>
+</tr>
+<tr>
+<td>Score Threshold</td>
+<td>最低相关度</td>
+<td>过滤低质量候选</td>
+</tr>
+<tr>
+<td>MQE</td>
+<td>Multi-Query Expansion</td>
+<td>多种问法扩大召回</td>
+</tr>
+<tr>
+<td>HyDE</td>
+<td>Hypothetical Document Embeddings</td>
+<td>用假设答案文档去检索</td>
+</tr>
+<tr>
+<td>Rerank</td>
+<td>精排</td>
+<td>把真正相关候选排前面</td>
+</tr>
+<tr>
+<td>Context Builder</td>
+<td>上下文构建</td>
+<td>Chunk → 当前 LLM Context</td>
+</tr>
+<tr>
+<td>Citation</td>
+<td>来源引用</td>
+<td>保留证据可追溯性</td>
+</tr>
+<tr>
+<td>Namespace</td>
+<td>逻辑隔离</td>
+<td>区分不同知识库 &#x2F; 项目</td>
+</tr>
+</tbody></table>
+<h3 id="★★★★★-RAG-Pipeline-是什么"><a href="#★★★★★-RAG-Pipeline-是什么" class="headerlink" title="★★★★★ RAG Pipeline 是什么"></a>★★★★★ RAG Pipeline 是什么</h3><p>RAG Pipeline &#x3D; <strong>文档处理流水线 + 检索流水线 + 生成流水线</strong>。</p>
+<h4 id="Pipeline-A：Indexing-Ingestion"><a href="#Pipeline-A：Indexing-Ingestion" class="headerlink" title="Pipeline A：Indexing &#x2F; Ingestion"></a>Pipeline A：Indexing &#x2F; Ingestion</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">PDF / Word / Markdown / Other Document</span><br><span class="line">                 ↓</span><br><span class="line">               Parse</span><br><span class="line">                 ↓</span><br><span class="line">               Clean</span><br><span class="line">                 ↓</span><br><span class="line">               Chunk</span><br><span class="line">                 ↓</span><br><span class="line">             Embedding</span><br><span class="line">                 ↓</span><br><span class="line">              Vector DB</span><br></pre></td></tr></table></figure>
+
+<p>作用：</p>
+<blockquote>
+<p><strong>把原始知识变成可检索知识。</strong></p>
+</blockquote>
+<h4 id="Pipeline-B：Query-Retrieval-Generation"><a href="#Pipeline-B：Query-Retrieval-Generation" class="headerlink" title="Pipeline B：Query &#x2F; Retrieval &#x2F; Generation"></a>Pipeline B：Query &#x2F; Retrieval &#x2F; Generation</h4><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">User Query</span><br><span class="line">    ↓</span><br><span class="line">Query Processing / Expansion</span><br><span class="line">    ↓</span><br><span class="line">Query Embedding</span><br><span class="line">    ↓</span><br><span class="line">Retriever</span><br><span class="line">    ↓</span><br><span class="line">Top-K Chunks</span><br><span class="line">    ↓</span><br><span class="line">Filter / Merge / Rerank</span><br><span class="line">    ↓</span><br><span class="line">Context Builder</span><br><span class="line">    ↓</span><br><span class="line">LLM</span><br><span class="line">    ↓</span><br><span class="line">Answer + Sources</span><br></pre></td></tr></table></figure>
+
+<p>作用：</p>
+<blockquote>
+<p><strong>找出当前问题需要的知识，再交给 LLM。</strong></p>
+</blockquote>
+<div align="center">
+  <img src="/img/notes/hello-agents-memory/remote/ac294c535704b610f793.png" width="85%" />
+  <p>教程原图：RAG 系统核心工作原理</p>
+</div>
+
+<h3 id="★★★★★-RAG-核心组件关系"><a href="#★★★★★-RAG-核心组件关系" class="headerlink" title="★★★★★ RAG 核心组件关系"></a>★★★★★ RAG 核心组件关系</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>输入</th>
+<th>输出</th>
+<th>解决的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Document Parser</td>
+<td>PDF &#x2F; Office &#x2F; Text</td>
+<td>标准文本</td>
+<td>文件如何读取</td>
+</tr>
+<tr>
+<td>Chunker</td>
+<td>长文本</td>
+<td>Chunks</td>
+<td>文档太长如何切</td>
+</tr>
+<tr>
+<td>Embedding Model</td>
+<td>Text</td>
+<td>Vector</td>
+<td>如何表示语义</td>
+</tr>
+<tr>
+<td>Vector Store</td>
+<td>Vector + Metadata</td>
+<td>Indexed Data</td>
+<td>如何存和搜向量</td>
+</tr>
+<tr>
+<td>Retriever</td>
+<td>Query</td>
+<td>Candidate Chunks</td>
+<td>如何召回相关知识</td>
+</tr>
+<tr>
+<td>Filter &#x2F; Rerank</td>
+<td>Candidates</td>
+<td>Better Candidates</td>
+<td>如何提升候选质量</td>
+</tr>
+<tr>
+<td>Context Builder</td>
+<td>Chunks</td>
+<td>Prompt Context</td>
+<td>如何控制长度、顺序、重复</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Query + Context</td>
+<td>Answer</td>
+<td>最终生成</td>
+</tr>
+</tbody></table>
+<h3 id="★★★★★-Chunking-为什么特别重要"><a href="#★★★★★-Chunking-为什么特别重要" class="headerlink" title="★★★★★ Chunking 为什么特别重要"></a>★★★★★ Chunking 为什么特别重要</h3><p>Chunk 太大：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">很多无关内容混在一起</span><br><span class="line">↓</span><br><span class="line">Embedding 被稀释</span><br><span class="line">↓</span><br><span class="line">命中后浪费 Context Token</span><br></pre></td></tr></table></figure>
+
+<p>Chunk 太小：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">语义被切碎</span><br><span class="line">↓</span><br><span class="line">Chunk 缺乏完整上下文</span><br><span class="line">↓</span><br><span class="line">即使命中也不足以回答</span><br></pre></td></tr></table></figure>
+
+<p>所以 Chunking 在平衡：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Semantic Completeness</span><br><span class="line">        ↕</span><br><span class="line">Retrieval Granularity</span><br><span class="line">        ↕</span><br><span class="line">Context Token Cost</span><br></pre></td></tr></table></figure>
+
+<p>HelloAgents 当前 RAG Pipeline 使用 MarkItDown 统一文档格式，并结合 Markdown 标题、段落、近似 Token 长度和 overlap 分块。</p>
+<h3 id="Chunk-Overlap"><a href="#Chunk-Overlap" class="headerlink" title="Chunk Overlap"></a>Chunk Overlap</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Chunk 1: A B C D</span><br><span class="line">Chunk 2:       C D E F</span><br></pre></td></tr></table></figure>
+
+<p>好处：降低关键信息被边界切断的风险。</p>
+<p>代价：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">重复索引</span><br><span class="line">+ 更多 Embedding 成本</span><br><span class="line">+ 检索重复</span><br><span class="line">+ Context 浪费</span><br></pre></td></tr></table></figure>
+
+<h3 id="★★★★★-Embedding-Vector-Search-Retriever"><a href="#★★★★★-Embedding-Vector-Search-Retriever" class="headerlink" title="★★★★★ Embedding &#x2F; Vector Search &#x2F; Retriever"></a>★★★★★ Embedding &#x2F; Vector Search &#x2F; Retriever</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Document Chunk</span><br><span class="line">      ↓</span><br><span class="line">Embedding</span><br><span class="line">      ↓</span><br><span class="line">Document Vector</span><br><span class="line">      ↓</span><br><span class="line">Vector DB</span><br><span class="line"></span><br><span class="line">User Query</span><br><span class="line">      ↓</span><br><span class="line">Embedding</span><br><span class="line">      ↓</span><br><span class="line">Query Vector</span><br><span class="line">      ↓</span><br><span class="line">Similarity Search</span><br><span class="line">      ↓</span><br><span class="line">Top-K Chunks</span><br></pre></td></tr></table></figure>
+
+<p>重要区别：</p>
+<blockquote>
+<p><strong>Vector DB ≠ Retriever。</strong></p>
+</blockquote>
+<p>Retriever 可以组合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Vector Search</span><br><span class="line">Keyword Search</span><br><span class="line">Metadata Filter</span><br><span class="line">Hybrid Search</span><br><span class="line">Query Rewrite</span><br><span class="line">Rerank</span><br></pre></td></tr></table></figure>
+
+<h3 id="★★★-MQE：Multi-Query-Expansion"><a href="#★★★-MQE：Multi-Query-Expansion" class="headerlink" title="★★★ MQE：Multi-Query Expansion"></a>★★★ MQE：Multi-Query Expansion</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Original Query</span><br><span class="line">      ↓</span><br><span class="line">LLM 生成多个语义等价 / 互补 Query</span><br><span class="line">      ↓</span><br><span class="line">分别 Retrieve</span><br><span class="line">      ↓</span><br><span class="line">Merge / Deduplicate / Rank</span><br></pre></td></tr></table></figure>
+
+<p>一句话：</p>
+<blockquote>
+<p><strong>换几个问法去搜。</strong></p>
+</blockquote>
+<p>优点：提高 Recall。</p>
+<p>代价：增加 LLM、Embedding、Retrieval 的延迟与成本。</p>
+<h3 id="★★★-HyDE：Hypothetical-Document-Embeddings"><a href="#★★★-HyDE：Hypothetical-Document-Embeddings" class="headerlink" title="★★★ HyDE：Hypothetical Document Embeddings"></a>★★★ HyDE：Hypothetical Document Embeddings</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Question</span><br><span class="line">   ↓</span><br><span class="line">LLM 先生成“假想答案文档”</span><br><span class="line">   ↓</span><br><span class="line">Embedding</span><br><span class="line">   ↓</span><br><span class="line">用假想文档向量检索真实文档</span><br></pre></td></tr></table></figure>
+
+<p>一句话：</p>
+<blockquote>
+<p><strong>先假设答案长什么样，再拿这个“答案”去搜。</strong></p>
+</blockquote>
+<p>风险：假想文档如果偏离 Query，也会带偏检索。</p>
+<h3 id="search-与-ask-不要混"><a href="#search-与-ask-不要混" class="headerlink" title="search 与 ask 不要混"></a><code>search</code> 与 <code>ask</code> 不要混</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">search</span><br><span class="line">= Retrieval only</span><br><span class="line">Query → Retriever → Chunks</span><br><span class="line"></span><br><span class="line">ask</span><br><span class="line">= Retrieval + Generation</span><br><span class="line">Question → Retriever → Context → LLM → Answer</span><br></pre></td></tr></table></figure>
+
+<p>Debug 时一定先问：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">是搜错了？</span><br><span class="line">还是搜对了但 LLM 回答错了？</span><br></pre></td></tr></table></figure>
+
+<h3 id="RAG-源码阅读顺序"><a href="#RAG-源码阅读顺序" class="headerlink" title="RAG 源码阅读顺序"></a>RAG 源码阅读顺序</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">04_RAGTool_MarkItDown_Pipeline.py</span><br><span class="line">        ↓</span><br><span class="line">RAGTool / pipeline.py</span><br><span class="line">        ↓</span><br><span class="line">Parse + Clean + Chunk</span><br><span class="line">        ↓</span><br><span class="line">Embedding + Qdrant</span><br><span class="line">        ↓</span><br><span class="line">07_RAGTool_Intelligent_QA.py</span><br><span class="line">        ↓</span><br><span class="line">05_RAGTool_Advanced_Search.py</span><br><span class="line">        ↓</span><br><span class="line">10_RAG_Pipeline_Complete.py</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="8-4-Memory-RAG-综合集成"><a href="#8-4-Memory-RAG-综合集成" class="headerlink" title="8.4 Memory + RAG 综合集成"></a>8.4 Memory + RAG 综合集成</h2><p>官方最终项目使用：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">RAGTool</span><br><span class="line">+</span><br><span class="line">MemoryTool</span><br><span class="line">+</span><br><span class="line">LLM</span><br><span class="line">+</span><br><span class="line">Gradio</span><br></pre></td></tr></table></figure>
+
+<p>长期笔记只保留核心集成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">PDF</span><br><span class="line"> ↓</span><br><span class="line">RAGTool.add_document()</span><br><span class="line"> ↓</span><br><span class="line">Parse / Chunk / Embedding</span><br><span class="line"> ↓</span><br><span class="line">Knowledge Base</span><br><span class="line"></span><br><span class="line">User Question</span><br><span class="line"> ↓</span><br><span class="line">Working Memory / History 保存当前任务线索</span><br><span class="line"> ↓</span><br><span class="line">RAG Retrieve</span><br><span class="line"> ↓</span><br><span class="line">Relevant Chunks</span><br><span class="line"> ↓</span><br><span class="line">Context</span><br><span class="line"> ↓</span><br><span class="line">LLM Answer</span><br><span class="line"> ↓</span><br><span class="line">Episodic Memory 记录本次 QA 事件</span><br></pre></td></tr></table></figure>
+
+<p>稳定的长期信息可以写入 Semantic Memory：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">User Fact / Preference / Stable Rule</span><br><span class="line">             ↓</span><br><span class="line">       Semantic Memory</span><br></pre></td></tr></table></figure>
+
+<h3 id="项目里重点看什么"><a href="#项目里重点看什么" class="headerlink" title="项目里重点看什么"></a>项目里重点看什么</h3><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>优先级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>MemoryTool</code> + <code>RAGTool</code> 如何组合</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td><code>user_id</code> &#x2F; <code>session_id</code> &#x2F; <code>rag_namespace</code> 隔离</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>PDF → RAG Pipeline</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>Question → RAG → Answer → Memory</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>Failure &#x2F; DB &#x2F; Empty Retrieval</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>Gradio UI</td>
+<td>★★</td>
+</tr>
+</tbody></table>
+<p>官方入口：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">code/chapter8/11_Q&amp;A_Assistant.py</span><br></pre></td></tr></table></figure>
+
+<p><strong>状态：已尝试启动；当前阻塞在 Gradio <code>demo.launch()</code>，尚未进入完整 PDF → RAG → QA 业务链路。</strong></p>
+<hr>
+<h2 id="★★★★★-第八章设计模式总结"><a href="#★★★★★-第八章设计模式总结" class="headerlink" title="★★★★★ 第八章设计模式总结"></a>★★★★★ 第八章设计模式总结</h2><blockquote>
+<p>规则：不为了贴标签强行套 GoF；不是严格实现时使用 <code>-like</code> 或“架构模式”。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>代码位置</th>
+<th>解决的问题</th>
+<th>好处</th>
+<th>代价 &#x2F; 边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Facade &#x2F; Adapter-like</td>
+<td><code>MemoryTool</code>, <code>RAGTool</code></td>
+<td>Agent 不应直接操作 DB &#x2F; Pipeline &#x2F; Manager</td>
+<td>统一入口、屏蔽复杂度</td>
+<td>Tool 过大会变成 God Object</td>
+</tr>
+<tr>
+<td>Service Layer &#x2F; Coordinator</td>
+<td><code>MemoryManager</code></td>
+<td>四种 Memory 如何统一管理</td>
+<td>集中路由、聚合、生命周期协调</td>
+<td>Manager 过重会耦合过多业务</td>
+</tr>
+<tr>
+<td>Strategy</td>
+<td><code>BaseMemory</code> + 4 种 Memory</td>
+<td>不同记忆类型有不同存取策略</td>
+<td>统一接口、可扩展</td>
+<td>不同实现差异太大时统一接口会变臃肿</td>
+</tr>
+<tr>
+<td>Strategy</td>
+<td><code>EmbeddingModel</code> + DashScope &#x2F; Local &#x2F; TF-IDF</td>
+<td>Embedding Provider 可替换</td>
+<td>上层无需关心具体实现</td>
+<td>Provider 能力和异常语义并不完全一致</td>
+</tr>
+<tr>
+<td>Simple Factory</td>
+<td><code>create_embedding_model()</code></td>
+<td>根据配置创建具体 Embedding</td>
+<td>创建逻辑集中</td>
+<td>分支过多会膨胀</td>
+</tr>
+<tr>
+<td>Fallback Chain &#x2F; CoR-like</td>
+<td><code>create_embedding_model_with_fallback()</code></td>
+<td>首选 Embedding 失败后如何继续</td>
+<td>提升可用性</td>
+<td>静默 fallback 可能掩盖故障、降低检索质量</td>
+</tr>
+<tr>
+<td>Lazy Singleton</td>
+<td><code>get_text_embedder()</code></td>
+<td>重模型不应重复初始化</td>
+<td>节省内存和初始化时间</td>
+<td>全局状态降低测试隔离性</td>
+</tr>
+<tr>
+<td>Multiton &#x2F; Keyed Singleton</td>
+<td><code>QdrantConnectionManager</code></td>
+<td>同一 <code>(url, collection)</code> 复用 Store</td>
+<td>避免重复连接 &#x2F; 初始化</td>
+<td>需要管理缓存生命周期、多租户边界</td>
+</tr>
+<tr>
+<td>Registry</td>
+<td><code>ToolRegistry</code></td>
+<td>Tool 如何动态注册与查找</td>
+<td>Agent 与具体 Tool 解耦</td>
+<td>命名、Schema、权限需要治理</td>
+</tr>
+<tr>
+<td>Decorator</td>
+<td><code>@tool_action</code></td>
+<td>方法如何声明为可展开 Tool</td>
+<td>少写样板类、自动生成 Tool</td>
+<td>反射较隐式，Debug 成本增加</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td><code>memory/rag/pipeline.py</code></td>
+<td>RAG 多阶段如何组织</td>
+<td>阶段可替换、可测试、可追踪</td>
+<td>阶段多后错误传播 &#x2F; tracing 更复杂</td>
+</tr>
+<tr>
+<td>Factory Function + Closure</td>
+<td><code>create_rag_pipeline()</code></td>
+<td>快速创建 Store + 一组 Pipeline API</td>
+<td>实现轻量</td>
+<td>复杂后类型检查、Mock、生命周期管理变差</td>
+</tr>
+<tr>
+<td>Storage Adapter &#x2F; DAO-like</td>
+<td><code>QdrantVectorStore</code> &#x2F; SQLite &#x2F; Neo4j 层</td>
+<td>上层不直接依赖 SDK</td>
+<td>隔离存储细节、便于替换</td>
+<td>底层高级能力可能无法完整抽象</td>
+</tr>
+</tbody></table>
+<h3 id="最重要的设计逻辑"><a href="#最重要的设计逻辑" class="headerlink" title="最重要的设计逻辑"></a>最重要的设计逻辑</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Facade 隔离上层</span><br><span class="line">      ↓</span><br><span class="line">Service Layer 负责编排</span><br><span class="line">      ↓</span><br><span class="line">Strategy 提供可替换实现</span><br><span class="line">      ↓</span><br><span class="line">Factory 创建实现</span><br><span class="line">      ↓</span><br><span class="line">Registry 管理动态组件</span><br><span class="line">      ↓</span><br><span class="line">Singleton / Multiton 管理昂贵资源</span><br><span class="line">      ↓</span><br><span class="line">Pipeline 组织数据流</span><br><span class="line">      ↓</span><br><span class="line">Decorator 减少 Tool 定义样板代码</span><br></pre></td></tr></table></figure>
+
+<h3 id="RAG-为什么特别适合-Pipeline-Pattern"><a href="#RAG-为什么特别适合-Pipeline-Pattern" class="headerlink" title="RAG 为什么特别适合 Pipeline Pattern"></a>RAG 为什么特别适合 Pipeline Pattern</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Parse</span><br><span class="line"> ↓</span><br><span class="line">Clean</span><br><span class="line"> ↓</span><br><span class="line">Chunk</span><br><span class="line"> ↓</span><br><span class="line">Embed</span><br><span class="line"> ↓</span><br><span class="line">Store</span><br><span class="line"> ↓</span><br><span class="line">Retrieve</span><br><span class="line"> ↓</span><br><span class="line">Rerank</span><br><span class="line"> ↓</span><br><span class="line">Context</span><br></pre></td></tr></table></figure>
+
+<p>如果某个阶段效果不好，可以只替换该 Stage，而不推倒整个系统。</p>
+<hr>
+<h2 id="★★★★★-本轮真实调试-Failure-记录"><a href="#★★★★★-本轮真实调试-Failure-记录" class="headerlink" title="★★★★★ 本轮真实调试 &#x2F; Failure 记录"></a>★★★★★ 本轮真实调试 &#x2F; Failure 记录</h2><h3 id="Failure-1：-env-文件存在，但进程没有加载"><a href="#Failure-1：-env-文件存在，但进程没有加载" class="headerlink" title="Failure 1：.env 文件存在，但进程没有加载"></a>Failure 1：<code>.env</code> 文件存在，但进程没有加载</h3><p>现象：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">HelloAgentsException:</span><br><span class="line">API密钥和服务地址必须被提供或在.env文件中定义</span><br></pre></td></tr></table></figure>
+
+<p>根因：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">.env 文件</span><br><span class="line">≠</span><br><span class="line">Python Process Environment</span><br></pre></td></tr></table></figure>
+
+<p>需要：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> pathlib <span class="keyword">import</span> Path</span><br><span class="line"><span class="keyword">from</span> dotenv <span class="keyword">import</span> load_dotenv</span><br><span class="line"></span><br><span class="line">load_dotenv(Path(__file__).with_name(<span class="string">&quot;.env&quot;</span>))</span><br></pre></td></tr></table></figure>
+
+<p>工程结论：</p>
+<blockquote>
+<p><strong>配置文件边界必须显式，不能假设框架一定自动加载 <code>.env</code>。</strong></p>
+</blockquote>
+<h3 id="Failure-2：HelloAgentsLLM-invoke-API-Contract-用错"><a href="#Failure-2：HelloAgentsLLM-invoke-API-Contract-用错" class="headerlink" title="Failure 2：HelloAgentsLLM.invoke() API Contract 用错"></a>Failure 2：<code>HelloAgentsLLM.invoke()</code> API Contract 用错</h3><p>错误测试：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">llm.invoke(<span class="string">&quot;只回复：LLM连接成功&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>当前学习版 <code>invoke()</code> 需要：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">messages = [</span><br><span class="line">    &#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: <span class="string">&quot;只回复：LLM连接成功&quot;</span>&#125;</span><br><span class="line">]</span><br><span class="line">llm.invoke(messages)</span><br></pre></td></tr></table></figure>
+
+<p>而：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">agent.run(<span class="string">&quot;...&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>可以收字符串，是因为 Agent 层负责组装 messages。</p>
+<p>工程结论：</p>
+<blockquote>
+<p><strong>高层 Agent API 与低层 LLM API Contract 不同，Wrapper 应尽早做输入验证。</strong></p>
+</blockquote>
+<h3 id="Failure-3：Qdrant-已安装，却报“qdrant-client-未安装”"><a href="#Failure-3：Qdrant-已安装，却报“qdrant-client-未安装”" class="headerlink" title="Failure 3：Qdrant 已安装，却报“qdrant-client 未安装”"></a>Failure 3：Qdrant 已安装，却报“qdrant-client 未安装”</h3><p>实际环境中：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">qdrant-client 已安装</span><br><span class="line">HelloAgents 仍抛：qdrant-client未安装</span><br></pre></td></tr></table></figure>
+
+<p>源码中的 import block 同时导入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">QdrantClient</span><br><span class="line">models</span><br><span class="line">SearchRequest</span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+
+<p>任何一个旧符号导入失败都会进入宽泛的：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">except</span> ImportError:</span><br><span class="line">    QDRANT_AVAILABLE = <span class="literal">False</span></span><br></pre></td></tr></table></figure>
+
+<p>于是被误报成“整个 qdrant-client 没安装”。</p>
+<p>当前版本兼容点之一是旧 <code>SearchRequest</code> 与新版 qdrant-client API 漂移。</p>
+<p>本地现已能继续运行，说明该兼容问题已绕过 &#x2F; 调整；但具体本地采用“版本 pin”还是“删除旧 import”没有在本笔记中假设。</p>
+<p>工程结论：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Dependency API Drift</span><br><span class="line">        +</span><br><span class="line">Broad Exception Handling</span><br><span class="line">        ↓</span><br><span class="line">Misleading Error Message</span><br></pre></td></tr></table></figure>
+
+<h3 id="Failure-4：MemoryTool-store-add-语义不匹配"><a href="#Failure-4：MemoryTool-store-add-语义不匹配" class="headerlink" title="Failure 4：MemoryTool store &#x2F; add 语义不匹配"></a>Failure 4：MemoryTool <code>store</code> &#x2F; <code>add</code> 语义不匹配</h3><p>Agent 最后回复：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">工具提示不支持 store 操作</span><br></pre></td></tr></table></figure>
+
+<p>真正问题不是“系统不能持久化”，而是 LLM 生成了类似：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">action=store</span><br></pre></td></tr></table></figure>
+
+<p>但 MemoryTool Contract 支持的是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">action=add</span><br></pre></td></tr></table></figure>
+
+<p>正确形式：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">memory_tool.run(&#123;</span><br><span class="line">    <span class="string">&quot;action&quot;</span>: <span class="string">&quot;add&quot;</span>,</span><br><span class="line">    <span class="string">&quot;content&quot;</span>: <span class="string">&quot;用户叫张三，是一名 Python 开发者&quot;</span>,</span><br><span class="line">    <span class="string">&quot;memory_type&quot;</span>: <span class="string">&quot;semantic&quot;</span></span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>工程结论：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">自由文本 Tool Calling</span><br><span class="line">        ↓</span><br><span class="line">LLM 可能产生合法英文但非法枚举值</span><br><span class="line">        ↓</span><br><span class="line">Tool Contract Failure</span><br></pre></td></tr></table></figure>
+
+<p>更稳的生产方案：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Function Calling</span><br><span class="line">+ JSON Schema / Enum</span><br><span class="line">+ Runtime Validation</span><br><span class="line">+ Error Feedback / Retry</span><br></pre></td></tr></table></figure>
+
+<h3 id="Failure-5：Docker-Server-与-Python-Client-是两层依赖"><a href="#Failure-5：Docker-Server-与-Python-Client-是两层依赖" class="headerlink" title="Failure 5：Docker Server 与 Python Client 是两层依赖"></a>Failure 5：Docker Server 与 Python Client 是两层依赖</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Qdrant Server</span><br><span class="line">→ Docker :6333</span><br><span class="line"></span><br><span class="line">Python</span><br><span class="line">→ qdrant-client</span><br><span class="line">→ HTTP / gRPC</span><br><span class="line">→ Qdrant Server</span><br></pre></td></tr></table></figure>
+
+<p>所以：</p>
+<blockquote>
+<p><strong>“Docker 容器启动了”不代表 Python 驱动存在；反过来客户端安装了也不代表 Server 可连接。</strong></p>
+</blockquote>
+<h3 id="Failure-6：11-Q-A-Assistant-py-在-Gradio-启动阶段失败"><a href="#Failure-6：11-Q-A-Assistant-py-在-Gradio-启动阶段失败" class="headerlink" title="Failure 6：11_Q&amp;A_Assistant.py 在 Gradio 启动阶段失败"></a>Failure 6：<code>11_Q&amp;A_Assistant.py</code> 在 Gradio 启动阶段失败</h3><p>实际启动时出现：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">TypeError: argument of type &#x27;bool&#x27; is not iterable</span><br><span class="line">...</span><br><span class="line">ValueError: When localhost is not accessible, a shareable link must be created.</span><br></pre></td></tr></table></figure>
+
+<p>调用栈落在：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">main()</span><br><span class="line">  ↓</span><br><span class="line">create_gradio_ui()</span><br><span class="line">  ↓</span><br><span class="line">demo.launch(...)</span><br><span class="line">  ↓</span><br><span class="line">Gradio / FastAPI / schema / localhost health check</span><br></pre></td></tr></table></figure>
+
+<p>当前结论要保持分层：</p>
+<blockquote>
+<p><strong>这个错误发生在 UI &#x2F; Web Framework 启动层，当前还没有证据表明是 Memory、RAG、Qdrant 或 PDF Pipeline 本身失败。</strong></p>
+</blockquote>
+<p>候选排查方向：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">1. gradio / gradio-client / pydantic / fastapi 的版本组合</span><br><span class="line">2. localhost / 127.0.0.1 是否被代理接管</span><br><span class="line">3. NO_PROXY / no_proxy 是否包含 localhost,127.0.0.1,::1</span><br><span class="line">4. 本机先用 127.0.0.1 而不是 0.0.0.0 验证</span><br></pre></td></tr></table></figure>
+
+<p>其中 <code>ValueError</code> 可能是前一个内部异常后的二次错误，不能只看 traceback 最后一行就直接改成 <code>share=True</code>。</p>
+<p>设计 &#x2F; 后端结论：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Transitive Dependency / Runtime Layer Failure</span><br><span class="line">        ↓</span><br><span class="line">内部异常</span><br><span class="line">        ↓</span><br><span class="line">Health Check 失败</span><br><span class="line">        ↓</span><br><span class="line">上层抛出二次错误</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>Debug 要从第一异常开始，而不是只修最后一行报错；同时必须先确认故障属于 UI 层、Agent 层还是数据层。</strong></p>
+</blockquote>
+<hr>
+<h2 id="★★★★★-Agent-Backend-工程视角"><a href="#★★★★★-Agent-Backend-工程视角" class="headerlink" title="★★★★★ Agent Backend 工程视角"></a>★★★★★ Agent Backend 工程视角</h2><h3 id="1-Data-Lifecycle-比“记得更多”更重要"><a href="#1-Data-Lifecycle-比“记得更多”更重要" class="headerlink" title="1. Data Lifecycle 比“记得更多”更重要"></a>1. Data Lifecycle 比“记得更多”更重要</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">谁可以写？</span><br><span class="line">写什么？</span><br><span class="line">存多久？</span><br><span class="line">谁可以读？</span><br><span class="line">什么时候更新？</span><br><span class="line">什么时候忘记？</span><br><span class="line">如何审计？</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-多用户隔离"><a href="#2-多用户隔离" class="headerlink" title="2. 多用户隔离"></a>2. 多用户隔离</h3><p>至少要有：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">user_id</span><br><span class="line">session_id</span><br><span class="line">rag_namespace / collection</span><br></pre></td></tr></table></figure>
+
+<p>否则可能出现跨用户数据泄漏。</p>
+<h3 id="3-Timeout-Retry-Idempotency"><a href="#3-Timeout-Retry-Idempotency" class="headerlink" title="3. Timeout &#x2F; Retry &#x2F; Idempotency"></a>3. Timeout &#x2F; Retry &#x2F; Idempotency</h3><p>Ch8 增加大量外部 I&#x2F;O：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Embedding API</span><br><span class="line">Qdrant</span><br><span class="line">Neo4j</span><br><span class="line">Document Parser</span><br><span class="line">LLM</span><br></pre></td></tr></table></figure>
+
+<p>需要考虑：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Timeout</span><br><span class="line">Retry with Backoff</span><br><span class="line">Fallback</span><br><span class="line">Circuit Breaker</span><br><span class="line">Health Check</span><br></pre></td></tr></table></figure>
+
+<p>写操作 Retry 必须考虑幂等性，否则可能重复写 Memory。</p>
+<h3 id="4-Async-Batching"><a href="#4-Async-Batching" class="headerlink" title="4. Async &#x2F; Batching"></a>4. Async &#x2F; Batching</h3><p>RAG 建库的大量 Chunk Embedding 很适合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Batching</span><br><span class="line">+ Async I/O</span><br><span class="line">+ Controlled Concurrency</span><br></pre></td></tr></table></figure>
+
+<p>但受 Provider Rate Limit、连接池、CPU&#x2F;GPU 和内存约束。</p>
+<h3 id="5-Tracing"><a href="#5-Tracing" class="headerlink" title="5. Tracing"></a>5. Tracing</h3><p>一次 RAG Answer 至少应该能追踪：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">request_id</span><br><span class="line">user_id / session_id</span><br><span class="line">query</span><br><span class="line">retrieval strategy</span><br><span class="line">retrieved chunk ids</span><br><span class="line">retrieval scores</span><br><span class="line">embedding model</span><br><span class="line">LLM model</span><br><span class="line">latency</span><br><span class="line">token / cost</span><br><span class="line">final answer</span><br><span class="line">error</span><br></pre></td></tr></table></figure>
+
+<p>否则“回答错了”时无法判断：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">没检索到？</span><br><span class="line">排序错？</span><br><span class="line">Context 丢了？</span><br><span class="line">还是 LLM 无视证据？</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-Retrieval-Evaluation-与-Generation-Evaluation-分开"><a href="#6-Retrieval-Evaluation-与-Generation-Evaluation-分开" class="headerlink" title="6. Retrieval Evaluation 与 Generation Evaluation 分开"></a>6. Retrieval Evaluation 与 Generation Evaluation 分开</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Retrieval Failure</span><br><span class="line">= 正确证据没进 Top-K</span><br><span class="line"></span><br><span class="line">Generation Failure</span><br><span class="line">= 正确证据已经进 Context，LLM 仍回答错</span><br></pre></td></tr></table></figure>
+
+<p>后续可分别评：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Recall / Precision / Hit Rate / MRR</span><br><span class="line">        +</span><br><span class="line">Faithfulness / Correctness / Citation Quality</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-Forget-是数据治理问题"><a href="#7-Forget-是数据治理问题" class="headerlink" title="7. Forget 是数据治理问题"></a>7. Forget 是数据治理问题</h3><p>如果一条信息同时在：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">SQLite</span><br><span class="line">Qdrant</span><br><span class="line">Neo4j</span><br><span class="line">Cache</span><br><span class="line">Backup</span><br></pre></td></tr></table></figure>
+
+<p>删除就不只是 <code>DELETE row</code>，还涉及跨存储一致性和审计。</p>
+<hr>
+<h2 id="★★★★-Ch8-Failure-Map"><a href="#★★★★-Ch8-Failure-Map" class="headerlink" title="★★★★ Ch8 Failure Map"></a>★★★★ Ch8 Failure Map</h2><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>现象</th>
+<th>优先排查</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.env</code> 未加载</td>
+<td>LLM 配置缺失</td>
+<td>CWD、<code>load_dotenv()</code>、路径</td>
+</tr>
+<tr>
+<td>LLM API Contract 错</td>
+<td>wrapper 内部异常</td>
+<td><code>agent.run(str)</code> vs <code>llm.invoke(messages)</code></td>
+</tr>
+<tr>
+<td>qdrant-client 误报未安装</td>
+<td>明明已安装仍 ImportError</td>
+<td>旧符号 import、版本 API drift、异常捕获范围</td>
+</tr>
+<tr>
+<td>Tool action 不匹配</td>
+<td><code>store</code> 不支持</td>
+<td>Schema、枚举、Tool Prompt</td>
+</tr>
+<tr>
+<td>Memory 没检索到</td>
+<td>明明存过却 Recall 不到</td>
+<td>user&#x2F;session、memory_type、embedding、threshold</td>
+</tr>
+<tr>
+<td>WorkingMemory 重启丢失</td>
+<td>进程重启后不见</td>
+<td>Working 本来就是短期 RAM</td>
+</tr>
+<tr>
+<td>RAG 空检索</td>
+<td>找不到 Chunk</td>
+<td>ingestion、namespace、embedding、top_k</td>
+</tr>
+<tr>
+<td>RAG 召回不相关</td>
+<td>语义接近但答非所问</td>
+<td>chunking、embedding、rewrite、rerank</td>
+</tr>
+<tr>
+<td>Chunk 太大</td>
+<td>无关内容多</td>
+<td>chunk_size</td>
+</tr>
+<tr>
+<td>Chunk 太小</td>
+<td>上下文不完整</td>
+<td>chunk_size &#x2F; overlap</td>
+</tr>
+<tr>
+<td>Vector DB 不可用</td>
+<td>搜索超时 &#x2F; 连接失败</td>
+<td>health check、timeout、Docker &#x2F; client 两层</td>
+</tr>
+<tr>
+<td>Embedding 维度不匹配</td>
+<td>写入 &#x2F; 搜索报错</td>
+<td>model dimension vs collection size</td>
+</tr>
+<tr>
+<td>多用户串数据</td>
+<td>检索到其他用户</td>
+<td>user_id &#x2F; namespace &#x2F; filter</td>
+</tr>
+<tr>
+<td>Retry 重复写</td>
+<td>同一 Memory 多份</td>
+<td>idempotency key &#x2F; deterministic ID</td>
+</tr>
+<tr>
+<td>Gradio 启动失败</td>
+<td><code>bool is not iterable</code> + localhost ValueError</td>
+<td>先查第一异常；版本组合、proxy &#x2F; NO_PROXY、127.0.0.1</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="与-Ch4-Ch7-Ch9-的关系"><a href="#与-Ch4-Ch7-Ch9-的关系" class="headerlink" title="与 Ch4 &#x2F; Ch7 &#x2F; Ch9 的关系"></a>与 Ch4 &#x2F; Ch7 &#x2F; Ch9 的关系</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">Ch4 Agent Pattern</span><br><span class="line">关注：下一步如何决策？</span><br><span class="line">Thought → Action → Observation</span><br><span class="line"></span><br><span class="line">        ↓ 框架化</span><br><span class="line"></span><br><span class="line">Ch7 Agent Framework</span><br><span class="line">关注：LLM / Agent / Tool / Runtime 如何解耦？</span><br><span class="line"></span><br><span class="line">        ↓ 增加数据能力</span><br><span class="line"></span><br><span class="line">Ch8 Memory + RAG</span><br><span class="line">关注：数据从哪里来 → 存哪里 → 怎么检索 → 怎么进入模型？</span><br><span class="line"></span><br><span class="line">        ↓</span><br><span class="line"></span><br><span class="line">Ch9 Context Engineering</span><br><span class="line">关注：检索出很多东西后，本轮究竟选什么、放多少、怎么排列？</span><br></pre></td></tr></table></figure>
+
+<p>Ch8 最重要的思维方式：</p>
+<blockquote>
+<p><strong>追踪 Data Lifecycle，而不是背 API。</strong></p>
+</blockquote>
+<hr>
+<h2 id="核心源码-Demo-入口"><a href="#核心源码-Demo-入口" class="headerlink" title="核心源码 &#x2F; Demo 入口"></a>核心源码 &#x2F; Demo 入口</h2><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+<th>推荐程度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>01_MemoryTool_Basic_Operations.py</code></td>
+<td>Memory 增删查</td>
+<td>★★★★★ 必跑</td>
+</tr>
+<tr>
+<td><code>02_MemoryTool_Architecture.py</code></td>
+<td>Memory 架构</td>
+<td>★★★★★ 必看</td>
+</tr>
+<tr>
+<td><code>03_WorkingMemory_Implementation.py</code></td>
+<td>Working Memory</td>
+<td>★★★★★ 深读</td>
+</tr>
+<tr>
+<td><code>04_RAGTool_MarkItDown_Pipeline.py</code></td>
+<td>文档处理 &#x2F; RAG Pipeline</td>
+<td>★★★★★ 必跑 &#x2F; 深读</td>
+</tr>
+<tr>
+<td><code>05_RAGTool_Advanced_Search.py</code></td>
+<td>MQE &#x2F; HyDE</td>
+<td>★★★ 机制优先</td>
+</tr>
+<tr>
+<td><code>06_Memory_Consolidation_Demo.py</code></td>
+<td>Memory Consolidation</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><code>07_RAGTool_Intelligent_QA.py</code></td>
+<td>RAG 问答</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><code>08_Agent_Tool_Integration.py</code></td>
+<td>Memory &#x2F; RAG 与 Agent 集成</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td><code>09_Memory_Types_Deep_Dive.py</code></td>
+<td>四类 Memory</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><code>10_RAG_Pipeline_Complete.py</code></td>
+<td>完整 Pipeline</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td><code>11_Q&amp;A_Assistant.py</code></td>
+<td>Gradio 综合项目</td>
+<td>★★★</td>
+</tr>
+</tbody></table>
+<p>推荐顺序：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">01 Memory Basic</span><br><span class="line">    ↓</span><br><span class="line">02 Memory Architecture</span><br><span class="line">    ↓</span><br><span class="line">03 Working Memory</span><br><span class="line">    ↓</span><br><span class="line">04 RAG Pipeline</span><br><span class="line">    ↓</span><br><span class="line">08 Agent Integration</span><br><span class="line">    ↓</span><br><span class="line">06 Consolidation / 05 Advanced Search</span><br><span class="line">    ↓</span><br><span class="line">11 Q&amp;A Assistant</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="本轮问题汇总"><a href="#本轮问题汇总" class="headerlink" title="本轮问题汇总"></a>本轮问题汇总</h2><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>当前结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TF-IDF 是什么？</td>
+<td><code>TF × IDF</code>，基于词项权重的轻量文本表示；WorkingMemory 用它配合关键词、时间衰减、importance 排序</td>
+</tr>
+<tr>
+<td>MemoryTool 有哪些方法？</td>
+<td><code>add/search/summary/stats/update/remove/forget/consolidate/clear_all</code></td>
+</tr>
+<tr>
+<td>MemoryManager 做什么？</td>
+<td>统一创建 &#x2F; 路由 &#x2F; 聚合四种 Memory，是 Service &#x2F; Coordinator，不是 DB</td>
+</tr>
+<tr>
+<td>四种 Memory 怎么区分？</td>
+<td>Working&#x3D;现在；Episodic&#x3D;经历；Semantic&#x3D;知识；Perceptual&#x3D;感知</td>
+</tr>
+<tr>
+<td>RAG 核心概念有哪些？</td>
+<td>Parse &#x2F; Clean &#x2F; Chunk &#x2F; Embed &#x2F; Store &#x2F; Retrieve &#x2F; Rank &#x2F; Context &#x2F; Generate</td>
+</tr>
+<tr>
+<td>RAG Pipeline 是什么？</td>
+<td>文档建库 Pipeline + Query&#x2F;Retrieval&#x2F;Generation Pipeline</td>
+</tr>
+<tr>
+<td>Memory 和 RAG 区别？</td>
+<td>Memory 管过去与个性化；RAG 查外部知识；底层可共用，但语义不同</td>
+</tr>
+<tr>
+<td>Memory 与 RAG 如何联动？</td>
+<td>并行 &#x2F; 路由检索后在 Context 汇合；RAG 结果可选择性写入长期 Memory</td>
+</tr>
+<tr>
+<td>第八章有哪些设计模式？</td>
+<td>Facade、Service Layer、Strategy、Factory、Registry、Decorator、Singleton&#x2F;Multiton、Pipeline 等</td>
+</tr>
+<tr>
+<td>“qdrant-client 未安装”为什么会误报？</td>
+<td>宽泛 ImportError 把旧 API 符号导入失败也当成整个库没装</td>
+</tr>
+<tr>
+<td>为什么 Agent 说不能 <code>store</code>？</td>
+<td>LLM 生成了不在 MemoryTool Contract 中的 <code>action=store</code>，正确操作是 <code>add</code></td>
+</tr>
+<tr>
+<td><code>11_Q&amp;A_Assistant.py</code> 为什么还没跑通？</td>
+<td>当前已进入 Gradio 启动阶段但 <code>demo.launch()</code> 失败；先排 UI 依赖版本与 localhost &#x2F; proxy，不应直接归因于 Memory &#x2F; RAG</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="阶段性总结：第一轮已经掌握什么"><a href="#阶段性总结：第一轮已经掌握什么" class="headerlink" title="阶段性总结：第一轮已经掌握什么"></a>阶段性总结：第一轮已经掌握什么</h2><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>第一轮结论</th>
+<th>仍待验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>概念</td>
+<td>History &#x2F; Memory &#x2F; RAG &#x2F; Context 已能区分</td>
+<td>后续 Ch9 深化 Context Engineering</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>四种 Memory、MemoryTool、MemoryManager、TF-IDF &#x2F; Embedding 已建立完整关系</td>
+<td>SemanticMemory 跨进程持久化</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>Indexing + Query 两条 Pipeline、Chunking、Retriever、MQE &#x2F; HyDE 已建立数据流</td>
+<td>Top-K、Score、Chunk 参数真实对比</td>
+</tr>
+<tr>
+<td>集成</td>
+<td>能解释 Memory + RAG 如何在 Context 汇合</td>
+<td><code>08_Agent_Tool_Integration.py</code>、<code>11_Q&amp;A_Assistant.py</code> 完整运行</td>
+</tr>
+<tr>
+<td>工程</td>
+<td>已记录配置、API Contract、依赖漂移、Tool Schema、UI 启动等真实 Failure</td>
+<td>Trace、Latency、Retry &#x2F; Idempotency 实验</td>
+</tr>
+<tr>
+<td>设计</td>
+<td>已能从 Facade &#x2F; Strategy &#x2F; Factory &#x2F; Registry &#x2F; Pipeline 等模式解释源码结构</td>
+<td>后续在 Ch9 继续沿用“模式 + 收益 + 边界”视角</td>
+</tr>
+</tbody></table>
+<p>因此当前最准确的阶段判断是：</p>
+<blockquote>
+<p><strong>Ch8 的概念和架构第一轮已经完成，可以进入 Ch9；但 Ch8 仍保留一组独立实践 TODO，不把“已理解”误写成“已全部复现”。</strong></p>
+</blockquote>
+<hr>
+<h2 id="第八章核心知识总结表"><a href="#第八章核心知识总结表" class="headerlink" title="第八章核心知识总结表"></a>第八章核心知识总结表</h2><table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>一句话理解</th>
+<th>优先级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>History</td>
+<td>当前会话原始消息轨迹</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>可检索、更新、整合和遗忘的过去信息</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>RAG</td>
+<td>从外部知识源检索内容增强当前生成</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>一次 LLM 调用真正可见的信息集合</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Working Memory</td>
+<td>当前任务临时工作信息</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Episodic Memory</td>
+<td>具体事件和经历</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Semantic Memory</td>
+<td>稳定事实、偏好、规则和关系</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Perceptual Memory</td>
+<td>多模态感知信息</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>MemoryTool</td>
+<td>Agent 访问 Memory 的统一 Tool &#x2F; Facade</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>MemoryManager</td>
+<td>Memory Service &#x2F; Coordinator</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>TF-IDF</td>
+<td>基于词频与稀有度的轻量文本向量</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>Embedding</td>
+<td>Text → Semantic Vector</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Vector DB</td>
+<td>保存 &#x2F; 搜索向量的基础设施</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Retriever</td>
+<td>Query → Candidate Knowledge 的检索策略</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Chunking</td>
+<td>把长文档切成合理检索单元</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>RAG Pipeline</td>
+<td>Parse → Chunk → Embed → Retrieve → Context → Generate</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>MQE</td>
+<td>多种 Query 表达扩大召回</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>HyDE</td>
+<td>用假想答案文档检索真实知识</td>
+<td>★★★</td>
+</tr>
+<tr>
+<td>Consolidation</td>
+<td>将值得保留的短期信息转为长期记忆</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>Forgetting</td>
+<td>删除 &#x2F; 降权过期或低价值记忆</td>
+<td>★★★★</td>
+</tr>
+<tr>
+<td>Namespace Isolation</td>
+<td>多用户 &#x2F; 多知识库隔离</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Retrieval Eval</td>
+<td>单独评估有没有找对证据</td>
+<td>★★★★★</td>
+</tr>
+<tr>
+<td>Pipeline Pattern</td>
+<td>将复杂 RAG 拆成可替换 Stage</td>
+<td>★★★★</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="掌握清单"><a href="#掌握清单" class="headerlink" title="掌握清单"></a>掌握清单</h2><h3 id="概念与架构"><a href="#概念与架构" class="headerlink" title="概念与架构"></a>概念与架构</h3><ul>
+<li><input checked="" disabled="" type="checkbox"> 区分 History &#x2F; Memory &#x2F; RAG &#x2F; Context；</li>
+<li><input checked="" disabled="" type="checkbox"> 解释 Memory 与 RAG 的区别与联动；</li>
+<li><input checked="" disabled="" type="checkbox"> 解释四种 Memory；</li>
+<li><input checked="" disabled="" type="checkbox"> 解释 MemoryTool &#x2F; MemoryManager &#x2F; Memory Type &#x2F; Storage 职责；</li>
+<li><input checked="" disabled="" type="checkbox"> 解释 TF-IDF 与 Embedding 的差异；</li>
+<li><input checked="" disabled="" type="checkbox"> 画出 RAG Indexing 与 Query 两条 Pipeline；</li>
+<li><input checked="" disabled="" type="checkbox"> 解释 Chunking &#x2F; Overlap；</li>
+<li><input checked="" disabled="" type="checkbox"> 解释 MQE &#x2F; HyDE；</li>
+<li><input checked="" disabled="" type="checkbox"> 总结 Ch8 主要设计模式和收益 &#x2F; 边界。</li>
+</ul>
+<h3 id="源码与实践"><a href="#源码与实践" class="headerlink" title="源码与实践"></a>源码与实践</h3><ul>
+<li><input checked="" disabled="" type="checkbox"> 自定义 <code>00_test.py</code> 已完成 LLM + Ch8 Tool 初始化 &#x2F; Agent 调用的 smoke test，过程中记录真实 Failure；</li>
+<li><input disabled="" type="checkbox"> 跑通官方 <code>01_MemoryTool_Basic_Operations.py</code>；</li>
+<li><input disabled="" type="checkbox"> 深读并运行 <code>02_MemoryTool_Architecture.py</code>；</li>
+<li><input disabled="" type="checkbox"> 跑通 &#x2F; 修改 WorkingMemory；</li>
+<li><input disabled="" type="checkbox"> 直接验证 <code>SemanticMemory add → search</code>；</li>
+<li><input disabled="" type="checkbox"> <strong>跨进程重启后再次 search，确认长期持久化真实成立</strong>；</li>
+<li><input disabled="" type="checkbox"> 跑通 <code>04_RAGTool_MarkItDown_Pipeline.py</code>；</li>
+<li><input disabled="" type="checkbox"> 对比至少两组 Chunk 参数；</li>
+<li><input disabled="" type="checkbox"> 对比 Basic Retrieval vs MQE &#x2F; HyDE；</li>
+<li><input checked="" disabled="" type="checkbox"> 已制造并分析多个真实 Failure：配置加载、LLM API Contract、Qdrant 依赖漂移、Tool action mismatch；</li>
+<li><input disabled="" type="checkbox"> 跑通官方 <code>08_Agent_Tool_Integration.py</code>；</li>
+<li><input disabled="" type="checkbox"> 完整运行 <code>11_Q&amp;A_Assistant.py</code>（已尝试启动，当前阻塞于 Gradio <code>demo.launch()</code>）。</li>
+</ul>
+<h3 id="Backend"><a href="#Backend" class="headerlink" title="Backend"></a>Backend</h3><ul>
+<li><input checked="" disabled="" type="checkbox"> 理解 user_id &#x2F; session_id &#x2F; namespace 隔离；</li>
+<li><input checked="" disabled="" type="checkbox"> 理解 Timeout &#x2F; Retry &#x2F; Idempotency；</li>
+<li><input checked="" disabled="" type="checkbox"> 理解 Retrieval Failure 与 Generation Failure 分开评估；</li>
+<li><input checked="" disabled="" type="checkbox"> 理解 Server &#x2F; Client Dependency Boundary；</li>
+<li><input checked="" disabled="" type="checkbox"> 理解 Dependency API Drift 与宽泛异常捕获风险；</li>
+<li><input checked="" disabled="" type="checkbox"> 能区分 UI &#x2F; Runtime &#x2F; Agent &#x2F; Data 不同故障层；</li>
+<li><input disabled="" type="checkbox"> 为 RAG 补一次真实 Trace；</li>
+<li><input disabled="" type="checkbox"> 记录 Embedding &#x2F; Qdrant &#x2F; LLM 的真实 Latency。</li>
+</ul>
+<hr>
+<h2 id="官方习题：考察范围与答题思路"><a href="#官方习题：考察范围与答题思路" class="headerlink" title="官方习题：考察范围与答题思路"></a>官方习题：考察范围与答题思路</h2><blockquote>
+<p>按官方章末习题考察范围整理。实践题未实际运行前统一标 <code>待实践</code>。</p>
+</blockquote>
+<h3 id="习题-1：四类-Memory-与生命周期"><a href="#习题-1：四类-Memory-与生命周期" class="headerlink" title="习题 1：四类 Memory 与生命周期"></a>习题 1：四类 Memory 与生命周期</h3><p>考察：Episodic &#x2F; Semantic 的差异；长期助手如何设计四类 Memory；Working → Long-term 自动 Consolidation 条件。</p>
+<p>答题思路：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Episodic</span><br><span class="line">= Event + Time + Context</span><br><span class="line"></span><br><span class="line">Semantic</span><br><span class="line">= Stable Fact + Concept + Relation</span><br></pre></td></tr></table></figure>
+
+<p>Consolidation 可综合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">importance</span><br><span class="line">+ access frequency</span><br><span class="line">+ repeated occurrence</span><br><span class="line">+ task relevance</span><br><span class="line">+ user confirmation</span><br><span class="line">+ TTL / age</span><br></pre></td></tr></table></figure>
+
+<p>不要原样复制全部聊天，而应该先提炼。</p>
+<h3 id="习题-2：RAG-分块、高级检索与-Embedding-选型"><a href="#习题-2：RAG-分块、高级检索与-Embedding-选型" class="headerlink" title="习题 2：RAG 分块、高级检索与 Embedding 选型"></a>习题 2：RAG 分块、高级检索与 Embedding 选型</h3><p>考察：无标题文档如何分块；Basic &#x2F; MQE &#x2F; HyDE 对比；Cloud &#x2F; Local &#x2F; TF-IDF Embedding 对比。</p>
+<p><strong>状态：待实践。</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>质量</th>
+<th>延迟</th>
+<th>成本</th>
+<th>离线</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cloud Embedding</td>
+<td>通常强</td>
+<td>网络延迟</td>
+<td>API 成本</td>
+<td>否</td>
+<td>快速生产接入</td>
+</tr>
+<tr>
+<td>Local Transformer</td>
+<td>取决于模型</td>
+<td>本地可控</td>
+<td>本地算力</td>
+<td>是</td>
+<td>隐私 &#x2F; 离线</td>
+</tr>
+<tr>
+<td>TF-IDF</td>
+<td>语义弱</td>
+<td>很快</td>
+<td>很低</td>
+<td>是</td>
+<td>轻量 fallback &#x2F; 词项检索</td>
+</tr>
+</tbody></table>
+<p>真实对比应固定 Query 和知识库，记录 Top-K、Hit、Latency、Cost。</p>
+<h3 id="习题-3：Intelligent-Forgetting-与归档"><a href="#习题-3：Intelligent-Forgetting-与归档" class="headerlink" title="习题 3：Intelligent Forgetting 与归档"></a>习题 3：Intelligent Forgetting 与归档</h3><p>考察：importance、访问频率、时间衰减；Cold Storage；敏感数据彻底删除。</p>
+<p><strong>状态：待实践。</strong></p>
+<p>核心：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Forget</span><br><span class="line">≠</span><br><span class="line">只删主数据库一行</span><br></pre></td></tr></table></figure>
+
+<p>要考虑 Document Store、Vector DB、Graph DB、Cache、Backup、Derived Index。</p>
+<h3 id="习题-4：Memory-RAG-路由与多用户部署"><a href="#习题-4：Memory-RAG-路由与多用户部署" class="headerlink" title="习题 4：Memory + RAG 路由与多用户部署"></a>习题 4：Memory + RAG 路由与多用户部署</h3><p>考察：什么时候 Memory、什么时候 RAG；智能 Retrieval Routing；多用户隔离。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">过去经历 / 偏好 / 当前任务</span><br><span class="line">→ Memory</span><br><span class="line"></span><br><span class="line">PDF / 知识库 / 外部事实</span><br><span class="line">→ RAG</span><br><span class="line"></span><br><span class="line">都需要</span><br><span class="line">→ Hybrid / Parallel Retrieval</span><br><span class="line">→ Context Builder</span><br></pre></td></tr></table></figure>
+
+<p>路由可从：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Rule</span><br><span class="line">→ Classifier / LLM Router</span><br><span class="line">→ Multi-Retriever</span><br><span class="line">→ Score / Rerank</span><br></pre></td></tr></table></figure>
+
+<p>逐步升级。</p>
+<h3 id="习题-5：Semantic-Memory-与-Knowledge-Graph"><a href="#习题-5：Semantic-Memory-与-Knowledge-Graph" class="headerlink" title="习题 5：Semantic Memory 与 Knowledge Graph"></a>习题 5：Semantic Memory 与 Knowledge Graph</h3><p>考察：实体 &#x2F; 关系抽取；图谱质量；什么查询 Graph 比 Vector 更有优势。</p>
+<p><strong>状态：概念已理解；Neo4j 实践待完成。</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Vector Search</span><br><span class="line">擅长：语义相似</span><br><span class="line"></span><br><span class="line">Graph Search</span><br><span class="line">擅长：明确实体关系、多跳路径、约束查询</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="实践记录"><a href="#实践记录" class="headerlink" title="实践记录"></a>实践记录</h2><h3 id="2026-09：自定义-Ch8-smoke-test"><a href="#2026-09：自定义-Ch8-smoke-test" class="headerlink" title="2026-09：自定义 Ch8 smoke test"></a>2026-09：自定义 Ch8 smoke test</h3><p>当前已确认：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">.env 加载问题          → 已定位</span><br><span class="line">LLM invoke Contract    → 已定位并修正</span><br><span class="line">Qdrant client 误报      → 已定位到依赖 API Drift / ImportError 边界</span><br><span class="line">Agent 可运行到最终回复   → 已达到</span><br><span class="line">Memory 持久化动作        → 因 store/add mismatch 未真正完成</span><br><span class="line">RAG Retrieval            → 尚未做完整质量验证</span><br><span class="line">11_Q&amp;A_Assistant 启动    → 已尝试，阻塞在 Gradio launch 层</span><br></pre></td></tr></table></figure>
+
+<p>因此不要把当前状态写成“Ch8 全部跑通”。更准确是：</p>
+<blockquote>
+<p><strong>概念 &#x2F; 架构第一轮总结完成，基础集成 smoke test 部分跑通；Memory 持久化、RAG Retrieval 质量和最终 Gradio 应用仍需要独立分层验证。</strong></p>
+</blockquote>
+<h3 id="下一步分层验证"><a href="#下一步分层验证" class="headerlink" title="下一步分层验证"></a>下一步分层验证</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">1. LLM                          ✅ 基本连通</span><br><span class="line">2. MemoryTool add/search        → 下一步</span><br><span class="line">3. SemanticMemory 跨进程持久化 → 下一步</span><br><span class="line">4. RAG add_text/search          → 下一步</span><br><span class="line">5. RAG ask                      → 下一步</span><br><span class="line">6. SimpleAgent Integration      → 重新串联</span><br><span class="line">7. Gradio UI                    → 最后修复并验证</span><br></pre></td></tr></table></figure>
+
+<p>推荐实验记录字段：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">示例：</span><br><span class="line">日期：</span><br><span class="line">模型：</span><br><span class="line">Embedding：</span><br><span class="line">Vector DB：</span><br><span class="line">Graph / Document Store：</span><br><span class="line">Input：</span><br><span class="line">写入数据：</span><br><span class="line">Retrieved Results：</span><br><span class="line">Top-K / Score：</span><br><span class="line">Context：</span><br><span class="line">Final Answer：</span><br><span class="line">Latency：</span><br><span class="line">Failure：</span><br><span class="line">修改内容：</span><br><span class="line">结论：</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="TODO"><a href="#TODO" class="headerlink" title="TODO"></a>TODO</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">第一优先级</span><br><span class="line">[ ] MemoryTool 直接 add/search，不经过 Agent</span><br><span class="line">[ ] SemanticMemory 跨进程持久化验证</span><br><span class="line">[ ] 检查 Qdrant 中真实 collection / vector dimension</span><br><span class="line"></span><br><span class="line">第二优先级</span><br><span class="line">[ ] 01 Memory Basic</span><br><span class="line">[ ] 02 Memory Architecture</span><br><span class="line">[ ] 03 Working Memory</span><br><span class="line"></span><br><span class="line">第三优先级</span><br><span class="line">[ ] 04 RAG Pipeline</span><br><span class="line">[ ] 自定义 3~5 段小知识库</span><br><span class="line">[ ] 观察 Top-K / Score</span><br><span class="line">[ ] Chunk 参数对比</span><br><span class="line">[ ] Basic vs MQE vs HyDE</span><br><span class="line"></span><br><span class="line">最后</span><br><span class="line">[ ] 08 Agent Integration</span><br><span class="line">[ ] 修复 Gradio startup → 完整运行 11 Q&amp;A Assistant</span><br><span class="line">[ ] 记录一次完整 Trace</span><br><span class="line">[ ] 自己修改一个 Memory / RAG / Runtime 行为</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="一句话总结"><a href="#一句话总结" class="headerlink" title="一句话总结"></a>一句话总结</h2><blockquote>
+<p><strong>Ch8 的核心不是“加一个 Memory API 或 RAG API”，而是掌握 Agent 的数据生命周期：History 保存近期轨迹，Memory 管理过去经验，RAG 检索外部知识，两者通过 Retrieval 进入 Context，再由 Runtime 决定当前 LLM 到底看到什么；源码上则通过 Facade、Service Layer、Strategy、Factory、Registry、Singleton&#x2F;Multiton 与 Pipeline 等模式把复杂数据能力拆成可扩展模块。</strong></p>
+</blockquote>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://youcyt.ltd">cyt</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://youcyt.ltd/post/agent/hello-agents/08-%E8%AE%B0%E5%BF%86%E4%B8%8E%E6%A3%80%E7%B4%A2.html">https://youcyt.ltd/post/agent/hello-agents/08-记忆与检索.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://youcyt.ltd" target="_blank">cyt的笔记屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/%E8%AE%B0%E5%BF%86/">记忆</a><a class="post-meta__tags" href="/tags/RAG/">RAG</a></div><div class="post-share"><div class="social-share" data-image="/img/notes/hello-agents-memory/remote/083eeb3246ca2220d0e7.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B.html" title="智能体上下文工程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">智能体上下文工程</div></div><div class="info-2"><div class="info-item-1">第九章 上下文工程 来源：Hello-Agents《从零开始构建智能体》第九章官方文档：docs/chapter9/第九章 上下文工程.md官方代码：code/chapter9/核心源码：hello_agents/context/builder.py、hello_agents/tools/builtin/note_tool.py、hello_agents/tools/builtin/terminal_tool.py上游仓库：https://github.com/datawhalechina/hello-agents框架源码：https://github.com/jjyaoao/HelloAgents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：学习中；第一轮概念 &#x2F; 架构总结已完成，ContextBuilder &#x2F; NoteTool &#x2F; TerminalTool 源码运行与长程工作流实践待完成更新时间：2026-09-14   星级说明：★★★★★ &#x3D; Agent 后端必须掌握；★★...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/07-%E6%9E%84%E5%BB%BA%E4%BD%A0%E7%9A%84Agent%E6%A1%86%E6%9E%B6.html" title="构建你的 Agent 框架"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">构建你的 Agent 框架</div></div><div class="info-2"><div class="info-item-1">第七章 构建你的 Agent 框架 来源：Hello-Agents《从零开始构建智能体》第七章官方章节：docs/chapter7/第七章 构建你的Agent框架.md官方源码 &#x2F; 测试：code/chapter7/个人代码：agent/hello-agents/02-构建你的大语言模型智能体/code/ch7/状态：学习中；框架架构、核心接口、Agent 范式框架化与工具系统已总结；个人 Ch7 初始代码已搭建；test_simple_agent.py 已运行到 Streaming 阶段并记录 Failure；其余实践继续补充更新时间：2026-09-09  7.1 框架整体架构设计本节总览第七章的核心不是再学一个新的 Agent Pattern，而是把前面已经学过的能力组织成一个可扩展的 Agent Framework。 123456789101112131415Ch4ReAct / Reflection / Plan-and-Solve= 理解 Agent Pattern        ↓Ch6AutoGen / AgentScope / LangGraph= 阅...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-05</div><div class="info-item-2">LangChain、RAG 与 LangGraph：飞书课程笔记入口</div></div><div class="info-2"><div class="info-item-1">完整课程笔记与配图请前往飞书阅读： LangChain、RAG 与 LangGraph 课程笔记 </div></div></div></a><a class="pagination-related" href="/post/agent/langchain/02-RAG%E5%BC%80%E5%8F%91.html" title="RAG 开发：检索增强生成与知识库实践"><img class="cover" src="/img/notes/langchain-notes-02/local/7b750b74eab6-image-20260921171406630.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-09</div><div class="info-item-2">RAG 开发：检索增强生成与知识库实践</div></div><div class="info-2"><div class="info-item-1"> 创建时间：2026-09-21 17:14:06 +08:00更新时间：2026-09-22 18:20:00 +08:00来源：视频截图 assets/、本次学习问答、LangChain 官方 Python 文档、LangChain API Reference、百炼 Embedding 文档状态：已总结（代码示例均未运行；涉及模型调用会产生外部 API 请求）  介绍LLM的问题 理解总结：为什么需要 RAGLLM 的知识来自训练数据，存在知识截止、私有资料不可见、回答难以追溯来源，以及可能幻觉等问题。RAG（Retrieval-Augmented Generation，检索增强生成）不直接依赖模型“记住”所有事实，而是在回答前从外部知识库检索相关内容，把命中的文本作为上下文交给模型。 它解决的是“回答时补充可靠、可更新的上下文”，不是训练或微调模型。检索不到正确资料、文档切分不合理、Embedding 不适配领域时，RAG 仍可能回答错误。 工作流程图 两个阶段12345离线建库（相对低频）原始文档 → 清洗 / 切块 → 文档向量化 → 写入向量数据库在线问答（每次提问）...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/01-%E6%99%BA%E8%83%BD%E4%BD%93%E4%B8%8E%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80.html" title="智能体与大语言模型基础"><img class="cover" src="/img/notes/hello-agents-foundations/remote/f5a948c15541164e9480.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-07</div><div class="info-item-2">智能体与大语言模型基础</div></div><div class="info-2"><div class="info-item-1">第一部分：智能体与语言模型基础 来源：Hello-Agents《从零开始构建智能体》第一部分（Chapter 1–3）官方文档：https://hello-agents.datawhale.cc/上游仓库：https://github.com/datawhalechina/hello-agents个人学习仓库：https://github.com/yigeyouzia/hello-agents状态：已总结习题状态：概念题已整理；实践题待实际运行更新时间：2026-09-06  本部分学习目标第一部分的目标不是把大模型底层数学全部学完，而是建立进入 Chapter 4 之后学习 ReAct、Planning、Reflection、LangGraph、Memory、RAG、MCP 所需要的基础认知。    核心问题 学完后应该能回答    Agent 是什么 为什么 Agent 不等于 Chatbot，也不等于一次 LLM 调用   Agent 怎么运行 Environment、State、Tool、Action、Observation、Agent Loop 分别做什么   LLM ...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/06-%E6%A1%86%E6%9E%B6%E5%BC%80%E5%8F%91%E5%AE%9E%E8%B7%B5.html" title="框架开发实践：AutoGen、AgentScope 与 LangGraph"><img class="cover" src="/img/notes/hello-agents-framework-practice/remote/99cd6c5e7e4a5bb28182.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-09</div><div class="info-item-2">框架开发实践：AutoGen、AgentScope 与 LangGraph</div></div><div class="info-2"><div class="info-item-1">第六章 框架开发实践 来源：Hello-Agents《从零开始构建智能体》第六章官方章节：docs/chapter6/第六章 框架开发实践.md官方源码：code/chapter6/状态：初步总结完成；四个框架源码入口已定位；AgentScope 架构 &#x2F; 源码流程已深入总结；LangGraph State &#x2F; Node &#x2F; Edge &#x2F; Runtime 源码机制与时序图已总结；真实运行 &#x2F; 修改实验 &#x2F; Failure 待实践更新时间：2026-09-09  本章学习目标第四章我们直接用 Python 写出了 ReAct、Plan-and-Solve、Reflection 的控制循环；第六章要回答的是：  成熟 Agent Framework 到底替我们封装了第四章里的哪些东西？这些框架为什么会选择不同的控制方式？  本章不以“记 API”为目标，而是继续沿用第四章的学习方法： 123456789101112131415看架构 / 官方图      ↓理解执行流程      ↓定位核心源码      ↓实际运行 + 保...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/09-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B-%E5%9B%BE%E8%B0%B1%E4%B8%8E%E9%97%AE%E7%AD%94%E9%99%84%E5%BD%95.html" title="上下文工程：图谱与问答附录"><img class="cover" src="/img/notes/hello-agents-context-appendix/local/7d0f750aa8fb-GSSC%E4%B8%8A%E4%B8%8B%E6%96%87%E5%B7%A5%E7%A8%8B%E6%A0%B8%E5%BF%83%E6%B5%81%E6%B0%B4%E7%BA%BF%E4%BF%A1%E6%81%AF%E5%9B%BE.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-15</div><div class="info-item-2">上下文工程：图谱与问答附录</div></div><div class="info-2"><div class="info-item-1">第九章 上下文工程：图谱与问答附录 创建时间：2026-09-14 20:42:19 +08:00更新时间：2026-09-14 21:25:27 +08:00对应主笔记：09-上下文工程.md来源：Hello-Agents Chapter 9 + 本轮源码阅读 &#x2F; Debug &#x2F; 问答整理目的：把本轮专门要求绘制的 5 张核心图与对应文字说明集中在一起，作为 Chapter 9 的视觉复习入口。状态：概念 &#x2F; 架构图谱已完成；官方长程三天工作流尚未完整复现   图片说明：以下均为本轮对话中实际生成的图，用户已替换为 PNG 原图并推送到仓库；本笔记直接引用 assets/ch09/ 下对应 PNG 文件。   0. 先看哪几张图   图 核心问题 推荐程度 最适合的图类型    GSSC Pipeline Context 如何从杂乱候选信息变成 Final Context？ ★★★★★ 流程图 + 数据流图   Select + Token Budget 哪些信息真正进入 Context？ ★★★★★ 算法流程图 + 预算图   JIT + Pro...</div></div></div></a><a class="pagination-related" href="/post/agent/hello-agents/07-%E6%9E%84%E5%BB%BA%E4%BD%A0%E7%9A%84Agent%E6%A1%86%E6%9E%B6.html" title="构建你的 Agent 框架"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-09</div><div class="info-item-2">构建你的 Agent 框架</div></div><div class="info-2"><div class="info-item-1">第七章 构建你的 Agent 框架 来源：Hello-Agents《从零开始构建智能体》第七章官方章节：docs/chapter7/第七章 构建你的Agent框架.md官方源码 &#x2F; 测试：code/chapter7/个人代码：agent/hello-agents/02-构建你的大语言模型智能体/code/ch7/状态：学习中；框架架构、核心接口、Agent 范式框架化与工具系统已总结；个人 Ch7 初始代码已搭建；test_simple_agent.py 已运行到 Streaming 阶段并记录 Failure；其余实践继续补充更新时间：2026-09-09  7.1 框架整体架构设计本节总览第七章的核心不是再学一个新的 Agent Pattern，而是把前面已经学过的能力组织成一个可扩展的 Agent Framework。 123456789101112131415Ch4ReAct / Reflection / Plan-and-Solve= 理解 Agent Pattern        ↓Ch6AutoGen / AgentScope / LangGraph= 阅...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">cyt</div><div class="author-info-description">归途也还可爱</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/yigeyouzia" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://blog.csdn.net/c_cjwkwjsnsj" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=1793402316&amp;website=www.oicqzone.com" target="_blank" title="QQ"><i class="fab fa-qq"></i></a><a class="social-icon" href="mailto:1793402316@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E7%AC%AC%E5%85%AB%E7%AB%A0-%E8%AE%B0%E5%BF%86%E4%B8%8E%E6%A3%80%E7%B4%A2"><span class="toc-number">1.</span> <span class="toc-text">第八章 记忆与检索</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E7%AB%A0%E5%AE%9A%E4%BD%8D%EF%BC%9A%E4%BB%8E-Agent-Framework-%E8%BF%9B%E5%85%A5%E6%95%B0%E6%8D%AE%E5%9F%BA%E7%A1%80%E8%AE%BE%E6%96%BD"><span class="toc-number">1.1.</span> <span class="toc-text">本章定位：从 Agent Framework 进入数据基础设施</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%AC%E7%AB%A0%E5%AD%A6%E4%B9%A0%E4%B8%BB%E7%BA%BF"><span class="toc-number">1.1.1.</span> <span class="toc-text">本章学习主线</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-1-%E4%BB%8E%E8%AE%A4%E7%9F%A5%E7%A7%91%E5%AD%A6%E5%88%B0%E6%99%BA%E8%83%BD%E4%BD%93%E8%AE%B0%E5%BF%86"><span class="toc-number">1.2.</span> <span class="toc-text">8.1 从认知科学到智能体记忆</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-History%E3%80%81Memory%E3%80%81RAG%E3%80%81Context-%E5%9B%9B%E8%80%85%E5%85%B3%E7%B3%BB"><span class="toc-number">1.2.1.</span> <span class="toc-text">★★★★★ History、Memory、RAG、Context 四者关系</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9B%9B%E8%80%85%E8%81%8C%E8%B4%A3%E5%AF%B9%E6%AF%94"><span class="toc-number">1.2.1.1.</span> <span class="toc-text">四者职责对比</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#History%EF%BC%9A%E8%81%8A%E5%A4%A9%E6%B5%81%E6%B0%B4%E8%B4%A6%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E9%95%BF%E6%9C%9F-Memory"><span class="toc-number">1.2.2.</span> <span class="toc-text">History：聊天流水账，不等于长期 Memory</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Memory-%E4%B8%8E-RAG-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-number">1.2.3.</span> <span class="toc-text">★★★★★ Memory 与 RAG 的区别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Memory-%E4%B8%8E-RAG-%E5%A6%82%E4%BD%95%E8%81%94%E5%8A%A8"><span class="toc-number">1.2.4.</span> <span class="toc-text">★★★★★ Memory 与 RAG 如何联动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E5%9B%9B%E7%A7%8D-Memory-%E5%AF%B9%E6%AF%94"><span class="toc-number">1.2.5.</span> <span class="toc-text">★★★★ 四种 Memory 对比</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Episodic-%E4%B8%8E-Semantic-%E6%9C%80%E5%AE%B9%E6%98%93%E6%B7%B7"><span class="toc-number">1.2.5.1.</span> <span class="toc-text">Episodic 与 Semantic 最容易混</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Working-Memory-%E4%B8%8E-History-%E4%B9%9F%E4%B8%8D%E5%AE%8C%E5%85%A8%E7%9B%B8%E5%90%8C"><span class="toc-number">1.2.5.2.</span> <span class="toc-text">Working Memory 与 History 也不完全相同</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E6%95%B4%E4%BD%93%E6%9E%B6%E6%9E%84%E5%9B%BE"><span class="toc-number">1.2.6.</span> <span class="toc-text">官方整体架构图</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-2-%E8%AE%B0%E5%BF%86%E7%B3%BB%E7%BB%9F%EF%BC%9A%E8%AE%A9%E6%99%BA%E8%83%BD%E4%BD%93%E6%8B%A5%E6%9C%89%E8%AE%B0%E5%BF%86"><span class="toc-number">1.3.</span> <span class="toc-text">8.2 记忆系统：让智能体拥有记忆</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Memory-Lifecycle"><span class="toc-number">1.3.1.</span> <span class="toc-text">★★★★★ Memory Lifecycle</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Memory-%E6%9E%B6%E6%9E%84%E8%81%8C%E8%B4%A3"><span class="toc-number">1.3.2.</span> <span class="toc-text">★★★★★ Memory 架构职责</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-MemoryTool-%E6%96%B9%E6%B3%95%E8%A1%A8"><span class="toc-number">1.3.3.</span> <span class="toc-text">★★★★★ MemoryTool 方法表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-MemoryManager-%E7%9A%84%E4%BD%9C%E7%94%A8"><span class="toc-number">1.3.4.</span> <span class="toc-text">★★★★★ MemoryManager 的作用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-WorkingMemory-%E4%B8%AD%E7%9A%84-TF-IDF-Keyword"><span class="toc-number">1.3.5.</span> <span class="toc-text">★★★★★ WorkingMemory 中的 TF-IDF + Keyword</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Embedding-%E7%9A%84%E8%A7%92%E8%89%B2"><span class="toc-number">1.3.6.</span> <span class="toc-text">★★★★★ Embedding 的角色</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E4%B8%8D%E5%90%8C%E5%AD%98%E5%82%A8%E7%9A%84%E8%81%8C%E8%B4%A3"><span class="toc-number">1.3.7.</span> <span class="toc-text">★★★★★ 不同存储的职责</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Memory-%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.3.8.</span> <span class="toc-text">Memory 源码阅读顺序</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-3-RAG-%E7%B3%BB%E7%BB%9F%EF%BC%9A%E7%9F%A5%E8%AF%86%E6%A3%80%E7%B4%A2%E5%A2%9E%E5%BC%BA"><span class="toc-number">1.4.</span> <span class="toc-text">8.3 RAG 系统：知识检索增强</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-RAG-%E5%88%B0%E5%BA%95%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88"><span class="toc-number">1.4.1.</span> <span class="toc-text">★★★★★ RAG 到底解决什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-RAG-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%E8%A1%A8"><span class="toc-number">1.4.2.</span> <span class="toc-text">★★★★★ RAG 核心概念表</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-RAG-Pipeline-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">1.4.3.</span> <span class="toc-text">★★★★★ RAG Pipeline 是什么</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Pipeline-A%EF%BC%9AIndexing-Ingestion"><span class="toc-number">1.4.3.1.</span> <span class="toc-text">Pipeline A：Indexing &#x2F; Ingestion</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#Pipeline-B%EF%BC%9AQuery-Retrieval-Generation"><span class="toc-number">1.4.3.2.</span> <span class="toc-text">Pipeline B：Query &#x2F; Retrieval &#x2F; Generation</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-RAG-%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6%E5%85%B3%E7%B3%BB"><span class="toc-number">1.4.4.</span> <span class="toc-text">★★★★★ RAG 核心组件关系</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Chunking-%E4%B8%BA%E4%BB%80%E4%B9%88%E7%89%B9%E5%88%AB%E9%87%8D%E8%A6%81"><span class="toc-number">1.4.5.</span> <span class="toc-text">★★★★★ Chunking 为什么特别重要</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Chunk-Overlap"><span class="toc-number">1.4.6.</span> <span class="toc-text">Chunk Overlap</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Embedding-Vector-Search-Retriever"><span class="toc-number">1.4.7.</span> <span class="toc-text">★★★★★ Embedding &#x2F; Vector Search &#x2F; Retriever</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85-MQE%EF%BC%9AMulti-Query-Expansion"><span class="toc-number">1.4.8.</span> <span class="toc-text">★★★ MQE：Multi-Query Expansion</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85-HyDE%EF%BC%9AHypothetical-Document-Embeddings"><span class="toc-number">1.4.9.</span> <span class="toc-text">★★★ HyDE：Hypothetical Document Embeddings</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#search-%E4%B8%8E-ask-%E4%B8%8D%E8%A6%81%E6%B7%B7"><span class="toc-number">1.4.10.</span> <span class="toc-text">search 与 ask 不要混</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#RAG-%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.4.11.</span> <span class="toc-text">RAG 源码阅读顺序</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-4-Memory-RAG-%E7%BB%BC%E5%90%88%E9%9B%86%E6%88%90"><span class="toc-number">1.5.</span> <span class="toc-text">8.4 Memory + RAG 综合集成</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A1%B9%E7%9B%AE%E9%87%8C%E9%87%8D%E7%82%B9%E7%9C%8B%E4%BB%80%E4%B9%88"><span class="toc-number">1.5.1.</span> <span class="toc-text">项目里重点看什么</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E7%AC%AC%E5%85%AB%E7%AB%A0%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E6%80%BB%E7%BB%93"><span class="toc-number">1.6.</span> <span class="toc-text">★★★★★ 第八章设计模式总结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%80%E9%87%8D%E8%A6%81%E7%9A%84%E8%AE%BE%E8%AE%A1%E9%80%BB%E8%BE%91"><span class="toc-number">1.6.1.</span> <span class="toc-text">最重要的设计逻辑</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#RAG-%E4%B8%BA%E4%BB%80%E4%B9%88%E7%89%B9%E5%88%AB%E9%80%82%E5%90%88-Pipeline-Pattern"><span class="toc-number">1.6.2.</span> <span class="toc-text">RAG 为什么特别适合 Pipeline Pattern</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E6%9C%AC%E8%BD%AE%E7%9C%9F%E5%AE%9E%E8%B0%83%E8%AF%95-Failure-%E8%AE%B0%E5%BD%95"><span class="toc-number">1.7.</span> <span class="toc-text">★★★★★ 本轮真实调试 &#x2F; Failure 记录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Failure-1%EF%BC%9A-env-%E6%96%87%E4%BB%B6%E5%AD%98%E5%9C%A8%EF%BC%8C%E4%BD%86%E8%BF%9B%E7%A8%8B%E6%B2%A1%E6%9C%89%E5%8A%A0%E8%BD%BD"><span class="toc-number">1.7.1.</span> <span class="toc-text">Failure 1：.env 文件存在，但进程没有加载</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Failure-2%EF%BC%9AHelloAgentsLLM-invoke-API-Contract-%E7%94%A8%E9%94%99"><span class="toc-number">1.7.2.</span> <span class="toc-text">Failure 2：HelloAgentsLLM.invoke() API Contract 用错</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Failure-3%EF%BC%9AQdrant-%E5%B7%B2%E5%AE%89%E8%A3%85%EF%BC%8C%E5%8D%B4%E6%8A%A5%E2%80%9Cqdrant-client-%E6%9C%AA%E5%AE%89%E8%A3%85%E2%80%9D"><span class="toc-number">1.7.3.</span> <span class="toc-text">Failure 3：Qdrant 已安装，却报“qdrant-client 未安装”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Failure-4%EF%BC%9AMemoryTool-store-add-%E8%AF%AD%E4%B9%89%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="toc-number">1.7.4.</span> <span class="toc-text">Failure 4：MemoryTool store &#x2F; add 语义不匹配</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Failure-5%EF%BC%9ADocker-Server-%E4%B8%8E-Python-Client-%E6%98%AF%E4%B8%A4%E5%B1%82%E4%BE%9D%E8%B5%96"><span class="toc-number">1.7.5.</span> <span class="toc-text">Failure 5：Docker Server 与 Python Client 是两层依赖</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Failure-6%EF%BC%9A11-Q-A-Assistant-py-%E5%9C%A8-Gradio-%E5%90%AF%E5%8A%A8%E9%98%B6%E6%AE%B5%E5%A4%B1%E8%B4%A5"><span class="toc-number">1.7.6.</span> <span class="toc-text">Failure 6：11_Q&amp;A_Assistant.py 在 Gradio 启动阶段失败</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Agent-Backend-%E5%B7%A5%E7%A8%8B%E8%A7%86%E8%A7%92"><span class="toc-number">1.8.</span> <span class="toc-text">★★★★★ Agent Backend 工程视角</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Data-Lifecycle-%E6%AF%94%E2%80%9C%E8%AE%B0%E5%BE%97%E6%9B%B4%E5%A4%9A%E2%80%9D%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="toc-number">1.8.1.</span> <span class="toc-text">1. Data Lifecycle 比“记得更多”更重要</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%A4%9A%E7%94%A8%E6%88%B7%E9%9A%94%E7%A6%BB"><span class="toc-number">1.8.2.</span> <span class="toc-text">2. 多用户隔离</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Timeout-Retry-Idempotency"><span class="toc-number">1.8.3.</span> <span class="toc-text">3. Timeout &#x2F; Retry &#x2F; Idempotency</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-Async-Batching"><span class="toc-number">1.8.4.</span> <span class="toc-text">4. Async &#x2F; Batching</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-Tracing"><span class="toc-number">1.8.5.</span> <span class="toc-text">5. Tracing</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-Retrieval-Evaluation-%E4%B8%8E-Generation-Evaluation-%E5%88%86%E5%BC%80"><span class="toc-number">1.8.6.</span> <span class="toc-text">6. Retrieval Evaluation 与 Generation Evaluation 分开</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-Forget-%E6%98%AF%E6%95%B0%E6%8D%AE%E6%B2%BB%E7%90%86%E9%97%AE%E9%A2%98"><span class="toc-number">1.8.7.</span> <span class="toc-text">7. Forget 是数据治理问题</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%98%85%E2%98%85%E2%98%85%E2%98%85-Ch8-Failure-Map"><span class="toc-number">1.9.</span> <span class="toc-text">★★★★ Ch8 Failure Map</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8E-Ch4-Ch7-Ch9-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-number">1.10.</span> <span class="toc-text">与 Ch4 &#x2F; Ch7 &#x2F; Ch9 的关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%BA%90%E7%A0%81-Demo-%E5%85%A5%E5%8F%A3"><span class="toc-number">1.11.</span> <span class="toc-text">核心源码 &#x2F; Demo 入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%AC%E8%BD%AE%E9%97%AE%E9%A2%98%E6%B1%87%E6%80%BB"><span class="toc-number">1.12.</span> <span class="toc-text">本轮问题汇总</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%B6%E6%AE%B5%E6%80%A7%E6%80%BB%E7%BB%93%EF%BC%9A%E7%AC%AC%E4%B8%80%E8%BD%AE%E5%B7%B2%E7%BB%8F%E6%8E%8C%E6%8F%A1%E4%BB%80%E4%B9%88"><span class="toc-number">1.13.</span> <span class="toc-text">阶段性总结：第一轮已经掌握什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E5%85%AB%E7%AB%A0%E6%A0%B8%E5%BF%83%E7%9F%A5%E8%AF%86%E6%80%BB%E7%BB%93%E8%A1%A8"><span class="toc-number">1.14.</span> <span class="toc-text">第八章核心知识总结表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%8C%E6%8F%A1%E6%B8%85%E5%8D%95"><span class="toc-number">1.15.</span> <span class="toc-text">掌握清单</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A6%82%E5%BF%B5%E4%B8%8E%E6%9E%B6%E6%9E%84"><span class="toc-number">1.15.1.</span> <span class="toc-text">概念与架构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%BA%90%E7%A0%81%E4%B8%8E%E5%AE%9E%E8%B7%B5"><span class="toc-number">1.15.2.</span> <span class="toc-text">源码与实践</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Backend"><span class="toc-number">1.15.3.</span> <span class="toc-text">Backend</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%98%E6%96%B9%E4%B9%A0%E9%A2%98%EF%BC%9A%E8%80%83%E5%AF%9F%E8%8C%83%E5%9B%B4%E4%B8%8E%E7%AD%94%E9%A2%98%E6%80%9D%E8%B7%AF"><span class="toc-number">1.16.</span> <span class="toc-text">官方习题：考察范围与答题思路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-1%EF%BC%9A%E5%9B%9B%E7%B1%BB-Memory-%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-number">1.16.1.</span> <span class="toc-text">习题 1：四类 Memory 与生命周期</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-2%EF%BC%9ARAG-%E5%88%86%E5%9D%97%E3%80%81%E9%AB%98%E7%BA%A7%E6%A3%80%E7%B4%A2%E4%B8%8E-Embedding-%E9%80%89%E5%9E%8B"><span class="toc-number">1.16.2.</span> <span class="toc-text">习题 2：RAG 分块、高级检索与 Embedding 选型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-3%EF%BC%9AIntelligent-Forgetting-%E4%B8%8E%E5%BD%92%E6%A1%A3"><span class="toc-number">1.16.3.</span> <span class="toc-text">习题 3：Intelligent Forgetting 与归档</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-4%EF%BC%9AMemory-RAG-%E8%B7%AF%E7%94%B1%E4%B8%8E%E5%A4%9A%E7%94%A8%E6%88%B7%E9%83%A8%E7%BD%B2"><span class="toc-number">1.16.4.</span> <span class="toc-text">习题 4：Memory + RAG 路由与多用户部署</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%A0%E9%A2%98-5%EF%BC%9ASemantic-Memory-%E4%B8%8E-Knowledge-Graph"><span class="toc-number">1.16.5.</span> <span class="toc-text">习题 5：Semantic Memory 与 Knowledge Graph</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E8%B7%B5%E8%AE%B0%E5%BD%95"><span class="toc-number">1.17.</span> <span class="toc-text">实践记录</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2026-09%EF%BC%9A%E8%87%AA%E5%AE%9A%E4%B9%89-Ch8-smoke-test"><span class="toc-number">1.17.1.</span> <span class="toc-text">2026-09：自定义 Ch8 smoke test</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8B%E4%B8%80%E6%AD%A5%E5%88%86%E5%B1%82%E9%AA%8C%E8%AF%81"><span class="toc-number">1.17.2.</span> <span class="toc-text">下一步分层验证</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#TODO"><span class="toc-number">1.18.</span> <span class="toc-text">TODO</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E5%8F%A5%E8%AF%9D%E6%80%BB%E7%BB%93"><span class="toc-number">1.19.</span> <span class="toc-text">一句话总结</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口">LangChain、RAG 与 LangGraph：飞书课程笔记入口</a><time datetime="2026-12-05T09:27:04.000Z" title="发表于 2026-12-05 17:27:04">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Agent 循环与工具调用"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用">Agent 循环与工具调用</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="上下文压缩与长期记忆"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆">上下文压缩与长期记忆</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="权限控制与生命周期 Hooks"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks">权限控制与生命周期 Hooks</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计划、子 Agent 与技能加载"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载">计划、子 Agent 与技能加载</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By cyt</span></div><div class="footer_custom_text"><img src="https://haiyong.site/img/icp.png"><a href="https://beian.miit.gov.cn/#/Integrated/index"  style="color:white" target="_blank">蜀ICP备2023010926号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><div class="js-pjax"><script>(() => {
+  const abcjsInit = () => {
+    const abcjsFn = () => {
+      setTimeout(() => {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.children.length > 0) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.innerHTML, options)
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("https://cdn.jsdelivr.net/npm/abcjs/dist/abcjs-basic-min.min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script></div><canvas class="fireworks" mobile="true"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

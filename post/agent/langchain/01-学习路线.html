@@ -1,0 +1,734 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>LangChain 官方文档导航与学习路线 | cyt的笔记屋</title><meta name="author" content="cyt"><meta name="copyright" content="cyt"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="LangChain 官方文档导航与学习路线学习笔记。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LangChain 官方文档导航与学习路线">
+<meta property="og:url" content="https://youcyt.ltd/post/agent/langchain/01-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF.html">
+<meta property="og:site_name" content="cyt的笔记屋">
+<meta property="og:description" content="LangChain 官方文档导航与学习路线学习笔记。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://youcyt.ltd/img/other/avatar.png">
+<meta property="article:published_time" content="2026-09-22T11:12:14.000Z">
+<meta property="article:modified_time" content="2026-12-05T09:24:12.302Z">
+<meta property="article:author" content="cyt">
+<meta property="article:tag" content="学习笔记">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="LangChain">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://youcyt.ltd/img/other/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "LangChain 官方文档导航与学习路线",
+  "url": "https://youcyt.ltd/post/agent/langchain/01-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF.html",
+  "image": "https://youcyt.ltd/img/other/avatar.png",
+  "datePublished": "2026-09-22T11:12:14.000Z",
+  "dateModified": "2026-12-05T09:24:12.302Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "cyt",
+      "url": "https://youcyt.ltd"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://youcyt.ltd/post/agent/langchain/01-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'LangChain 官方文档导航与学习路线',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/background.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/agent-categories.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg" style="background-image: url(/img/bg/gongga.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/article/default_top_img.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">cyt的笔记屋</span></a><a class="nav-page-title" href="/"><span class="site-name">LangChain 官方文档导航与学习路线</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">LangChain 官方文档导航与学习路线</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-09-22T11:12:14.000Z" title="发表于 2026-09-22 19:12:14">2026-09-22</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T09:24:12.302Z" title="更新于 2026-12-05 17:24:12">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/">agent</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/langchain-langragh/">langchain_langragh</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3.6k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>11分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="LangChain-官方文档导航与学习路线"><a href="#LangChain-官方文档导航与学习路线" class="headerlink" title="LangChain 官方文档导航与学习路线"></a>LangChain 官方文档导航与学习路线</h1><blockquote>
+<p>创建时间：2026-09-22 10:31:52 +08:00<br>更新时间：2026-09-22 10:37:03 +08:00<br>来源：<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python">LangChain 官方 Python 文档</a>（核对日期：2026-09-22）、当前学习问答<br>状态：学习中</p>
+</blockquote>
+<p>最关键的阅读方法是：</p>
+<blockquote>
+<p>顶部导航决定“你在学习哪个产品或查哪类资料”；左侧导航决定“当前产品要学习哪个知识模块”；右侧导航只是当前这一页的小标题目录。</p>
+</blockquote>
+<h2 id="一、整个页面的三层导航"><a href="#一、整个页面的三层导航" class="headerlink" title="一、整个页面的三层导航"></a>一、整个页面的三层导航</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">顶部导航：选择产品/资料类型</span><br><span class="line">    ↓</span><br><span class="line">左侧导航：选择该产品的知识模块</span><br><span class="line">    ↓</span><br><span class="line">右侧 On this page：选择当前文章的小节</span><br></pre></td></tr></table></figure>
+
+<p>截图中两个 <code>Overview</code> 含义也不同：</p>
+<ul>
+<li>顶部 <code>Overview</code>：整个 LangChain 产品生态的概览。</li>
+<li>左侧 <code>Overview</code>：当前 LangChain Python 框架的概览。</li>
+</ul>
+<p>左上角的 <code>Python</code> 则是语言版本选择，不是学习章节。</p>
+<hr>
+<h2 id="二、顶部导航应该怎么看"><a href="#二、顶部导航应该怎么看" class="headerlink" title="二、顶部导航应该怎么看"></a>二、顶部导航应该怎么看</h2><p>顶部不是一条从左到右的学习路线，而是一张“产品与资料地图”。</p>
+<table>
+<thead>
+<tr>
+<th>顶部栏目</th>
+<th>定位</th>
+<th align="right">目前优先级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Overview</td>
+<td>整个 LangChain 生态的总入口</td>
+<td align="right">看一次</td>
+</tr>
+<tr>
+<td>Deep Agents</td>
+<td>已经组装好文件系统、上下文管理、子 Agent 等能力的高级 Agent 框架</td>
+<td align="right">后期选学</td>
+</tr>
+<tr>
+<td>Managed Deep Agents</td>
+<td>Deep Agents 的托管和生产部署方案</td>
+<td align="right">暂时跳过</td>
+</tr>
+<tr>
+<td>LangChain</td>
+<td>模型、消息、工具、Agent、中间件等核心开发框架</td>
+<td align="right">★★★★★</td>
+</tr>
+<tr>
+<td>LangGraph</td>
+<td>自己设计状态、节点、边、分支和循环的底层编排框架</td>
+<td align="right">★★★，后学</td>
+</tr>
+<tr>
+<td>OpenWiki</td>
+<td>为代码仓库生成并维护知识库，不是 LangChain 核心 API</td>
+<td align="right">暂时跳过</td>
+</tr>
+<tr>
+<td>Integrations</td>
+<td>模型、Embedding、向量数据库、Loader 等外部组件目录</td>
+<td align="right">★★★★，按需查</td>
+</tr>
+<tr>
+<td>Learn</td>
+<td>RAG、Agent 等完整案例与教程</td>
+<td align="right">★★★★</td>
+</tr>
+<tr>
+<td>Reference</td>
+<td>类、函数、参数和返回值的精确 API 文档</td>
+<td align="right">★★★★★，开发时查</td>
+</tr>
+<tr>
+<td>Contribute</td>
+<td>如何参与源码和文档贡献</td>
+<td align="right">暂时跳过</td>
+</tr>
+</tbody></table>
+<p>它们可以概括成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">LangChain      = 组装 Agent 的核心框架</span><br><span class="line">Integrations   = 接入各种模型和外部组件</span><br><span class="line">Learn          = 学习完整应用案例</span><br><span class="line">Reference      = 查询精确 API</span><br><span class="line">LangGraph      = 控制复杂工作流</span><br><span class="line">Deep Agents    = 使用预装更多能力的 Agent</span><br></pre></td></tr></table></figure>
+
+<p>官方将 LangChain 定义为可高度配置的 Agent Harness，而 LangGraph 是更底层的状态化编排运行时；Deep Agents 则是在 LangChain 和 LangGraph 上预装更多能力的高级 Harness。<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/overview">LangChain 概览</a>、<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langgraph/overview">LangGraph 概览</a>、<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/deepagents/overview">Deep Agents 概览</a></p>
+<p>你现阶段应主要在这四个顶部栏目间切换：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">LangChain → 学核心概念</span><br><span class="line">Learn → 看完整案例</span><br><span class="line">Integrations → 找模型、Embedding、向量库</span><br><span class="line">Reference → 查函数签名和参数</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="三、左侧导航的分类逻辑"><a href="#三、左侧导航的分类逻辑" class="headerlink" title="三、左侧导航的分类逻辑"></a>三、左侧导航的分类逻辑</h2><p>截图中的左侧内容可以分为三层。</p>
+<h3 id="1-Get-started：环境和入门"><a href="#1-Get-started：环境和入门" class="headerlink" title="1. Get started：环境和入门"></a>1. Get started：环境和入门</h3><table>
+<thead>
+<tr>
+<th>页面</th>
+<th>作用</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Install</td>
+<td>安装包和配置环境</td>
+<td>必看</td>
+</tr>
+<tr>
+<td>Quickstart</td>
+<td>跑通第一个 Agent</td>
+<td>必看</td>
+</tr>
+<tr>
+<td>Changelog</td>
+<td>查看版本变化和兼容性</td>
+<td>遇到版本问题再查</td>
+</tr>
+<tr>
+<td>Philosophy</td>
+<td>理解新版 LangChain 的设计方向</td>
+<td>快速浏览</td>
+</tr>
+</tbody></table>
+<p><code>Changelog</code> 不需要逐页学习。视频代码和官网代码不一致时，再回来检查版本变化。</p>
+<h3 id="2-Core-components：核心组件"><a href="#2-Core-components：核心组件" class="headerlink" title="2. Core components：核心组件"></a>2. Core components：核心组件</h3><p>这是左侧最重要的一组，但不能简单按照侧栏顺序死记。</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>可以理解为</th>
+<th align="right">重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agents</td>
+<td>控制模型反复调用工具的执行循环</td>
+<td align="right">★★★★★</td>
+</tr>
+<tr>
+<td>Models</td>
+<td>Agent 的“大脑”</td>
+<td align="right">★★★★★</td>
+</tr>
+<tr>
+<td>Messages</td>
+<td>模型输入输出及对话上下文的统一格式</td>
+<td align="right">★★★★★</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>Agent 可以执行的函数、API、数据库操作</td>
+<td align="right">★★★★★</td>
+</tr>
+<tr>
+<td>Short-term memory</td>
+<td>同一会话线程中的状态和历史</td>
+<td align="right">★★★★</td>
+</tr>
+<tr>
+<td>Event streaming</td>
+<td>新版结构化事件流接口</td>
+<td align="right">★★★</td>
+</tr>
+<tr>
+<td>Streaming</td>
+<td>Token、步骤、状态的传统流式输出方式</td>
+<td align="right">★★★</td>
+</tr>
+<tr>
+<td>Structured output</td>
+<td>让模型按 Pydantic、字典等固定结构返回</td>
+<td align="right">★★★★</td>
+</tr>
+</tbody></table>
+<p>官方对 Agent 的核心定义非常直接：模型不断决定是否调用工具，直到任务完成；而 Harness 是围绕这个循环的提示词、工具和中间件。<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/agents">Agents 文档</a></p>
+<h3 id="3-Middleware：横切能力"><a href="#3-Middleware：横切能力" class="headerlink" title="3. Middleware：横切能力"></a>3. Middleware：横切能力</h3><p>Middleware 不是新的“大脑”或者“工具”，而是插入 Agent 执行过程的钩子。</p>
+<p>常见用途包括：</p>
+<ul>
+<li>修改系统提示词和上下文</li>
+<li>限制或动态选择工具</li>
+<li>重试和降级</li>
+<li>日志与调试</li>
+<li>敏感信息检测</li>
+<li>限流和安全护栏</li>
+<li>人工审批</li>
+<li>长对话自动摘要</li>
+</ul>
+<p>因此 Middleware 应该最后学。只有先理解 Agent 循环，才知道它拦截和修改的是哪一步。<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/middleware/overview">Middleware 文档</a></p>
+<hr>
+<h2 id="四、核心组件之间的逻辑关系"><a href="#四、核心组件之间的逻辑关系" class="headerlink" title="四、核心组件之间的逻辑关系"></a>四、核心组件之间的逻辑关系</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">用户问题</span><br><span class="line">   │</span><br><span class="line">   ▼</span><br><span class="line">Messages ───────────────┐</span><br><span class="line">                        │</span><br><span class="line">Short-term memory ──────┤</span><br><span class="line">                        ▼</span><br><span class="line">               Agent / Harness</span><br><span class="line">             ┌──────────┴──────────┐</span><br><span class="line">             │                     │</span><br><span class="line">             ▼                     ▼</span><br><span class="line">           Model              Middleware</span><br><span class="line">       判断下一步动作       拦截、修改、保护流程</span><br><span class="line">             │</span><br><span class="line">       ┌─────┴─────┐</span><br><span class="line">       │           │</span><br><span class="line">   直接回答     调用 Tool</span><br><span class="line">                   │</span><br><span class="line">                   ▼</span><br><span class="line">             Tool 返回结果</span><br><span class="line">                   │</span><br><span class="line">                   └──→ 写入 Messages，再次调用 Model</span><br><span class="line"></span><br><span class="line">最终结果 → Structured output</span><br><span class="line">执行过程 → Event streaming / Streaming</span><br></pre></td></tr></table></figure>
+
+<p>可以这样记忆：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">Messages          = 对话语言</span><br><span class="line">Models            = 大脑</span><br><span class="line">Tools             = 手和外部能力</span><br><span class="line">Agent             = 控制循环</span><br><span class="line">Short-term memory = 当前会话记忆</span><br><span class="line">Structured output = 输出合同</span><br><span class="line">Streaming         = 实时观察执行过程</span><br><span class="line">Middleware        = 执行过程中的拦截器</span><br></pre></td></tr></table></figure>
+
+<p>其中：</p>
+<ul>
+<li><code>Models</code>、<code>Messages</code>、<code>Tools</code> 可以脱离 Agent 单独使用。</li>
+<li><code>Agent</code> 把模型、消息和工具组织成循环。</li>
+<li><code>Memory</code> 保存不同轮次之间的状态。</li>
+<li><code>Structured output</code> 约束最终结果的格式。</li>
+<li><code>Streaming</code> 和 <code>Middleware</code> 是横跨整个执行过程的能力。</li>
+</ul>
+<p>新版官网对新应用优先推荐 <code>Event streaming</code>：它提供按消息、状态值、工具调用、子图等拆分的类型化事件流。普通 <code>Streaming</code> 页面仍保留，用于 <code>stream()</code>、<code>astream()</code> 和 <code>stream_mode</code> 等接口。<a target="_blank" rel="noopener" href="https://docs.langchain.com/oss/python/langchain/streaming">Streaming 文档</a></p>
+<hr>
+<h2 id="五、不要完全按照左侧顺序学习"><a href="#五、不要完全按照左侧顺序学习" class="headerlink" title="五、不要完全按照左侧顺序学习"></a>五、不要完全按照左侧顺序学习</h2><p>侧栏把 <code>Agents</code> 放在最前面，是因为新版官网采用“Agent 优先”的产品结构；但从知识依赖看，更合适的是分两遍。</p>
+<p>第一遍，先建立整体印象：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Overview</span><br><span class="line">→ Install</span><br><span class="line">→ Quickstart</span><br><span class="line">→ Agents（只看基本循环）</span><br></pre></td></tr></table></figure>
+
+<p>第二遍，理解组成 Agent 的零件：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">Models</span><br><span class="line">→ Messages</span><br><span class="line">→ Tools</span><br><span class="line">→ Agents（深入 create_agent）</span><br><span class="line">→ Structured output</span><br><span class="line">→ Short-term memory</span><br><span class="line">→ Event streaming</span><br><span class="line">→ Middleware</span><br></pre></td></tr></table></figure>
+
+<p>也就是说：</p>
+<blockquote>
+<p>第一次看 Agent，是为了知道最终要构建什么；学习完模型、消息和工具后，再回来真正理解 Agent。</p>
+</blockquote>
+<hr>
+<h2 id="六、为什么左侧没有明显的-RAG、Embedding、向量数据库"><a href="#六、为什么左侧没有明显的-RAG、Embedding、向量数据库" class="headerlink" title="六、为什么左侧没有明显的 RAG、Embedding、向量数据库"></a>六、为什么左侧没有明显的 RAG、Embedding、向量数据库</h2><p>因为截图中的左侧是“LangChain Agent 核心框架目录”，不是全部 LangChain 知识。</p>
+<p>RAG 相关内容被拆到了不同顶部栏目：</p>
+<table>
+<thead>
+<tr>
+<th>RAG 知识</th>
+<th>去哪里找</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Embedding 模型</td>
+<td>Integrations</td>
+</tr>
+<tr>
+<td>Vector Store</td>
+<td>Integrations</td>
+</tr>
+<tr>
+<td>Document Loader</td>
+<td>Integrations</td>
+</tr>
+<tr>
+<td>Retriever</td>
+<td>LangChain &#x2F; Integrations</td>
+</tr>
+<tr>
+<td>文本切分</td>
+<td>Reference 或相关教程</td>
+</tr>
+<tr>
+<td>完整 RAG 案例</td>
+<td>Learn</td>
+</tr>
+<tr>
+<td>精确类名和参数</td>
+<td>Reference</td>
+</tr>
+<tr>
+<td>复杂、可控的 RAG 工作流</td>
+<td>LangGraph</td>
+</tr>
+</tbody></table>
+<p>所以后续学习 RAG 时，不要只盯着左侧菜单。正确组合是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Learn 看完整流程</span><br><span class="line">    ↓</span><br><span class="line">Integrations 选择具体组件</span><br><span class="line">    ↓</span><br><span class="line">Reference 查询 API</span><br><span class="line">    ↓</span><br><span class="line">LangGraph 解决复杂编排</span><br></pre></td></tr></table></figure>
+
+<p>你当前最应关注的主线就是：</p>
+<blockquote>
+<p><code>Models → Messages → Tools → Agents → Structured output → Memory → Streaming → Middleware</code></p>
+</blockquote>
+<p>这条线理清之后，再进入 RAG 和 LangGraph，会顺畅很多。</p>
+<hr>
+<h2 id="七、LangChain-总体学习路线与计划"><a href="#七、LangChain-总体学习路线与计划" class="headerlink" title="七、LangChain 总体学习路线与计划"></a>七、LangChain 总体学习路线与计划</h2><h3 id="7-1-星级说明"><a href="#7-1-星级说明" class="headerlink" title="7.1 星级说明"></a>7.1 星级说明</h3><table>
+<thead>
+<tr>
+<th>星级</th>
+<th>含义</th>
+<th>学习要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>★★★★★</td>
+<td>核心主线</td>
+<td>必须理解原理、独立写出最小示例，并能排查常见问题</td>
+</tr>
+<tr>
+<td>★★★★☆</td>
+<td>工程重点</td>
+<td>必须会使用，能够结合 Agent 或 RAG 完成小案例</td>
+</tr>
+<tr>
+<td>★★★☆☆</td>
+<td>进阶能力</td>
+<td>理解用途和边界，需要时能够查官方文档实现</td>
+</tr>
+<tr>
+<td>★★☆☆☆</td>
+<td>按需学习</td>
+<td>先知道它解决什么问题，项目需要时再深入</td>
+</tr>
+<tr>
+<td>★☆☆☆☆</td>
+<td>当前可跳过</td>
+<td>暂不投入主要时间，只保留概念印象</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>星级表示对 <strong>LangChain、RAG 和 Agent 后端开发</strong> 的重要程度，不表示官网菜单顺序，也不表示 API 的难度。</p>
+</blockquote>
+<h3 id="7-2-推荐学习顺序与掌握目标"><a href="#7-2-推荐学习顺序与掌握目标" class="headerlink" title="7.2 推荐学习顺序与掌握目标"></a>7.2 推荐学习顺序与掌握目标</h3><table>
+<thead>
+<tr>
+<th align="right">顺序</th>
+<th>学习主题</th>
+<th align="center">重要度</th>
+<th>侧重点</th>
+<th>主要内容</th>
+<th>必须掌握 &#x2F; 阶段验收</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>官网导航与环境</td>
+<td align="center">★★★☆☆</td>
+<td>建立正确的查资料方式</td>
+<td><code>LangChain</code>、<code>Learn</code>、<code>Integrations</code>、<code>Reference</code> 的分工；安装、环境变量、依赖版本</td>
+<td>能根据问题判断去哪个栏目；能创建隔离环境并安全读取配置，不泄露密钥</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>Models</td>
+<td align="center">★★★★★</td>
+<td>掌握统一模型接口</td>
+<td>模型初始化、<code>invoke</code>、<code>stream</code>、<code>batch</code>、同步与异步、常用参数、Provider 差异</td>
+<td>能独立调用一个聊天模型；能识别“模型名、Provider、LangChain 封装”三者的区别</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>Messages</td>
+<td align="center">★★★★★</td>
+<td>理解模型上下文的数据结构</td>
+<td>System、Human、AI、Tool 消息，消息列表、内容块、消息元数据</td>
+<td>能构造多轮消息；能解释模型输入、AI 回复、工具调用结果分别属于什么消息</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>Prompt 与 Runnable</td>
+<td align="center">★★★★★</td>
+<td>理解组件如何组合</td>
+<td>Prompt Template、Messages Placeholder、Runnable、<code>invoke</code>、管道组合与输入输出类型</td>
+<td>能把模板、模型和输出处理组成最小调用链；能沿调用链定位输入类型错误</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>Structured Output</td>
+<td align="center">★★★★☆</td>
+<td>让模型输出稳定可用的数据</td>
+<td>Schema、Pydantic、字段说明、校验失败、模型原生结构化输出与工具调用式输出</td>
+<td>能让模型返回可校验对象；能处理字段缺失、类型不符和解析失败</td>
+</tr>
+<tr>
+<td align="right">5</td>
+<td>Tools</td>
+<td align="center">★★★★★</td>
+<td>为模型提供外部行动能力</td>
+<td><code>@tool</code>、函数签名、参数 Schema、Docstring、工具调用请求与工具结果</td>
+<td>能定义一个参数清晰的工具；能解释“模型选择工具”和“程序执行工具”的边界</td>
+</tr>
+<tr>
+<td align="right">6</td>
+<td>Agents</td>
+<td align="center">★★★★★</td>
+<td>掌握 Agent Loop</td>
+<td><code>create_agent</code>、Model + Harness、系统提示词、工具循环、Agent State、终止条件</td>
+<td>能独立创建一个至少包含两个工具的 Agent；能读懂 Model → Tool → Model → Final Answer 的完整消息链</td>
+</tr>
+<tr>
+<td align="right">7</td>
+<td>Short-term Memory</td>
+<td align="center">★★★★☆</td>
+<td>保存同一会话的状态</td>
+<td>Checkpointer、<code>thread_id</code>、多轮对话、线程隔离、状态恢复</td>
+<td>能让同一线程记住上下文；能证明两个不同 <code>thread_id</code> 的状态不会混淆</td>
+</tr>
+<tr>
+<td align="right">8</td>
+<td>Event Streaming &#x2F; Streaming</td>
+<td align="center">★★★★☆</td>
+<td>实时观察 Agent 执行过程</td>
+<td>Token、Agent 步骤、Tool Call、状态更新；<code>stream</code>、<code>astream</code>、类型化事件流</td>
+<td>能在终端分别输出模型文本和工具执行事件；知道新项目为何优先关注 Event Streaming</td>
+</tr>
+<tr>
+<td align="right">9</td>
+<td>Middleware</td>
+<td align="center">★★★★☆</td>
+<td>在不改主循环的情况下扩展 Agent</td>
+<td>模型前后、工具前后钩子；日志、重试、摘要、限流、Guardrail、人工审批</td>
+<td>能说明 Middleware 插入 Agent Loop 的位置；至少实践一个内置中间件或简单自定义钩子</td>
+</tr>
+<tr>
+<td align="right">10</td>
+<td>RAG</td>
+<td align="center">★★★★★</td>
+<td>打通“离线索引 + 在线检索生成”</td>
+<td>Loader、Splitter、Embedding、Vector Store、Retriever、Prompt、带来源回答</td>
+<td>能完成最小 RAG；能解释切分、召回数量、相似度和上下文质量如何影响答案</td>
+</tr>
+<tr>
+<td align="right">11</td>
+<td>Tracing、Evaluation 与测试</td>
+<td align="center">★★★★☆</td>
+<td>让应用可观察、可比较、可回归</td>
+<td>Trace、输入输出记录、延迟、Token、数据集、评估器、Fake Model、单元测试</td>
+<td>能定位一次 Agent&#x2F;RAG 调用失败在哪一步；能为核心链路设计至少一个离线测试</td>
+</tr>
+<tr>
+<td align="right">12</td>
+<td>LangGraph</td>
+<td align="center">★★★★☆</td>
+<td>构建复杂、可控、可恢复的工作流</td>
+<td>State、Node、Edge、条件路由、循环、Checkpoint、Interrupt、Human-in-the-loop</td>
+<td>能把一个普通 Agent 放进图；能实现一个带条件分支和状态持久化的小工作流</td>
+</tr>
+<tr>
+<td align="right">13</td>
+<td>服务化与生产工程</td>
+<td align="center">★★★★☆</td>
+<td>从 Demo 走向后端服务</td>
+<td>FastAPI、配置管理、超时、重试、并发、日志、权限、成本、安全与部署</td>
+<td>能把 Agent 或 RAG 暴露为接口；不在代码中硬编码密钥；能说明主要失败模式和降级策略</td>
+</tr>
+</tbody></table>
+<h3 id="7-3-分阶段学习计划"><a href="#7-3-分阶段学习计划" class="headerlink" title="7.3 分阶段学习计划"></a>7.3 分阶段学习计划</h3><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>建议周期</th>
+<th>学习范围</th>
+<th>本阶段重点</th>
+<th>阶段成果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一阶段：模型调用基础</td>
+<td>第 1 周</td>
+<td>顺序 0～3</td>
+<td>Models、Messages、Prompt、Runnable</td>
+<td>一个支持系统提示词、多轮消息和流式输出的命令行聊天 Demo</td>
+</tr>
+<tr>
+<td>第二阶段：可靠输出与工具</td>
+<td>第 2 周</td>
+<td>顺序 4～5</td>
+<td>Structured Output、Tools</td>
+<td>一个能够调用本地工具，并返回 Pydantic 结构结果的小程序</td>
+</tr>
+<tr>
+<td>第三阶段：Agent 主线</td>
+<td>第 3 周</td>
+<td>顺序 6～9</td>
+<td>Agent Loop、短期记忆、事件流、中间件</td>
+<td>一个支持多工具、多轮会话、执行过程输出和基础错误处理的 Agent</td>
+</tr>
+<tr>
+<td>第四阶段：RAG 主线</td>
+<td>第 4 周</td>
+<td>顺序 10</td>
+<td>文档加载、切分、Embedding、检索、生成</td>
+<td>一个基于本地 Markdown&#x2F;PDF 的最小 RAG，并展示命中文档和来源</td>
+</tr>
+<tr>
+<td>第五阶段：质量与调试</td>
+<td>第 5 周</td>
+<td>顺序 11</td>
+<td>Trace、评估、测试、失败分析</td>
+<td>一组固定问题及期望结果；能够比较不同检索参数或 Prompt 的效果</td>
+</tr>
+<tr>
+<td>第六阶段：复杂编排与后端</td>
+<td>第 6 周及以后</td>
+<td>顺序 12～13</td>
+<td>LangGraph、持久化、人工审批、API 服务化</td>
+<td>一个包含 RAG、工具调用、条件路由、会话状态和后端接口的综合项目</td>
+</tr>
+</tbody></table>
+<p>周期不是硬性要求。如果视频课程顺序不同，可以跟随视频写代码，但知识总结和复习仍按上表的依赖关系归档。</p>
+<h3 id="7-4-每个主题的固定学习闭环"><a href="#7-4-每个主题的固定学习闭环" class="headerlink" title="7.4 每个主题的固定学习闭环"></a>7.4 每个主题的固定学习闭环</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">先看 LangChain 概念页</span><br><span class="line">        ↓</span><br><span class="line">运行官方最小示例</span><br><span class="line">        ↓</span><br><span class="line">通过 Integrations 选择实际 Provider / 组件</span><br><span class="line">        ↓</span><br><span class="line">用 Reference 核对类、参数和返回类型</span><br><span class="line">        ↓</span><br><span class="line">改写一个自己的最小案例</span><br><span class="line">        ↓</span><br><span class="line">记录输入、输出、Trace 与失败原因</span><br><span class="line">        ↓</span><br><span class="line">脱离文档重新实现并完成掌握检查</span><br></pre></td></tr></table></figure>
+
+<p>每个主题只有同时达到下面四项，才标记为“已掌握”而不是“已看过”：</p>
+<ul>
+<li><input disabled="" type="checkbox"> 能用自己的话解释它解决的问题及所在调用链位置；</li>
+<li><input disabled="" type="checkbox"> 能独立写出最小运行示例，而不是只复制视频代码；</li>
+<li><input disabled="" type="checkbox"> 能查看输入、输出和关键中间状态，并定位至少一种常见错误；</li>
+<li><input disabled="" type="checkbox"> 能说明它的边界、代价，以及什么情况下不应该使用。</li>
+</ul>
+<h3 id="7-5-当前阶段的优先级"><a href="#7-5-当前阶段的优先级" class="headerlink" title="7.5 当前阶段的优先级"></a>7.5 当前阶段的优先级</h3><p>当前不建议同时展开所有栏目。优先完成下面这条主线：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">Models</span><br><span class="line">  → Messages</span><br><span class="line">  → Prompt / Runnable</span><br><span class="line">  → Structured Output</span><br><span class="line">  → Tools</span><br><span class="line">  → Agents</span><br><span class="line">  → Short-term Memory</span><br><span class="line">  → Event Streaming</span><br><span class="line">  → Middleware</span><br><span class="line">  → RAG</span><br><span class="line">  → LangGraph</span><br></pre></td></tr></table></figure>
+
+<p>学习过程中的资料使用原则：</p>
+<table>
+<thead>
+<tr>
+<th>遇到的问题</th>
+<th>优先查看的位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不理解某个核心概念</td>
+<td><code>LangChain</code> 左侧概念页</td>
+</tr>
+<tr>
+<td>想看完整 Agent 或 RAG 案例</td>
+<td><code>Learn</code></td>
+</tr>
+<tr>
+<td>需要选择模型、Embedding、向量库或 Loader</td>
+<td><code>Integrations</code></td>
+</tr>
+<tr>
+<td>不确定导入路径、参数、返回类型</td>
+<td><code>Reference</code></td>
+</tr>
+<tr>
+<td>普通 Agent Loop 无法表达复杂分支和状态流转</td>
+<td><code>LangGraph</code></td>
+</tr>
+<tr>
+<td>需要文件系统、子 Agent、上下文压缩等预装能力</td>
+<td><code>Deep Agents</code></td>
+</tr>
+</tbody></table>
+<p>在完成 <code>Models → Tools → Agents</code> 之前，<code>Managed Deep Agents</code>、<code>OpenWiki</code> 和生产部署只需要知道用途，不作为当前学习重点。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://youcyt.ltd">cyt</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://youcyt.ltd/post/agent/langchain/01-%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF.html">https://youcyt.ltd/post/agent/langchain/01-学习路线.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://youcyt.ltd" target="_blank">cyt的笔记屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">学习笔记</a><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/LangChain/">LangChain</a></div><div class="post-share"><div class="social-share" data-image="/img/other/avatar.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/post/agent/langchain/03-Agent%E6%99%BA%E8%83%BD%E4%BD%93.html" title="Agent 智能体：基础与 ReAct"><img class="cover" src="/img/notes/langchain-notes-03/local/bda5beb0697b-image-20260924103247086.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Agent 智能体：基础与 ReAct</div></div><div class="info-2"><div class="info-item-1">基础简介 ReAct  middleware中间件 项目介绍 代码 </div></div></div></a><a class="pagination-related" href="/post/agent/langchain/00-LangChain%E6%80%BB%E4%BD%93%E6%A1%86%E6%9E%B6.html" title="LangChain 总体框架"><img class="cover" src="/img/notes/langchain-notes-00/local/e6540eb8292e-00_LangChain%E6%A0%B8%E5%BF%83%E6%A1%86%E6%9E%B6.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">LangChain 总体框架</div></div><div class="info-2"><div class="info-item-1">LangChain 总体框架 创建时间：2026-09-21 18:53:25 +08:00更新时间：2026-09-21 18:53:25 +08:00来源：LangChain 官方 Python 文档、官方 Python API Reference、本地学习代码；核对日期 2026-09-21状态：已总结；代码示例与真实模型调用状态见各专题笔记  1. 本篇解决什么问题这篇笔记先建立 LangChain 的全局地图，回答四个问题：  LangChain 到底是什么，它与模型 API、LangGraph、LangSmith 有什么区别？ Models、Messages、Prompt、Runnable、Tools、RAG、Agent、Memory 之间是什么包含和协作关系？ 一次普通模型调用、一次 RAG 问答和一次 Agent 执行分别经过哪些组件？ 后续详细学习应该按什么顺序展开？  本篇只建立总体框架，不替代后续专题笔记。 2. 学习网站推荐   优先级 网站 定位 使用建议    1 LangChain Python 官方文档 当前概念、教程和推荐用法 学习主入口；所有可...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/post/agent/langchain/00-LangChain%E6%80%BB%E4%BD%93%E6%A1%86%E6%9E%B6.html" title="LangChain 总体框架"><img class="cover" src="/img/notes/langchain-notes-00/local/e6540eb8292e-00_LangChain%E6%A0%B8%E5%BF%83%E6%A1%86%E6%9E%B6.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-21</div><div class="info-item-2">LangChain 总体框架</div></div><div class="info-2"><div class="info-item-1">LangChain 总体框架 创建时间：2026-09-21 18:53:25 +08:00更新时间：2026-09-21 18:53:25 +08:00来源：LangChain 官方 Python 文档、官方 Python API Reference、本地学习代码；核对日期 2026-09-21状态：已总结；代码示例与真实模型调用状态见各专题笔记  1. 本篇解决什么问题这篇笔记先建立 LangChain 的全局地图，回答四个问题：  LangChain 到底是什么，它与模型 API、LangGraph、LangSmith 有什么区别？ Models、Messages、Prompt、Runnable、Tools、RAG、Agent、Memory 之间是什么包含和协作关系？ 一次普通模型调用、一次 RAG 问答和一次 Agent 执行分别经过哪些组件？ 后续详细学习应该按什么顺序展开？  本篇只建立总体框架，不替代后续专题笔记。 2. 学习网站推荐   优先级 网站 定位 使用建议    1 LangChain Python 官方文档 当前概念、教程和推荐用法 学习主入口；所有可...</div></div></div></a><a class="pagination-related" href="/post/agent/langchain/03-Agent%E6%99%BA%E8%83%BD%E4%BD%93.html" title="Agent 智能体：基础与 ReAct"><img class="cover" src="/img/notes/langchain-notes-03/local/bda5beb0697b-image-20260924103247086.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-09</div><div class="info-item-2">Agent 智能体：基础与 ReAct</div></div><div class="info-2"><div class="info-item-1">基础简介 ReAct  middleware中间件 项目介绍 代码 </div></div></div></a><a class="pagination-related" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-05</div><div class="info-item-2">LangChain、RAG 与 LangGraph：飞书课程笔记入口</div></div><div class="info-2"><div class="info-item-1">完整课程笔记与配图请前往飞书阅读： LangChain、RAG 与 LangGraph 课程笔记 </div></div></div></a><a class="pagination-related" href="/post/agent/langchain/02-RAG%E5%BC%80%E5%8F%91.html" title="RAG 开发：检索增强生成与知识库实践"><img class="cover" src="/img/notes/langchain-notes-02/local/7b750b74eab6-image-20260921171406630.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-09</div><div class="info-item-2">RAG 开发：检索增强生成与知识库实践</div></div><div class="info-2"><div class="info-item-1"> 创建时间：2026-09-21 17:14:06 +08:00更新时间：2026-09-22 18:20:00 +08:00来源：视频截图 assets/、本次学习问答、LangChain 官方 Python 文档、LangChain API Reference、百炼 Embedding 文档状态：已总结（代码示例均未运行；涉及模型调用会产生外部 API 请求）  介绍LLM的问题 理解总结：为什么需要 RAGLLM 的知识来自训练数据，存在知识截止、私有资料不可见、回答难以追溯来源，以及可能幻觉等问题。RAG（Retrieval-Augmented Generation，检索增强生成）不直接依赖模型“记住”所有事实，而是在回答前从外部知识库检索相关内容，把命中的文本作为上下文交给模型。 它解决的是“回答时补充可靠、可更新的上下文”，不是训练或微调模型。检索不到正确资料、文档切分不合理、Embedding 不适配领域时，RAG 仍可能回答错误。 工作流程图 两个阶段12345离线建库（相对低频）原始文档 → 清洗 / 切块 → 文档向量化 → 写入向量数据库在线问答（每次提问）...</div></div></div></a><a class="pagination-related" href="/post/%E7%AE%97%E6%B3%95/STL%E5%B8%B8%E8%A7%81api.html" title="STL常见api"><img class="cover" src="/img/cover/f.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-08-16</div><div class="info-item-2">STL常见api</div></div><div class="info-2"><div class="info-item-1">https://oi-wiki.org/lang/csl/algorithm/最大值 max_element 和 最小值 min_element数组用法1234567891011121314151617181920#include &lt;iostream&gt;#include &lt;algorithm&gt;using namespace std;struct Ballons&#123;	int cnt;	string s;&#125;;int main() &#123;    int a[] = &#123;3, 6, 8, 2&#125;;    int len = sizeof(a) / sizeof(int);    //*为获取地址内存空间的元素    cout &lt;&lt; *max_element(a, a + len) &lt;&lt; endl;//8//输出最大元素    cout &lt;&lt; max_element(a, a + len) &lt;&lt; endl;//输出的为最大值的地址值	cout &lt;&lt; max_elemen...</div></div></div></a><a class="pagination-related" href="/post/%E7%AE%97%E6%B3%95/%E6%90%9C%E7%B4%A2%E5%92%8C%E5%9B%BE%E8%AE%BA.html" title="搜索和图论"><img class="cover" src="/img/cover/3.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-08-17</div><div class="info-item-2">搜索和图论</div></div><div class="info-2"><div class="info-item-1">dfs 列出 1-n 的全排列  该数有 0,1,2…n 层 第 n 层是排列的第 n 个数 0 不算 从 0 开始深搜 u &#x3D; n 时打印 st[N] 用于判断第 i 个数是否用过 i 为 st 索引 注意恢复现场 回溯后都一样  123456789101112131415161718192021222324252627282930313233343536#include &lt;bits/stdc++.h&gt;using namespace std;const int N = 10;int n;int path[N];bool st[N];void dfs(int u)&#123;    if (u == n)    &#123;        for (int i = 0; i &lt; n; i++) cout &lt;&lt; path[i] &lt;&lt;&#x27; &#x27;;        puts(&quot;&quot;);        return;    &#125;    // 枚举1-n 没有被用过进入    for (int i ...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">cyt</div><div class="author-info-description">归途也还可爱</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/yigeyouzia" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://blog.csdn.net/c_cjwkwjsnsj" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=1793402316&amp;website=www.oicqzone.com" target="_blank" title="QQ"><i class="fab fa-qq"></i></a><a class="social-icon" href="mailto:1793402316@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#LangChain-%E5%AE%98%E6%96%B9%E6%96%87%E6%A1%A3%E5%AF%BC%E8%88%AA%E4%B8%8E%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF"><span class="toc-number">1.</span> <span class="toc-text">LangChain 官方文档导航与学习路线</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E6%95%B4%E4%B8%AA%E9%A1%B5%E9%9D%A2%E7%9A%84%E4%B8%89%E5%B1%82%E5%AF%BC%E8%88%AA"><span class="toc-number">1.1.</span> <span class="toc-text">一、整个页面的三层导航</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E9%A1%B6%E9%83%A8%E5%AF%BC%E8%88%AA%E5%BA%94%E8%AF%A5%E6%80%8E%E4%B9%88%E7%9C%8B"><span class="toc-number">1.2.</span> <span class="toc-text">二、顶部导航应该怎么看</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%B7%A6%E4%BE%A7%E5%AF%BC%E8%88%AA%E7%9A%84%E5%88%86%E7%B1%BB%E9%80%BB%E8%BE%91"><span class="toc-number">1.3.</span> <span class="toc-text">三、左侧导航的分类逻辑</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-Get-started%EF%BC%9A%E7%8E%AF%E5%A2%83%E5%92%8C%E5%85%A5%E9%97%A8"><span class="toc-number">1.3.1.</span> <span class="toc-text">1. Get started：环境和入门</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-Core-components%EF%BC%9A%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6"><span class="toc-number">1.3.2.</span> <span class="toc-text">2. Core components：核心组件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-Middleware%EF%BC%9A%E6%A8%AA%E5%88%87%E8%83%BD%E5%8A%9B"><span class="toc-number">1.3.3.</span> <span class="toc-text">3. Middleware：横切能力</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6%E4%B9%8B%E9%97%B4%E7%9A%84%E9%80%BB%E8%BE%91%E5%85%B3%E7%B3%BB"><span class="toc-number">1.4.</span> <span class="toc-text">四、核心组件之间的逻辑关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E4%B8%8D%E8%A6%81%E5%AE%8C%E5%85%A8%E6%8C%89%E7%85%A7%E5%B7%A6%E4%BE%A7%E9%A1%BA%E5%BA%8F%E5%AD%A6%E4%B9%A0"><span class="toc-number">1.5.</span> <span class="toc-text">五、不要完全按照左侧顺序学习</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E5%B7%A6%E4%BE%A7%E6%B2%A1%E6%9C%89%E6%98%8E%E6%98%BE%E7%9A%84-RAG%E3%80%81Embedding%E3%80%81%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93"><span class="toc-number">1.6.</span> <span class="toc-text">六、为什么左侧没有明显的 RAG、Embedding、向量数据库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81LangChain-%E6%80%BB%E4%BD%93%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF%E4%B8%8E%E8%AE%A1%E5%88%92"><span class="toc-number">1.7.</span> <span class="toc-text">七、LangChain 总体学习路线与计划</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E6%98%9F%E7%BA%A7%E8%AF%B4%E6%98%8E"><span class="toc-number">1.7.1.</span> <span class="toc-text">7.1 星级说明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E6%8E%A8%E8%8D%90%E5%AD%A6%E4%B9%A0%E9%A1%BA%E5%BA%8F%E4%B8%8E%E6%8E%8C%E6%8F%A1%E7%9B%AE%E6%A0%87"><span class="toc-number">1.7.2.</span> <span class="toc-text">7.2 推荐学习顺序与掌握目标</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E5%88%86%E9%98%B6%E6%AE%B5%E5%AD%A6%E4%B9%A0%E8%AE%A1%E5%88%92"><span class="toc-number">1.7.3.</span> <span class="toc-text">7.3 分阶段学习计划</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-4-%E6%AF%8F%E4%B8%AA%E4%B8%BB%E9%A2%98%E7%9A%84%E5%9B%BA%E5%AE%9A%E5%AD%A6%E4%B9%A0%E9%97%AD%E7%8E%AF"><span class="toc-number">1.7.4.</span> <span class="toc-text">7.4 每个主题的固定学习闭环</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-5-%E5%BD%93%E5%89%8D%E9%98%B6%E6%AE%B5%E7%9A%84%E4%BC%98%E5%85%88%E7%BA%A7"><span class="toc-number">1.7.5.</span> <span class="toc-text">7.5 当前阶段的优先级</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口">LangChain、RAG 与 LangGraph：飞书课程笔记入口</a><time datetime="2026-12-05T09:27:04.000Z" title="发表于 2026-12-05 17:27:04">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Agent 循环与工具调用"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用">Agent 循环与工具调用</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="上下文压缩与长期记忆"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆">上下文压缩与长期记忆</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="权限控制与生命周期 Hooks"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks">权限控制与生命周期 Hooks</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计划、子 Agent 与技能加载"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载">计划、子 Agent 与技能加载</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By cyt</span></div><div class="footer_custom_text"><img src="https://haiyong.site/img/icp.png"><a href="https://beian.miit.gov.cn/#/Integrated/index"  style="color:white" target="_blank">蜀ICP备2023010926号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><div class="js-pjax"><script>(() => {
+  const abcjsInit = () => {
+    const abcjsFn = () => {
+      setTimeout(() => {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.children.length > 0) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.innerHTML, options)
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("https://cdn.jsdelivr.net/npm/abcjs/dist/abcjs-basic-min.min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script></div><canvas class="fireworks" mobile="true"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>工作流恢复与目标闭环 | cyt的笔记屋</title><meta name="author" content="cyt"><meta name="copyright" content="cyt"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="工作流恢复与目标闭环学习笔记。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="工作流恢复与目标闭环">
+<meta property="og:url" content="https://youcyt.ltd/post/agent/learnclaude-code/08-%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%97%AD%E7%8E%AF.html">
+<meta property="og:site_name" content="cyt的笔记屋">
+<meta property="og:description" content="工作流恢复与目标闭环学习笔记。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://youcyt.ltd/img/notes/learnclaude-08/local/d05fe229b185-s16-workflow-runtime-flow.png">
+<meta property="article:published_time" content="2026-10-12T07:56:13.000Z">
+<meta property="article:modified_time" content="2026-12-05T09:24:12.300Z">
+<meta property="article:author" content="cyt">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="工作流恢复">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://youcyt.ltd/img/notes/learnclaude-08/local/d05fe229b185-s16-workflow-runtime-flow.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "工作流恢复与目标闭环",
+  "url": "https://youcyt.ltd/post/agent/learnclaude-code/08-%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%97%AD%E7%8E%AF.html",
+  "image": "https://youcyt.ltd/img/notes/learnclaude-08/local/d05fe229b185-s16-workflow-runtime-flow.png",
+  "datePublished": "2026-10-12T07:56:13.000Z",
+  "dateModified": "2026-12-05T09:24:12.300Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "cyt",
+      "url": "https://youcyt.ltd"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://youcyt.ltd/post/agent/learnclaude-code/08-%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%97%AD%E7%8E%AF.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '工作流恢复与目标闭环',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/background.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/agent-categories.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg" style="background-image: url(/img/bg/gongga.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/notes/learnclaude-08/local/d05fe229b185-s16-workflow-runtime-flow.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">cyt的笔记屋</span></a><a class="nav-page-title" href="/"><span class="site-name">工作流恢复与目标闭环</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">工作流恢复与目标闭环</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T09:24:12.300Z" title="更新于 2026-12-05 17:24:12">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/">agent</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/learnclaude-code/">learnclaude-code</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">4.7k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>15分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="工作流恢复与目标闭环"><a href="#工作流恢复与目标闭环" class="headerlink" title="工作流恢复与目标闭环"></a>工作流恢复与目标闭环</h1><blockquote>
+<p>创建时间：2026-10-12 15:50:55 +08:00<br>更新时间：2026-11-02 20:21:05 +08:00<br>状态：s16 学习中，源码行尾注释、编排主流程与 agent 缓存续跑图已补；s17 待读<br>实践状态：未运行<br>学习优先级：第二轮重点；第一轮做核心实验<br>说明：s16 宿主接入、脚本编排、步骤校验与缓存续跑已静态整理；尚无本分类课程运行证据</p>
+</blockquote>
+<h2 id="1-本分类目标与来源"><a href="#1-本分类目标与来源" class="headerlink" title="1. 本分类目标与来源"></a>1. 本分类目标与来源</h2><p>目标：脚本编排、结构化输出、快照、journal 与续跑；回合停止、目标判断、继续执行与上限。</p>
+<ul>
+<li>总入口：<a href="./README.md">学习计划</a>；协作规则：<a href="./AGENTS.md">AGENTS.md</a>。</li>
+<li>本地基线：<code>ce8f9f1</code>；实际学习时重新记录 HEAD，定位符号后再解释调用关系。</li>
+<li>本轮核对：2026-11-02，本地 HEAD <code>02bc90d59c29702e373724f35fe5ff1e117f1401</code>；依据 s16&#x2F;code.py、中文 README 及 s15 的工具分发 &#x2F; 主循环，静态核对宿主接入与新增运行时。</li>
+<li>网页辅助：<a target="_blank" rel="noopener" href="https://learn.shareai.run/zh/s01/">教程入口</a>，按主题查找对应页，记录实际页面 URL 与日期；不照搬网页版编号。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>本地章节</th>
+<th>阅读材料</th>
+<th>实现入口</th>
+<th>待追踪符号</th>
+<th>阅读 &#x2F; 实践</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s16 Workflow Runtime</td>
+<td><a href="../s16_workflow_runtime/README.zh.md">中文 README</a></td>
+<td><a href="../s16_workflow_runtime/code.py">code.py</a></td>
+<td><code>WorkflowJournal / ExecutionState / WorkflowTool</code></td>
+<td>学习中：注释、编排与续跑图已补 &#x2F; 未运行</td>
+</tr>
+<tr>
+<td>s17 Goal Loop</td>
+<td><a href="../s17_goal_loop/README.zh.md">中文 README</a></td>
+<td><a href="../s17_goal_loop/code.py">code.py</a></td>
+<td><code>GoalController / PromptGoalEvaluator / AgentSession</code></td>
+<td>待读 &#x2F; 未运行</td>
+</tr>
+</tbody></table>
+<p>s16 的工具接入、编排原语、journal 与续跑入口已静态核对；s17 符号仍是待读入口，不能据此宣称目标闭环已经验证。</p>
+<h2 id="2-逐章学习区"><a href="#2-逐章学习区" class="headerlink" title="2. 逐章学习区"></a>2. 逐章学习区</h2><h3 id="s16-Workflow-Runtime"><a href="#s16-Workflow-Runtime" class="headerlink" title="s16 Workflow Runtime"></a>s16 Workflow Runtime</h3><h4 id="2-1-1-★★★★★-先读新增代码：宿主工具层背后的-workflow-运行时"><a href="#2-1-1-★★★★★-先读新增代码：宿主工具层背后的-workflow-运行时" class="headerlink" title="2.1.1 ★★★★★ 先读新增代码：宿主工具层背后的 workflow 运行时"></a>2.1.1 ★★★★★ 先读新增代码：宿主工具层背后的 workflow 运行时</h4><p>按用户要求先给 s16 源码补中文注释，沿用“核心与复杂语句尽量在同一行末尾解释”的偏好；保留全部执行逻辑。S16 在默认交互路径延迟加载 s15，再包装其 assemble_tool_pool 加入 Workflow；主模型循环仍由宿主提供，不把整个系统改写为固定脚本。</p>
+<table>
+<thead>
+<tr>
+<th>阅读顺序</th>
+<th>源码入口</th>
+<th>核心注释内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 工具接入与可信 registry</td>
+<td>install_workflow_tool → run_workflow_sync → run_workflow</td>
+<td>保留宿主工具池；模型只选名称 &#x2F; args &#x2F; resume ID；元数据与函数取自宿主 WORKFLOWS</td>
+</tr>
+<tr>
+<td>2. 运行身份与互斥</td>
+<td>reserve_run_id &#x2F; validate_meta &#x2F; workflow_run_lock</td>
+<td>排他预留新快照身份；进程内 Lock + POSIX flock 协调整次运行，避免并发续跑同一 runId</td>
+</tr>
+<tr>
+<td>3. 生命周期与产物</td>
+<td>WorkflowTool.call &#x2F; _call_locked &#x2F; LocalWorkflowTask</td>
+<td>新运行或恢复验证 → running 快照 → await 脚本 → completed &#x2F; failed → 最终输出与快照</td>
+</tr>
+<tr>
+<td>4. 编排原语</td>
+<td>ExecutionState.agent &#x2F; parallel &#x2F; pipeline &#x2F; workflow</td>
+<td>缓存、请求、校验与记账；并发等齐与逐 item 流水；一层子 workflow 共享资源</td>
+</tr>
+<tr>
+<td>5. 结果结构与 runner</td>
+<td>SimpleJsonSchema &#x2F; RunnerOutput &#x2F; MockAgentRunner &#x2F; AnthropicAgentRunner</td>
+<td>最小递归校验、结构不符重试一次、Mock 与真实 API 区别；子步骤没有文件 &#x2F; Shell 工具循环</td>
+</tr>
+<tr>
+<td>6. journal 与恢复</td>
+<td>WorkflowJournal.key &#x2F; cached &#x2F; record</td>
+<td>按 kind &#x2F; label &#x2F; prompt &#x2F; schema 生成稳定 key；验证 JSONL；缓存命中跳过实际请求</td>
+</tr>
+<tr>
+<td>7. 示例与入口</td>
+<td>sample_workflow &#x2F; run_demo &#x2F; run_cli</td>
+<td>四维 audit → 每 finding 验证 → 汇总排序；demo &#x2F; resume 用 Mock，默认 CLI 使用真实宿主 API</td>
+</tr>
+</tbody></table>
+<p>建议从文件末尾入口分支读起，再沿安装与调用主线到 WorkflowTool，最后看 agent &#x2F; pipeline 与 journal。全部 56 个同步 &#x2F; 异步函数已有同行作用说明；复杂推导式、lambda 默认参数、gather、to_thread、信号量、锁与文件替换均已补行尾注释。</p>
+<p>注释按实际源码补充以下边界，暂不把它们写成已运行的实验结论：</p>
+<ul>
+<li>async_launched 是本地启动事件名称；run_workflow_sync 用 asyncio.run 等待整个运行结束才返回。LocalWorkflowTask.event 目前打印事件，未投递到 s15 的异步通知队列。</li>
+<li>parallel 用 gather 等一组结果；pipeline 的不同 item 独立推进，没有跨 item 的阶段屏障，但整个 pipeline 仍在全部 item 完成后返回。phase 只是显示分组，不控制依赖。</li>
+<li>agent 先检查调用次数 &#x2F; 预算，再查缓存；缓存命中也占调用次数，usage.agents 则不增加。首次 runner 请求由信号量限制，结构重试在该信号量之外。</li>
+<li>schema 是最小教学验证器，不支持完整 JSON Schema；integer 分支当前也接受 float。结构合法与模型说 isReal 不能替代真实测试；Mock 的 reproduced 文字不表示已经复现。</li>
+<li>预算在请求结束后尝试记账，不是提前预留；失败请求 &#x2F; 最终不合法结果不一定完整反映在 usage。resume 重建本次预算与用量，不恢复历史累计花费。</li>
+<li>resume 重新执行脚本，复用命中的 agent 结果，不恢复 Python 栈。显式 args 须与原快照相同；key 不包含模型 &#x2F; 脚本版本。journal flush 不是 fsync，也不保证外部写入幂等。</li>
+<li>默认 workflow 权限函数没有传入 deny 配置；可信 Python 脚本不是安全沙箱。run 锁与单文件 replace 也不等于多文件事务或统一取消 &#x2F; 清理保证。</li>
+</ul>
+<p>课程 README 的三种入口已核对：默认命令为真实交互，demo 为固定示例，resume 读取最近一次 runId。<strong>本轮均未执行</strong>，未创建实际 .runtime 文件或调用模型；阅读保持学习中，实践保持未运行。流程图与对象关系见下文，自测与实验后续按学习进展补充。</p>
+<h4 id="2-1-2-★★★★★-编排主流程图：一次-Workflow-工具调用怎样跑完整套脚本"><a href="#2-1-2-★★★★★-编排主流程图：一次-Workflow-工具调用怎样跑完整套脚本" class="headerlink" title="2.1.2 ★★★★★ 编排主流程图：一次 Workflow 工具调用怎样跑完整套脚本"></a>2.1.2 ★★★★★ 编排主流程图：一次 Workflow 工具调用怎样跑完整套脚本</h4><p><img src="/img/notes/learnclaude-08/local/d05fe229b185-s16-workflow-runtime-flow.png" alt="s16 Workflow 工具接入、新运行与续跑分支、四维并行审查、汇总落盘与返回主模型的详细流程"></p>
+<p><a href="./images/s16-workflow-runtime-flow.png">PNG 原图，建议放大阅读</a> · <a href="./images/s16-workflow-runtime-flow.py">绘图脚本（同时生成两张图）</a>。主图 3600×3900，按本地 HEAD <code>02bc90d</code> 的源码静态绘制；只运行绘图程序，不是课程执行日志。</p>
+<p><strong>Workflow 把已知、可重复的步骤写成宿主程序，模型处理每个具体步骤。</strong> 本章的代码审查示例预先规定“分维度审计 → 验证发现 → 汇总排序”，不必让主模型每次临时安排所有中间步骤。适用于代码审查、批量文档处理等步骤明确的任务；这是应用层面的理解，本课程实际提供的保存脚本只有 review-changes。</p>
+<p>按图从上向下读四段：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>核心入口</th>
+<th>本地源码行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>工具接入</td>
+<td>run_cli → install_workflow_tool</td>
+<td>加载 s15，包装 assemble_tool_pool，追加 Workflow 定义与 run_workflow_sync；其他宿主工具仍可用</td>
+</tr>
+<tr>
+<td>选择可信脚本</td>
+<td>run_workflow → WORKFLOWS[name]</td>
+<td>模型只提供 name、args 和可选 resume ID；宿主查到 meta &#x2F; script_fn，校验参数后交给运行时</td>
+</tr>
+<tr>
+<td>身份与恢复</td>
+<td>WorkflowTool.call → workflow_run_lock → _call_locked</td>
+<td>新运行排他预留 ID；续跑验证名称、参数、journal；同一 run 的锁覆盖执行和最终运行产物保存</td>
+</tr>
+<tr>
+<td>开始执行</td>
+<td>LocalWorkflowTask + ExecutionState → await script_fn</td>
+<td>打印启动事件，写 running 快照，再注入 task &#x2F; journal &#x2F; runner &#x2F; budget &#x2F; limits</td>
+</tr>
+<tr>
+<td>四维审查</td>
+<td>sample_workflow → ctx.pipeline(DIMENSIONS, audit, verify)</td>
+<td>correctness、security、performance、style 各自独立从审计走向验证；每条 finding 的验证又由 parallel 并发执行</td>
+</tr>
+<tr>
+<td>汇总结果</td>
+<td>zip → confirmed → sort → return</td>
+<td>保留 isReal 为真的条目，补 dimension 并按严重度排序；样例没有额外语义去重，也不实际运行测试来证明 finding</td>
+</tr>
+<tr>
+<td>锁内收尾</td>
+<td>completed &#x2F; failed → journal.close → _write_json</td>
+<td>普通脚本异常形成 error 结果，已经成功的 journal 记录保留；保存输出、最终快照与最近运行指针</td>
+</tr>
+<tr>
+<td>返回宿主</td>
+<td>退出 run 锁 → serialize_task → JSON → tool_result</td>
+<td>WorkflowTool 返回前释放锁，适配器再序列化；宿主写工具结果并继续模型循环，中间步骤不逐项注入主模型历史</td>
+</tr>
+</tbody></table>
+<p><code>async_launched</code> 是事件信封的状态名，<strong>当前同步工具适配器会等待脚本结束才返回</strong>；不能把它理解成已经启动后台任务、主模型可在本次工具尚未完成时进入下一轮。LocalWorkflowTask.event 当前打印 SDK 风格的事件文本，没有把这些事件送入 s15 的后台通知队列。</p>
+<h4 id="2-1-3-★★★★★-单步-agent-与-journal-续跑流程图"><a href="#2-1-3-★★★★★-单步-agent-与-journal-续跑流程图" class="headerlink" title="2.1.3 ★★★★★ 单步 agent 与 journal 续跑流程图"></a>2.1.3 ★★★★★ 单步 agent 与 journal 续跑流程图</h4><p><img src="/img/notes/learnclaude-08/local/792b28805e87-s16-agent-resume-flow.png" alt="s16 agent 调用的限制检查、缓存命中、runner 请求、schema 重试、预算记账与 journal 保存路径"></p>
+<p><a href="./images/s16-agent-resume-flow.png">PNG 原图</a> · <a href="./images/s16-workflow-runtime-flow.py">共同绘图脚本</a>。单步图 3600×2990；它是主图中每个 <code>ctx.agent(...)</code> 的内部展开，同样是静态推演。</p>
+<p>每次进入 agent，顺序是：生成 label → 占调用次数 → 检查预算 → 计算语义 key → 查缓存。key 由 kind、label、prompt、排序序列化后的 schema 计算，不使用并发完成的先后顺序。</p>
+<table>
+<thead>
+<tr>
+<th>分支</th>
+<th>执行步骤</th>
+<th>对用量与恢复的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缓存命中</td>
+<td>若有 schema 则再次校验 → 记录 cached 进度 → return cached</td>
+<td>不请求 runner，不增加本次 usage，不再次 record；但调用次数已在查缓存前占用</td>
+</tr>
+<tr>
+<td>未命中</td>
+<td>获取首次请求的信号量 → to_thread 调同步 runner → 得到 RunnerOutput</td>
+<td>首次请求最多共享 CONCURRENCY&#x3D;8 个名额；真实 runner 只看 supplied prompt，没有工具执行循环</td>
+</tr>
+<tr>
+<td>首次输出结构不符</td>
+<td>在信号量外加 JSON 提醒再请求一次 → 重校验</td>
+<td>只重试一次，合并两次 tokens；不是对 API 请求异常的统一重试，也不受同一首次请求名额限制</td>
+</tr>
+<tr>
+<td>输出通过</td>
+<td>budget.add → usage 累加 → journal.record → done 进度 → return</td>
+<td>请求后才记账；成功结果追加 JSONL、flush 并进入内存 cache；失败路径不保证统计全部真实消耗</td>
+</tr>
+<tr>
+<td>结构重试仍不符 &#x2F; 预算超额</td>
+<td>抛错到脚本与运行时</td>
+<td>未成功走到 record 的步骤没有该次成功缓存；不表示已发生的请求消耗被撤销</td>
+</tr>
+</tbody></table>
+<p><strong>恢复是重新执行脚本，并在相同调用内容处复用结果，不是恢复 Python 栈。</strong> 脚本的筛选、排序、打印等逻辑仍然会执行；下游是否重新请求取决于自己的 key 是否命中，不是按依赖关系自动全部失效。显式修改 args 的 resume 会先被原快照一致性检查拒绝；修改脚本后某些 prompt &#x2F; label &#x2F; schema 变化，才可能产生新的调用 key。</p>
+<p>续跑省略 args 时沿用旧快照；当前 key 没有自动包含模型版本、脚本版本或外部文件状态。摘要被压成十位数字，不保证绝无碰撞；journal flush 也不是 fsync，更不能替代外部副作用的幂等设计。命中缓存仍要先通过调用次数 &#x2F; 预算检查，合法 None &#x2F; False 则由 MISS 哨兵正确区分。</p>
+<h4 id="2-1-4-★★★★-按示例理解-parallel、pipeline-与-phase"><a href="#2-1-4-★★★★-按示例理解-parallel、pipeline-与-phase" class="headerlink" title="2.1.4 ★★★★ 按示例理解 parallel、pipeline 与 phase"></a>2.1.4 ★★★★ 按示例理解 parallel、pipeline 与 phase</h4><p>假设 correctness 先完成审计、security 还在审计：correctness 可以立即验证自己的 findings，不必等其他三个维度。这就是 pipeline 的逐 item 流水。correctness 内部若发现两条问题，用 parallel 同时验证两条，必须等这两项都返回，才能筛选本维度 confirmed。最后所有维度完成，整个 pipeline 才返回 results，进入总汇排序。</p>
+<table>
+<thead>
+<tr>
+<th>原语</th>
+<th>本例用途</th>
+<th>是否等待</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>agent</td>
+<td>一次审计或验证请求；可由 journal 缓存短路</td>
+<td>await 返回本步结果</td>
+</tr>
+<tr>
+<td>parallel</td>
+<td>同一维度的每条 finding 分别验证</td>
+<td>正常返回时等齐这组调用；输出保持输入顺序</td>
+</tr>
+<tr>
+<td>pipeline</td>
+<td>四个维度各自走 audit → verify</td>
+<td>不设置跨维度的阶段屏障；整体正常返回仍等齐所有 item</td>
+</tr>
+<tr>
+<td>phase</td>
+<td>更新 Review &#x2F; Verify 显示分组</td>
+<td>不等待其他 item，也不阻止其他阶段运行</td>
+</tr>
+<tr>
+<td>workflow</td>
+<td>一层内联子流程；本例未使用</td>
+<td>直接 await 子脚本，共享 journal &#x2F; budget &#x2F; limits，不另建 runId</td>
+</tr>
+</tbody></table>
+<p>gather 遇异常会上抛，不能据此认定其他任务都已自动取消或已经回滚。图中的 completed 只说明脚本正常返回，Mock 的 isReal &#x2F; reproduced 也不能作为实际复现证据。</p>
+<h4 id="2-1-5-★★★★-对象关系与运行产物"><a href="#2-1-5-★★★★-对象关系与运行产物" class="headerlink" title="2.1.5 ★★★★ 对象关系与运行产物"></a>2.1.5 ★★★★ 对象关系与运行产物</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line">classDiagram</span><br><span class="line">    class WorkflowTool &#123;</span><br><span class="line">        call()</span><br><span class="line">        _call_locked()</span><br><span class="line">    &#125;</span><br><span class="line">    class ExecutionState &#123;</span><br><span class="line">        agent()</span><br><span class="line">        parallel()</span><br><span class="line">        pipeline()</span><br><span class="line">        workflow()</span><br><span class="line">    &#125;</span><br><span class="line">    class WorkflowJournal &#123;</span><br><span class="line">        cache</span><br><span class="line">        key()</span><br><span class="line">        cached()</span><br><span class="line">        record()</span><br><span class="line">    &#125;</span><br><span class="line">    class LocalWorkflowTask &#123;</span><br><span class="line">        status</span><br><span class="line">        usage</span><br><span class="line">        progress</span><br><span class="line">    &#125;</span><br><span class="line">    class Budget &#123;</span><br><span class="line">        add()</span><br><span class="line">        remaining()</span><br><span class="line">    &#125;</span><br><span class="line">    class ExecutionLimits &#123;</span><br><span class="line">        agents</span><br><span class="line">        semaphore</span><br><span class="line">    &#125;</span><br><span class="line">    WorkflowTool ..&gt; ExecutionState : creates</span><br><span class="line">    WorkflowTool ..&gt; WorkflowJournal : opens</span><br><span class="line">    WorkflowTool ..&gt; LocalWorkflowTask : creates</span><br><span class="line">    ExecutionState --&gt; WorkflowJournal : caches results</span><br><span class="line">    ExecutionState --&gt; LocalWorkflowTask : tracks progress</span><br><span class="line">    ExecutionState --&gt; Budget : tracks tokens</span><br><span class="line">    ExecutionState --&gt; ExecutionLimits : shares limits</span><br></pre></td></tr></table></figure>
+
+<p>这是按源码依赖关系简化的类图，未画出所有辅助函数和 runner。WorkflowTool 管一次运行的生命周期，ExecutionState 把各组件组合成脚本可用的原语；runner 按共同的 run 接口注入 MockAgentRunner &#x2F; AnthropicAgentRunner，不需要假设源码中存在额外的 Runner 基类。共享对象便于集中管理缓存、进度和限制，代价是要处理并发失败、清理和部分持久化等边界。</p>
+<p>正常入口在 <code>s16_workflow_runtime/.runtime/</code> 保存以下文件；本轮只是说明源码布局，没有创建这些运行产物：</p>
+<table>
+<thead>
+<tr>
+<th>产物</th>
+<th>内容与恢复用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>runId.json</td>
+<td>workflow 名、原始 args、任务状态 &#x2F; 用量 &#x2F; 进度；续跑时先验证</td>
+</tr>
+<tr>
+<td>runId.journal.jsonl</td>
+<td>每个成功 agent 的 key &#x2F; value；续跑重建缓存</td>
+</tr>
+<tr>
+<td>runId.output.json</td>
+<td>本次脚本结果或 error 对象</td>
+</tr>
+<tr>
+<td>runId.lock</td>
+<td>跨进程运行锁的协调文件，文件存在本身不代表仍被占用</td>
+</tr>
+<tr>
+<td>last_run.txt</td>
+<td>CLI resume 的最近运行指针，不是全局任务队列</td>
+</tr>
+</tbody></table>
+<p>默认 CLI 延迟加载真实 s15 宿主与 API；demo &#x2F; resume 使用默认 Mock runner。即便 Mock 运行也会写 .runtime。完整运行说明见本章 <a href="../s16_workflow_runtime/README.zh.md">中文 README</a>；本轮未执行任何课程入口。</p>
+<h3 id="s17-Goal-Loop"><a href="#s17-Goal-Loop" class="headerlink" title="s17 Goal Loop"></a>s17 Goal Loop</h3><ul>
+<li>本章要解决的问题：回合停止、目标判断、继续执行与上限。</li>
+<li>核心概念、执行流程 &#x2F; 状态图：待阅读后补充。</li>
+<li>关键源码与调用链：待定位；记录路径、符号、必要片段与实际调用关系。</li>
+<li>课程“试一下”：待核对本地 README 并逐项记录覆盖与未覆盖场景。</li>
+<li>阅读状态：待读；实践状态：未运行。</li>
+</ul>
+<h2 id="3-阅读时先回答的问题"><a href="#3-阅读时先回答的问题" class="headerlink" title="3. 阅读时先回答的问题"></a>3. 阅读时先回答的问题</h2><ol>
+<li>固定业务编排与模型自主选择动作怎样分工？</li>
+<li>journal 缓存如何识别不变调用？恢复怎样避免重复外部副作用？</li>
+<li>模型认为完成、判断器放行、客观验收通过分别提供什么证据？</li>
+</ol>
+<h2 id="4-实验计划与证据"><a href="#4-实验计划与证据" class="headerlink" title="4. 实验计划与证据"></a>4. 实验计划与证据</h2><p>以下均为待运行方案；实际实验采用 AGENTS.md 的记录字段，逐项保存环境、命令、输入、状态变化、结果与失败分析。</p>
+<ol>
+<li>原示例：按 s16 README 跑工作流，记录 runId、journal 和恢复时缓存命中情况。</li>
+<li>修改：给自制工作流增加一个可检查的阶段输出，模拟中断后续跑，核对已完成与新增步骤。</li>
+<li>目标与失败：设置退出码或结果文件等完成条件，对照实际结果与 s17 判断；构造缺少证据或达到上限的场景。</li>
+</ol>
+<p>当前证据：此前 s16 注释前后 AST、非注释 token 一致，内存编译通过，56 个函数有同行作用注释。本轮仅运行 <code>notes/images/s16-workflow-runtime-flow.py</code>，生成主流程图 3600×3900、单步 &#x2F; 续跑图 3600×2990；文字宽高断言、PNG 视觉检查、源码符号、相对链接和 diff 格式检查通过。Mermaid 类图按源码依赖关系简化；源码文件未改动。未导入课程、执行 demo &#x2F; resume &#x2F; CLI、写 .runtime 或调用模型；绘图不算课程已复现。</p>
+<h2 id="5-工程边界与-HelloAgents-对照"><a href="#5-工程边界与-HelloAgents-对照" class="headerlink" title="5. 工程边界与 HelloAgents 对照"></a>5. 工程边界与 HelloAgents 对照</h2><ul>
+<li>阅读前需注意的课程边界：s17 是独立的较小运行时，判断器无工具，只读对话记录；不能保证客观验收。journal 缓存也不自动提供外部写入的幂等保证。</li>
+<li>工程迁移方向（建议）：固定顺序由程序控制，开放步骤由模型决策；客观测试、状态检查与模型判断分开记录，并设置预算和停止出口。</li>
+<li>HelloAgents 对照：待回查已有笔记，链接相关概念，重点补充本课程的实现差异。</li>
+<li>设计模式 &#x2F; 架构思想：s16 用 WorkflowTool 管生命周期，ExecutionState 组合编排原语与共享状态，WorkflowJournal 提供结果缓存；runner 的共同 run 接口便于替换 Mock &#x2F; 真实实现。类关系与取舍见 2.1.5；s17 仍待核对。</li>
+</ul>
+<h2 id="6-总结、验收与自测"><a href="#6-总结、验收与自测" class="headerlink" title="6. 总结、验收与自测"></a>6. 总结、验收与自测</h2><p>阶段总结（本地 HEAD 02bc90d，静态阅读）：主模型选择保存好的流程，脚本固定步骤 &#x2F; 依赖，agent 完成单步；resume 重新执行脚本并按语义 key 复用结果。并发执行、结构校验和 completed 状态都不替代客观验收，课程运行证据仍待补。</p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 静态绘制 s16 编排主流程与单步 &#x2F; journal 续跑流程。</li>
+<li><input disabled="" type="checkbox"> 阅读 s17 并绘制 Goal 停止检查流程。</li>
+<li><input disabled="" type="checkbox"> 用中断前后证据说明哪些步骤复用、哪些重新执行。</li>
+<li><input disabled="" type="checkbox"> 将判断器结果与客观验收对照，说明失效风险与控制出口。</li>
+</ul>
+<p>自测题为本分类自拟，未冒充官方习题；以下答题思路来自静态阅读，不代表用户已完成自测：</p>
+<ol>
+<li>固定业务编排与模型自主选择动作怎样分工？ 答题思路：主模型选择 Workflow，脚本规定原语、步骤和依赖，runner 处理具体 prompt；主模型仍能使用其他宿主工具。</li>
+<li>journal 缓存如何识别不变调用？恢复怎样避免重复外部副作用？ 答题思路：按 kind &#x2F; label &#x2F; prompt &#x2F; schema 生成稳定 key 并复用命中结果；脚本其余逻辑重执行，外部副作用仍需另外设计幂等机制。</li>
+<li>模型认为完成、判断器放行、客观验收通过分别提供什么证据？ 答题思路：待补充。</li>
+<li>pipeline 为什么既说“不等齐”又说整体 await 所有结果？ 答题思路：item 之间没有阶段屏障，但整个 pipeline 的最终返回要 gather 全部 item；同一 item 内阶段仍按顺序。</li>
+</ol>
+<h2 id="7-TODO-与会话交接"><a href="#7-TODO-与会话交接" class="headerlink" title="7. TODO 与会话交接"></a>7. TODO 与会话交接</h2><ul>
+<li>最后学习位置：s16 WorkflowTool 生命周期、sample_workflow 四维流水线与 ExecutionState.agent &#x2F; WorkflowJournal；主图、续跑图与对象关系见 2.1.2–2.1.5。</li>
+<li>本次完成：按源码绘制两张 PNG 并插入笔记，补主调用链、pipeline &#x2F; parallel 区别、缓存 &#x2F; 重试 &#x2F; 记账顺序、简洁类图和运行文件表；同步 README，未修改课程源码。</li>
+<li>已验证证据：两图导出、文字边界断言和视觉检查通过；核对源码函数与链接 &#x2F; 围栏 &#x2F; diff 格式，源码哈希保持不变。仅执行绘图脚本，未执行课程 &#x2F; 模型或写实际 .runtime。</li>
+<li>当前问题：用户自测与 demo &#x2F; resume、中断 &#x2F; 错误分支实验仍待补；暂无已确认阻塞，s17 仍待读。</li>
+<li>下次第一步：对照两张图复述一次新运行与一次缓存命中续跑；若进行实验，先用 demo 观察 journal，再用 resume 核对 cached 事件与本次 usage。</li>
+<li>需要用户补充：无；实际运行时若配置不齐再按需处理。</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://youcyt.ltd">cyt</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://youcyt.ltd/post/agent/learnclaude-code/08-%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%97%AD%E7%8E%AF.html">https://youcyt.ltd/post/agent/learnclaude-code/08-工作流恢复与目标闭环.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://youcyt.ltd" target="_blank">cyt的笔记屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/Claude-Code/">Claude Code</a><a class="post-meta__tags" href="/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%81%A2%E5%A4%8D/">工作流恢复</a></div><div class="post-share"><div class="social-share" data-image="/img/notes/learnclaude-08/local/d05fe229b185-s16-workflow-runtime-flow.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">LangChain、RAG 与 LangGraph：飞书课程笔记入口</div></div><div class="info-2"><div class="info-item-1">完整课程笔记与配图请前往飞书阅读： LangChain、RAG 与 LangGraph 课程笔记 </div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/07-MCP%E6%8E%A5%E5%85%A5%E4%B8%8EHarness%E9%9B%86%E6%88%90.html" title="MCP 接入与 Harness 集成"><img class="cover" src="/img/notes/learnclaude-07/local/6fc7bea53fa9-s14-mcp-runtime-flow.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">MCP 接入与 Harness 集成</div></div><div class="info-2"><div class="info-item-1">MCP 接入与 Harness 集成 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-11-02 17:19:58 +08:00状态：s14 学习中，核心行尾注释、MCP 流程图与用户问答已补；s15 待读实践状态：未运行学习优先级：重点读接入与集成路径说明：已静态整理工具发现、动态组装、模型选择、宿主分发与结果写回；尚无课程运行证据  1. 本分类目标与来源目标：发现、命名、动态工具池与宿主策略；多种机制在模型调用与工具执行前后的接入位置。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本轮核对：2026-11-02，本地 HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据 s14&#x2F;code.py、本地中文 README 与 s07 的 SkillLoader.load，静态核对问答和图示。此前 2026-10-26 的源码注释校验证据保留；本轮不运行课程。 网页辅助：教程入口，按主题查找对应页，记录...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img class="cover" src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">Agent 循环与工具调用</div></div><div class="info-2"><div class="info-item-1">Agent 循环与工具调用 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-12 18:09:06 +08:00状态：已总结（s01 核心源码与日志、s02 工具分发及本次问答；实践仍待补全）实践状态：部分复现（用户提供 s01 工具调用日志；其他实验未运行）学习优先级：快速复习，必须实作说明：已合并本次源码学习问答与用户运行日志；助手未重跑模型调用，不将单个样例标为全分类完成  1. 本分类目标与来源目标：调用模型、收集工具请求、关联结果、决定退出；工具 schema、handler 分发、文件路径与工具错误。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次检查：2026-10-12，HEAD 为 cafaacbc37e8dd293ea0d0a978e686219cc84301；工作区 s01_agent_loop/code.py 已有用户未提交的日志改动。本文按当前工作区解释，行号可能随编辑变化。 运行证据：用户在本会话提供的 2026-10-...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img class="cover" src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">上下文压缩与长期记忆</div></div><div class="info-2"><div class="info-item-1">上下文压缩与长期记忆 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-21 19:51:57 +08:00状态：s08 &#x2F; s09 阅读与问答已总结；实践验收待补实践状态：未记录课程运行证据；已有 s08 三张算法图，s09 中文注释通过静态一致性检查学习优先级：重点深入说明：按知识主线、星级重点、提问索引和三道复习题整理；保留全部教学图、源码定位与数据案例  星级只表示复习优先级，不代表掌握程度：★★★★★ 核心主线，需能解释并推演；★★★★ 重要机制与边界；★★★ 辅助函数 &#x2F; 调试；★★ 图示与背景；★ 术语查阅。每个标题最多五颗。 复习时先看本表，再按需进入逐函数说明与完整案例：    重点 记住的一句话 对应位置    ★★★★★ 压缩主线 L3 → L1 → 条件成立时 L2 → fit → L4；先本地保存与缩短，最后才调用模型摘要 2.1.3   ★★★★★ 裁剪与配对 调整头尾切点，避免把相邻的工具请求和结果拆开；50 条不是调整后的硬上限 2.1.8   ★★★★★ micro 数据 results ...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img class="cover" src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">权限控制与生命周期 Hooks</div></div><div class="info-2"><div class="info-item-1">权限控制与生命周期 Hooks 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-12 21:01:56 +08:00状态：s03 &#x2F; s04 已总结；实践待补证据实践状态：未记录运行证据（助手本轮未运行课程；用户 Trace 待补）学习优先级：重点深入说明：按本地源码合并 s03 &#x2F; s04 问答并引用课程原图；静态阅读与运行复现分别记录  1. 本分类目标与来源目标：权限判断的顺序、允许&#x2F;拒绝&#x2F;询问以及执行边界；权限与日志怎样挂在生命周期位置。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次检查：2026-10-12，HEAD 为 cafaacbc37e8dd293ea0d0a978e686219cc84301；以下按当前工作区 s03_permission&#x2F;code.py 与 s04_hooks&#x2F;code.py 分析，包含本地修改，行号仅辅助定位。 s03 来源：本地中文教程、实现、本...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img class="cover" src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">计划、子 Agent 与技能加载</div></div><div class="info-2"><div class="info-item-1">计划、子 Agent 与技能加载 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-13 19:48:17 +08:00状态：s05 &#x2F; s07 已总结；s06 问答已整理实践状态：s07 已观察空目录负例，修复后加载全文待验证；其他实验待补学习优先级：理解后进行小实验说明：保留 s05 &#x2F; s06 内容；s07 已合并函数协作、内存与上下文、索引方案、路径修复及图示差异  1. 本分类目标与来源目标：清单状态、约束与模型执行计划的关系；独立消息上下文、返回结果与共享工作目录；目录注入、完整正文加载与上下文开销。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 s05 本次核对：2026-10-13，HEAD 为 02bc90d59c29702e373724f35fe5ff1e117f1401；依据当前工作区的中文 README 和 code.py（含用户修改）。以下行号仅辅助定位，以符号名为准。 本章问答来源：本会话中的字典取值、To...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/06-%E5%AE%9A%E6%97%B6%E8%B0%83%E5%BA%A6%E4%B8%8E%E5%A4%9AAgent%E5%8D%8F%E4%BD%9C.html" title="定时调度与多 Agent 协作"><img class="cover" src="/img/notes/learnclaude-06/local/4607e98ff7a8-cron-scheduler-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">定时调度与多 Agent 协作</div></div><div class="info-2"><div class="info-item-1">定时调度与多 Agent 协作 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-26 20:02:20 +08:00状态：s12 学习中，源码注释与细化流程图已补；s13 学习中，注释、协作流程图、协议图与用户问答已补实践状态：未运行学习优先级：第一轮概览，深入实践后置说明：s12 调度交付与恢复、s13 组队 &#x2F; 队友循环 &#x2F; 消息投递 &#x2F; 控制协议已静态整理；本分类尚无运行复现证据  1. 本分类目标与来源目标：到期入队、交付、持久化与宿主运行边界；消息通信、原子认领、控制协议与任务绑定工作区。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次核对：2026-10-26，本地 HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据 s12 &#x2F; s13 的 code.py、中文 README、s06 子 Agent 实现与用户提供截图，图示细节以本地源码为准。未读取网...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/05-%E4%BB%BB%E5%8A%A1%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%90%8E%E5%8F%B0%E6%89%A7%E8%A1%8C.html" title="任务系统与后台执行"><img class="cover" src="/img/notes/learnclaude-05/local/cd3e0d5e1e8d-task-system-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">任务系统与后台执行</div></div><div class="info-2"><div class="info-item-1">任务系统与后台执行 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-22 20:05:03 +08:00状态：s10 &#x2F; s11 学习中，类关系、后台执行时序与当前问答已静态整理实践状态：未运行学习优先级：重点深入说明：s10 已补类图；s11 已补中文注释、启动时序图与线程 &#x2F; 锁 &#x2F; global 问答；均无真实课程运行证据  1. 本分类目标与来源目标：稳定 ID、依赖、状态与持久化；启动 ID、后台执行、完成队列和结果注入。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次核对：2026-10-22，HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据本地 s10&#x2F;code.py 与中文 README，静态核对对象关系、依赖检查和工具入口。 网页辅助：教程入口，按主题查找对应页，记录实际页面 URL 与日期；不照搬网页版编号。     本地章节 阅读材料 实现...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">cyt</div><div class="author-info-description">归途也还可爱</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/yigeyouzia" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://blog.csdn.net/c_cjwkwjsnsj" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=1793402316&amp;website=www.oicqzone.com" target="_blank" title="QQ"><i class="fab fa-qq"></i></a><a class="social-icon" href="mailto:1793402316@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%B7%A5%E4%BD%9C%E6%B5%81%E6%81%A2%E5%A4%8D%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%97%AD%E7%8E%AF"><span class="toc-number">1.</span> <span class="toc-text">工作流恢复与目标闭环</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%9C%AC%E5%88%86%E7%B1%BB%E7%9B%AE%E6%A0%87%E4%B8%8E%E6%9D%A5%E6%BA%90"><span class="toc-number">1.1.</span> <span class="toc-text">1. 本分类目标与来源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%80%90%E7%AB%A0%E5%AD%A6%E4%B9%A0%E5%8C%BA"><span class="toc-number">1.2.</span> <span class="toc-text">2. 逐章学习区</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#s16-Workflow-Runtime"><span class="toc-number">1.2.1.</span> <span class="toc-text">s16 Workflow Runtime</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-1-%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E5%85%88%E8%AF%BB%E6%96%B0%E5%A2%9E%E4%BB%A3%E7%A0%81%EF%BC%9A%E5%AE%BF%E4%B8%BB%E5%B7%A5%E5%85%B7%E5%B1%82%E8%83%8C%E5%90%8E%E7%9A%84-workflow-%E8%BF%90%E8%A1%8C%E6%97%B6"><span class="toc-number">1.2.1.1.</span> <span class="toc-text">2.1.1 ★★★★★ 先读新增代码：宿主工具层背后的 workflow 运行时</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-2-%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E7%BC%96%E6%8E%92%E4%B8%BB%E6%B5%81%E7%A8%8B%E5%9B%BE%EF%BC%9A%E4%B8%80%E6%AC%A1-Workflow-%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E6%80%8E%E6%A0%B7%E8%B7%91%E5%AE%8C%E6%95%B4%E5%A5%97%E8%84%9A%E6%9C%AC"><span class="toc-number">1.2.1.2.</span> <span class="toc-text">2.1.2 ★★★★★ 编排主流程图：一次 Workflow 工具调用怎样跑完整套脚本</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-3-%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E5%8D%95%E6%AD%A5-agent-%E4%B8%8E-journal-%E7%BB%AD%E8%B7%91%E6%B5%81%E7%A8%8B%E5%9B%BE"><span class="toc-number">1.2.1.3.</span> <span class="toc-text">2.1.3 ★★★★★ 单步 agent 与 journal 续跑流程图</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-4-%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E6%8C%89%E7%A4%BA%E4%BE%8B%E7%90%86%E8%A7%A3-parallel%E3%80%81pipeline-%E4%B8%8E-phase"><span class="toc-number">1.2.1.4.</span> <span class="toc-text">2.1.4 ★★★★ 按示例理解 parallel、pipeline 与 phase</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-5-%E2%98%85%E2%98%85%E2%98%85%E2%98%85-%E5%AF%B9%E8%B1%A1%E5%85%B3%E7%B3%BB%E4%B8%8E%E8%BF%90%E8%A1%8C%E4%BA%A7%E7%89%A9"><span class="toc-number">1.2.1.5.</span> <span class="toc-text">2.1.5 ★★★★ 对象关系与运行产物</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#s17-Goal-Loop"><span class="toc-number">1.2.2.</span> <span class="toc-text">s17 Goal Loop</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%98%85%E8%AF%BB%E6%97%B6%E5%85%88%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">1.3.</span> <span class="toc-text">3. 阅读时先回答的问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%AE%9E%E9%AA%8C%E8%AE%A1%E5%88%92%E4%B8%8E%E8%AF%81%E6%8D%AE"><span class="toc-number">1.4.</span> <span class="toc-text">4. 实验计划与证据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%B7%A5%E7%A8%8B%E8%BE%B9%E7%95%8C%E4%B8%8E-HelloAgents-%E5%AF%B9%E7%85%A7"><span class="toc-number">1.5.</span> <span class="toc-text">5. 工程边界与 HelloAgents 对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%80%BB%E7%BB%93%E3%80%81%E9%AA%8C%E6%94%B6%E4%B8%8E%E8%87%AA%E6%B5%8B"><span class="toc-number">1.6.</span> <span class="toc-text">6. 总结、验收与自测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-TODO-%E4%B8%8E%E4%BC%9A%E8%AF%9D%E4%BA%A4%E6%8E%A5"><span class="toc-number">1.7.</span> <span class="toc-text">7. TODO 与会话交接</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口">LangChain、RAG 与 LangGraph：飞书课程笔记入口</a><time datetime="2026-12-05T09:27:04.000Z" title="发表于 2026-12-05 17:27:04">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Agent 循环与工具调用"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用">Agent 循环与工具调用</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="上下文压缩与长期记忆"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆">上下文压缩与长期记忆</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="权限控制与生命周期 Hooks"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks">权限控制与生命周期 Hooks</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计划、子 Agent 与技能加载"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载">计划、子 Agent 与技能加载</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By cyt</span></div><div class="footer_custom_text"><img src="https://haiyong.site/img/icp.png"><a href="https://beian.miit.gov.cn/#/Integrated/index"  style="color:white" target="_blank">蜀ICP备2023010926号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><div class="js-pjax"><script>(() => {
+  const abcjsInit = () => {
+    const abcjsFn = () => {
+      setTimeout(() => {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.children.length > 0) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.innerHTML, options)
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("https://cdn.jsdelivr.net/npm/abcjs/dist/abcjs-basic-min.min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script></div><canvas class="fireworks" mobile="true"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

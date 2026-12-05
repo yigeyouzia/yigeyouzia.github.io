@@ -1,0 +1,1054 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>计划、子 Agent 与技能加载 | cyt的笔记屋</title><meta name="author" content="cyt"><meta name="copyright" content="cyt"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="计划、子 Agent 与技能加载学习笔记。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="计划、子 Agent 与技能加载">
+<meta property="og:url" content="https://youcyt.ltd/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html">
+<meta property="og:site_name" content="cyt的笔记屋">
+<meta property="og:description" content="计划、子 Agent 与技能加载学习笔记。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://youcyt.ltd/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg">
+<meta property="article:published_time" content="2026-10-12T07:56:13.000Z">
+<meta property="article:modified_time" content="2026-12-05T09:24:12.255Z">
+<meta property="article:author" content="cyt">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="计划、子 Agent ">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://youcyt.ltd/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "计划、子 Agent 与技能加载",
+  "url": "https://youcyt.ltd/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html",
+  "image": "https://youcyt.ltd/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg",
+  "datePublished": "2026-10-12T07:56:13.000Z",
+  "dateModified": "2026-12-05T09:24:12.255Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "cyt",
+      "url": "https://youcyt.ltd"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="https://youcyt.ltd/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const isNight = hour <= 6 || hour >= 18
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '计划、子 Agent 与技能加载',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/background.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="/css/agent-categories.css"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div id="web_bg" style="background-image: url(/img/bg/gongga.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">cyt的笔记屋</span></a><a class="nav-page-title" href="/"><span class="site-name">计划、子 Agent 与技能加载</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 主页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-graduation-cap"></i><span> 博文</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/"><i class="fa-fw fa fa-archive"></i><span> 分类</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fa fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/archives/"><i class="fa-fw fa fa-folder-open"></i><span> 归档</span></a></li></ul></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> 生活</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/shuoshuo/"><i class="fa-fw fa fa-comments-o"></i><span> 分享</span></a></li><li><a class="site-page child" href="/photos/"><i class="fa-fw fa fa-camera-retro"></i><span> 相册</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fa fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 影视</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/comment/"><i class="fa-fw fa fa-paper-plane"></i><span> 留言板</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于笔者</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">计划、子 Agent 与技能加载</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T09:24:12.255Z" title="更新于 2026-12-05 17:24:12">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/">agent</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/agent/learnclaude-code/">learnclaude-code</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">13.2k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>45分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="计划、子-Agent-与技能加载"><a href="#计划、子-Agent-与技能加载" class="headerlink" title="计划、子 Agent 与技能加载"></a>计划、子 Agent 与技能加载</h1><blockquote>
+<p>创建时间：2026-10-12 15:50:55 +08:00<br>更新时间：2026-10-13 19:48:17 +08:00<br>状态：s05 &#x2F; s07 已总结；s06 问答已整理<br>实践状态：s07 已观察空目录负例，修复后加载全文待验证；其他实验待补<br>学习优先级：理解后进行小实验<br>说明：保留 s05 &#x2F; s06 内容；s07 已合并函数协作、内存与上下文、索引方案、路径修复及图示差异</p>
+</blockquote>
+<h2 id="1-本分类目标与来源"><a href="#1-本分类目标与来源" class="headerlink" title="1. 本分类目标与来源"></a>1. 本分类目标与来源</h2><p>目标：清单状态、约束与模型执行计划的关系；独立消息上下文、返回结果与共享工作目录；目录注入、完整正文加载与上下文开销。</p>
+<ul>
+<li>总入口：<a href="./README.md">学习计划</a>；协作规则：<a href="./AGENTS.md">AGENTS.md</a>。</li>
+<li>本地基线：<code>ce8f9f1</code>；实际学习时重新记录 HEAD，定位符号后再解释调用关系。</li>
+<li>s05 本次核对：2026-10-13，HEAD 为 <code>02bc90d59c29702e373724f35fe5ff1e117f1401</code>；依据当前工作区的中文 README 和 code.py（含用户修改）。以下行号仅辅助定位，以符号名为准。</li>
+<li>本章问答来源：本会话中的字典取值、TodoManager 原理、LLM 交互入口、状态更新责任及 results &#x2F; messages 问题。示例数据均为理解用，不是实际 Trace。</li>
+<li>s06 本次核对：2026-10-13，同一 HEAD；此前注释修改已通过语法与 AST 一致性检查。当前工作区另含用户添加的调试输出；本轮按现有源码核对并整理问答，不改源码、不启动模型或子 Agent。</li>
+<li>历次整理范围：s05 的 Todo 问答与 s06 的子 Agent 问答分别归入 2.1 &#x2F; 2.2；本轮总结 s07，见 2.3。</li>
+<li>s07 注释核对：2026-10-13，同一 HEAD；按本地中文 README 与 code.py 添加新增机制的中文注释，语法与修改前后 AST 一致性检查通过，未导入课程或调用模型。</li>
+<li>s07 本轮来源：<a href="../s07_skill_loading/README.zh.md">本地教程</a>、<a href="../s07_skill_loading/code.py">当前源码</a>、用户提供的日志与网页截图；2026-10-13 对照 <a target="_blank" rel="noopener" href="https://learn.shareai.run/zh/s07/">网页版 s07</a>及 <a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/skills">Claude Code 官方技能文档</a>。工作区包含注释、用户调试输出和已授权的路径修改，区别于原始 commit。</li>
+<li>网页辅助：<a target="_blank" rel="noopener" href="https://learn.shareai.run/zh/s01/">教程入口</a>，按主题查找对应页，记录实际页面 URL 与日期；不照搬网页版编号。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>本地章节</th>
+<th>阅读材料</th>
+<th>实现入口</th>
+<th>待追踪符号</th>
+<th>阅读 &#x2F; 实践</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>s05 TodoWrite</td>
+<td><a href="../s05_todo_write/README.zh.md">中文 README</a></td>
+<td><a href="../s05_todo_write/code.py">code.py</a></td>
+<td><code>TodoManager / run_todo_write / agent_loop</code></td>
+<td>已总结 &#x2F; 未记录运行证据</td>
+</tr>
+<tr>
+<td>s06 Subagent</td>
+<td><a href="../s06_subagent/README.zh.md">中文 README</a></td>
+<td><a href="../s06_subagent/code.py">code.py</a></td>
+<td><code>run_subagent / execute_tool / extract_text / TASK_TOOL</code></td>
+<td>学习中 &#x2F; 未记录运行证据</td>
+</tr>
+<tr>
+<td>s07 Skills</td>
+<td><a href="../s07_skill_loading/README.zh.md">中文 README</a></td>
+<td><a href="../s07_skill_loading/code.py">code.py</a></td>
+<td><code>SkillLoader / build_system_prompt / load_skill</code></td>
+<td>已总结 &#x2F; 部分复现：空目录负例；加载全文待验证</td>
+</tr>
+</tbody></table>
+<p>s05–s07 核心调用链已静态核对；s07 有用户提供的空目录运行日志，成功加载与其他实践证据继续补齐。</p>
+<h2 id="2-逐章学习区"><a href="#2-逐章学习区" class="headerlink" title="2. 逐章学习区"></a>2. 逐章学习区</h2><h3 id="s05-TodoWrite"><a href="#s05-TodoWrite" class="headerlink" title="s05 TodoWrite"></a>s05 TodoWrite</h3><h4 id="2-1-1-核心问题与相对-s04-的变化"><a href="#2-1-1-核心问题与相对-s04-的变化" class="headerlink" title="2.1.1 核心问题与相对 s04 的变化"></a>2.1.1 核心问题与相对 s04 的变化</h4><p>多步骤任务需要可见的计划与进度。s05 保留原有文件工具、权限检查和 Hooks，加入 todo_write 工具，让模型提交任务清单；宿主保存状态、校验格式并反馈进度，连续三个工具调用轮次未使用清单时追加提醒。</p>
+<table>
+<thead>
+<tr>
+<th>新增位置</th>
+<th>作用</th>
+<th>源码入口</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SYSTEM 规划提示</td>
+<td>引导模型先计划再执行，不是强制门禁</td>
+<td>SYSTEM（57 行起）</td>
+</tr>
+<tr>
+<td>内存任务管理器</td>
+<td>解析、校验、保存、渲染清单</td>
+<td>TodoManager（124 行起）</td>
+</tr>
+<tr>
+<td>工具定义与分发</td>
+<td>向模型声明 todo_write，并连接实现</td>
+<td>TOOLS &#x2F; TOOL_HANDLERS</td>
+</tr>
+<tr>
+<td>handler 包装</td>
+<td>更新清单、打印，并返回结果或错误</td>
+<td>run_todo_write</td>
+</tr>
+<tr>
+<td>reminder 计数</td>
+<td>追踪未用 Todo 的轮次并把提醒加入模型输入</td>
+<td>agent_loop &#x2F; rounds_since_todo</td>
+</tr>
+</tbody></table>
+<p><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" alt="s05 本地教学框架图：清单工具与提醒机制"></p>
+<p>来源：本地 s05_todo_write&#x2F;images&#x2F;todo-overview.svg。重点看 todo_write 仍经过原来的工具分发，状态存在进程内 TODO 列表，结果仍回写 messages。“循环不变”指复用核心结构；实际还新增了计数、提醒和 handler 异常处理。图中的“3 轮”按有工具请求的模型响应计数，不按单个工具数量计数。</p>
+<h4 id="2-1-2-TodoManager-的作用与原理"><a href="#2-1-2-TodoManager-的作用与原理" class="headerlink" title="2.1.2 TodoManager 的作用与原理"></a>2.1.2 TodoManager 的作用与原理</h4><p>TodoManager 是本地的清单状态容器，集中处理“保存什么、是否合法、怎样展示”。它不调用 LLM，不执行清单中的任务，也不判断工作是否真的完成。</p>
+<table>
+<thead>
+<tr>
+<th>成员 &#x2F; 方法</th>
+<th>实际作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>init</strong> &#x2F; self.items</td>
+<td>初始为空列表，每项保存 content 和 status</td>
+</tr>
+<tr>
+<td>update(todos)</td>
+<td>解析输入、规范化、校验，通过后整份替换清单</td>
+</tr>
+<tr>
+<td>render()</td>
+<td>状态映射为符号，拼接任务行并统计完成数</td>
+</tr>
+<tr>
+<td>TODO &#x3D; TodoManager()</td>
+<td>创建供工具调用复用的全局管理器；进程重启后状态丢失</td>
+</tr>
+</tbody></table>
+<p>update 的处理顺序：字符串先尝试 json.loads，失败再尝试 ast.literal_eval；得到对象后检查列表结构和任务约束，再构造 validated。这里的 literal_eval 解析 Python 字面量，不是执行任意代码的 eval。</p>
+<table>
+<thead>
+<tr>
+<th>校验</th>
+<th>当前实现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>整体输入</td>
+<td>必须是 list，最多 20 项；空列表允许并会清空旧清单</td>
+</tr>
+<tr>
+<td>每一项</td>
+<td>必须是 dict</td>
+</tr>
+<tr>
+<td>content</td>
+<td>取值、转字符串、strip 后不能为空；不等于严格字符串类型校验</td>
+</tr>
+<tr>
+<td>status</td>
+<td>缺省为 pending，转字符串并 lower；仅允许三种状态，没有 strip</td>
+</tr>
+<tr>
+<td>in_progress</td>
+<td>最多一个，允许零个</td>
+</tr>
+</tbody></table>
+<p>校验先写到临时列表，全部通过才保存：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">validated = []</span><br><span class="line"><span class="comment"># 逐项校验并添加规范化字典……</span></span><br><span class="line">self.items = validated</span><br><span class="line"><span class="keyword">return</span> self.render()</span><br></pre></td></tr></table></figure>
+
+<p>所以非法更新不会部分覆盖旧清单。run_todo_write 捕获 ValueError 后返回 Error 文本；成功则打印清单并返回它。打印让用户看见，返回值才会被 agent_loop 放入对话。</p>
+<p>render 中的完成数来自以下求和：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">done = <span class="built_in">sum</span>(todo[<span class="string">&quot;status&quot;</span>] == <span class="string">&quot;completed&quot;</span> <span class="keyword">for</span> todo <span class="keyword">in</span> self.items)</span><br></pre></td></tr></table></figure>
+
+<p>比较结果 True &#x2F; False 在求和时贡献 1 &#x2F; 0，因此得到标为 completed 的任务数量。它不是测试通过数，也不是完成率的客观证明。</p>
+<h4 id="2-1-3-问答：-todo-“status”-是什么语法？字典会改变吗？"><a href="#2-1-3-问答：-todo-“status”-是什么语法？字典会改变吗？" class="headerlink" title="2.1.3 问答：}[todo[“status”]] 是什么语法？字典会改变吗？"></a>2.1.3 问答：}[todo[“status”]] 是什么语法？字典会改变吗？</h4><p>这是在刚创建的字典上直接取值，等价于：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">todo = &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;阅读源码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;in_progress&quot;</span>&#125;</span><br><span class="line">markers = &#123;</span><br><span class="line">    <span class="string">&quot;pending&quot;</span>: <span class="string">&quot;[ ]&quot;</span>,</span><br><span class="line">    <span class="string">&quot;in_progress&quot;</span>: <span class="string">&quot;[&gt;]&quot;</span>,</span><br><span class="line">    <span class="string">&quot;completed&quot;</span>: <span class="string">&quot;[x]&quot;</span>,</span><br><span class="line">&#125;</span><br><span class="line">marker = markers[todo[<span class="string">&quot;status&quot;</span>]]</span><br><span class="line"><span class="comment"># todo[&quot;status&quot;] → &quot;in_progress&quot;</span></span><br><span class="line"><span class="comment"># markers[&quot;in_progress&quot;] → &quot;[&gt;]&quot;</span></span><br><span class="line"><span class="comment"># marker 最终是字符串 &quot;[&gt;]&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>两个方括号都用于字典查找，不是创建列表。用某个值作为键查找，不会添加键或修改原字典；取出的是已有键对应的值。源码写成字典字面量后立即索引，只是省去了 markers 变量。</p>
+<h4 id="2-1-4-问答：第一次制定与后续更新在哪里和-LLM-交互？"><a href="#2-1-4-问答：第一次制定与后续更新在哪里和-LLM-交互？" class="headerlink" title="2.1.4 问答：第一次制定与后续更新在哪里和 LLM 交互？"></a>2.1.4 问答：第一次制定与后续更新在哪里和 LLM 交互？</h4><p>用户指出的 handler 调用确实是更新路径的一部分，但整个过程有三个位置。</p>
+<p>第一处，agent_loop 的 while True 请求模型：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">response = client.messages.create(</span><br><span class="line">    model=MODEL, system=SYSTEM, messages=messages,</span><br><span class="line">    tools=TOOLS, max_tokens=<span class="number">8000</span>,</span><br><span class="line">)</span><br><span class="line">messages.append(&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;assistant&quot;</span>, <span class="string">&quot;content&quot;</span>: response.content&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>这是实际 LLM 请求。SYSTEM 提供规划引导，TOOLS 描述工具和参数；模型的响应可能包含 name 为 todo_write、input 为 todos 对象的 tool_use。</p>
+<p>第二处，宿主分发并执行模型提出的工具：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">handler = TOOL_HANDLERS.get(block.name)</span><br><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    output = handler(**block.<span class="built_in">input</span>) <span class="keyword">if</span> handler <span class="keyword">else</span> <span class="string">f&quot;Unknown: <span class="subst">&#123;block.name&#125;</span>&quot;</span></span><br><span class="line"><span class="keyword">except</span> Exception <span class="keyword">as</span> e:</span><br><span class="line">    output = <span class="string">f&quot;Error: <span class="subst">&#123;e&#125;</span>&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>当 block.name 是 todo_write，handler 就是 run_todo_write。若 block.input 是 {“todos”: […]}，展开参数相当于 run_todo_write(todos&#x3D;…)，内部再调用 TODO.update。这里执行的是本地函数，没有请求模型；try 只包住 handler 调用，不包住前后的 Hook。</p>
+<p>第三处，宿主回写结果：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">results.append(&#123;</span><br><span class="line">    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>,</span><br><span class="line">    <span class="string">&quot;tool_use_id&quot;</span>: block.<span class="built_in">id</span>,</span><br><span class="line">    <span class="string">&quot;content&quot;</span>: <span class="built_in">str</span>(output),</span><br><span class="line">&#125;)</span><br><span class="line">messages.append(&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: results&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>append 只修改本地历史。下一次 while 循环执行 client.messages.create，结果才真正发给模型。tool_use_id 用于把结果关联到对应请求。</p>
+<p>首次制定和后续更新没有两套接口：都调用 todo_write → run_todo_write → TODO.update。首次把空列表替换为计划；后续把已有列表替换为新计划。</p>
+<h4 id="2-1-5-问答：每个-Todo-的状态由谁修改？是不是每次发完整清单？"><a href="#2-1-5-问答：每个-Todo-的状态由谁修改？是不是每次发完整清单？" class="headerlink" title="2.1.5 问答：每个 Todo 的状态由谁修改？是不是每次发完整清单？"></a>2.1.5 问答：每个 Todo 的状态由谁修改？是不是每次发完整清单？</h4><p><strong>模型提出新的内容和状态，本地校验后保存。</strong> 文件工具执行成功不会自动把某项标记为 completed。模型需要看过结果后，再次调用 todo_write。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 模型第一次提交的工具参数</span></span><br><span class="line">first_input = &#123;</span><br><span class="line">    <span class="string">&quot;todos&quot;</span>: [</span><br><span class="line">        &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;阅读源码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;in_progress&quot;</span>&#125;,</span><br><span class="line">        &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;修改代码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;pending&quot;</span>&#125;,</span><br><span class="line">    ]</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 阅读完成后，模型再次提交完整清单</span></span><br><span class="line">next_input = &#123;</span><br><span class="line">    <span class="string">&quot;todos&quot;</span>: [</span><br><span class="line">        &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;阅读源码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;completed&quot;</span>&#125;,</span><br><span class="line">        &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;修改代码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;in_progress&quot;</span>&#125;,</span><br><span class="line">    ]</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>更新是 self.items &#x3D; validated，既不按索引改某项，也不按 ID 合并。即使只改变一个状态，也需提交仍要保留的完整清单；只提交一项，其他项就不再保留。</p>
+<p>代码没有强制 pending → in_progress → completed 的迁移顺序，也允许 completed 再改成 pending。它校验的是本次清单的结构与状态取值，不校验前后状态关系。</p>
+<p>“完整清单”指模型调用 todo_write 时提交的完整 todos；不是程序每轮自动读取 TODO.items 并单独塞给 LLM。模型看到计划，来自 messages 中保存的工具调用及对应清单文本结果。</p>
+<h4 id="2-1-6-问答：Todo-和读文件结果是否一起给模型？results-是什么？"><a href="#2-1-6-问答：Todo-和读文件结果是否一起给模型？results-是什么？" class="headerlink" title="2.1.6 问答：Todo 和读文件结果是否一起给模型？results 是什么？"></a>2.1.6 问答：Todo 和读文件结果是否一起给模型？results 是什么？</h4><p>results 是当前轮的列表，列表里的每个工具结果是字典；messages 是跨轮历史列表，每项是包含 role &#x2F; content 的消息字典。当前轮的 results 作为一条 user 消息的 content 加入 messages，下一次模型请求发送这些历史。</p>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>形状 &#x2F; 作用</th>
+<th>谁生成或保存</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>block.input[“todos”]</td>
+<td>模型提出的结构化任务列表</td>
+<td>模型生成，宿主读取</td>
+</tr>
+<tr>
+<td>TODO.items</td>
+<td>最新通过校验的清单</td>
+<td>本地管理器保存</td>
+</tr>
+<tr>
+<td>output</td>
+<td>渲染后的清单文本，或其他工具返回文本</td>
+<td>handler 返回</td>
+</tr>
+<tr>
+<td>results</td>
+<td>当前轮的多个 tool_result，可另含 reminder 文本块</td>
+<td>agent_loop 收集</td>
+</tr>
+<tr>
+<td>messages</td>
+<td>用户输入、assistant 响应、多个轮次的工具结果</td>
+<td>CLI 历史与 agent_loop 共同维护</td>
+</tr>
+</tbody></table>
+<p>下面把两次清单调用和读文件结果整理成一个嵌套字典，便于理解。<strong>这不是日志：assistant 的 SDK 内容块被规范化成普通字典，模型、路径及调用 ID 都是示例；外层 messages &#x2F; local_state 仅用于说明，实际请求并不发送 local_state。</strong></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br></pre></td><td class="code"><pre><span class="line">example = &#123;</span><br><span class="line">    <span class="string">&quot;messages&quot;</span>: [</span><br><span class="line">        &#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: <span class="string">&quot;阅读源码，然后修改代码。&quot;</span>&#125;,</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;assistant&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_use&quot;</span>, <span class="string">&quot;id&quot;</span>: <span class="string">&quot;call_todo_1&quot;</span>, <span class="string">&quot;name&quot;</span>: <span class="string">&quot;todo_write&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;input&quot;</span>: &#123;<span class="string">&quot;todos&quot;</span>: [</span><br><span class="line">                        &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;阅读源码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;in_progress&quot;</span>&#125;,</span><br><span class="line">                        &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;修改代码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;pending&quot;</span>&#125;,</span><br><span class="line">                    ]&#125;,</span><br><span class="line">                &#125;,</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_use&quot;</span>, <span class="string">&quot;id&quot;</span>: <span class="string">&quot;call_read_1&quot;</span>, <span class="string">&quot;name&quot;</span>: <span class="string">&quot;read_file&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;input&quot;</span>: &#123;<span class="string">&quot;path&quot;</span>: <span class="string">&quot;s05_todo_write/example/hello.py&quot;</span>&#125;,</span><br><span class="line">                &#125;,</span><br><span class="line">            ],</span><br><span class="line">        &#125;,</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [  <span class="comment"># 第一轮的 results：两个工具结果可以在同一列表中</span></span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>, <span class="string">&quot;tool_use_id&quot;</span>: <span class="string">&quot;call_todo_1&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;content&quot;</span>: <span class="string">&quot;[&gt;] 阅读源码\n[ ] 修改代码\n\n(0/2 completed)&quot;</span>,</span><br><span class="line">                &#125;,</span><br><span class="line">                &#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>, <span class="string">&quot;tool_use_id&quot;</span>: <span class="string">&quot;call_read_1&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;content&quot;</span>: <span class="string">&quot;print(&#x27;hello&#x27;)&quot;</span>,</span><br><span class="line">                &#125;,</span><br><span class="line">            ],</span><br><span class="line">        &#125;,</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;assistant&quot;</span>,  <span class="comment"># 下一次模型请求后，模型才看到上面的结果</span></span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [&#123;</span><br><span class="line">                <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_use&quot;</span>, <span class="string">&quot;id&quot;</span>: <span class="string">&quot;call_todo_2&quot;</span>, <span class="string">&quot;name&quot;</span>: <span class="string">&quot;todo_write&quot;</span>,</span><br><span class="line">                <span class="string">&quot;input&quot;</span>: &#123;<span class="string">&quot;todos&quot;</span>: [</span><br><span class="line">                    &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;阅读源码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;completed&quot;</span>&#125;,</span><br><span class="line">                    &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;修改代码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;in_progress&quot;</span>&#125;,</span><br><span class="line">                ]&#125;,</span><br><span class="line">            &#125;],</span><br><span class="line">        &#125;,</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [&#123;  <span class="comment"># 第二轮的 results：更新后的清单结果</span></span><br><span class="line">                <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>, <span class="string">&quot;tool_use_id&quot;</span>: <span class="string">&quot;call_todo_2&quot;</span>,</span><br><span class="line">                <span class="string">&quot;content&quot;</span>: <span class="string">&quot;[x] 阅读源码\n[&gt;] 修改代码\n\n(1/2 completed)&quot;</span>,</span><br><span class="line">            &#125;],</span><br><span class="line">        &#125;,</span><br><span class="line">    ],</span><br><span class="line">    <span class="string">&quot;local_state&quot;</span>: &#123;  <span class="comment"># 理解用快照，不是模型请求中的参数</span></span><br><span class="line">        <span class="string">&quot;TODO.items&quot;</span>: [</span><br><span class="line">            &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;阅读源码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;completed&quot;</span>&#125;,</span><br><span class="line">            &#123;<span class="string">&quot;content&quot;</span>: <span class="string">&quot;修改代码&quot;</span>, <span class="string">&quot;status&quot;</span>: <span class="string">&quot;in_progress&quot;</span>&#125;,</span><br><span class="line">        ],</span><br><span class="line">    &#125;,</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>模型据已发送的用户目标、计划、文件内容和其他工具结果决定下一步；可能更新清单，也可能继续执行工具或结束回答。当前代码并不强制“收到结果后必须更新 Todo”。</p>
+<p>同一份模型响应可能提出多个工具请求，本地逐个执行后才汇总 results 并再次请求模型。因此模型不能在这一次响应生成过程中读取尚未执行的工具结果；若更新依赖刚读到的内容，通常要等下一次模型响应。上例把初始计划与读取放在同一轮，而状态更新放在下一轮。</p>
+<h4 id="2-1-7-自制时序图：首次计划与后续更新"><a href="#2-1-7-自制时序图：首次计划与后续更新" class="headerlink" title="2.1.7 自制时序图：首次计划与后续更新"></a>2.1.7 自制时序图：首次计划与后续更新</h4><p><img src="/img/notes/learnclaude-03/local/92994c7009d5-s05-todo-sequence.png" alt="s05 TodoWrite：首次制定计划与后续更新的交互时序"></p>
+<p>自制 PNG，基于本地 s05_todo_write&#x2F;code.py 静态绘制，2026-10-13 核对 HEAD：02bc90d59c29702e373724f35fe5ff1e117f1401（工作区含用户修改）。<a href="./images/s05-todo-sequence.py">绘图源文件</a>保留在图片旁，便于后续调整。</p>
+<p>重点看：模型发送的是 block.input 中的结构化 todos；TODO 保存整份清单；返回模型的是渲染文本，包装在带 tool_use_id 的 tool_result 中。只有下一轮模型请求才会真正发送这些结果。两次更新复用同一条分发路径，图中数据为教学示例，未冒充运行日志。图与 2.1.6 的字典例子都是独立示意，首次计划状态不要求逐项相同。</p>
+<h4 id="2-1-8-Reminder：提醒更新，不自动更新"><a href="#2-1-8-Reminder：提醒更新，不自动更新" class="headerlink" title="2.1.8 Reminder：提醒更新，不自动更新"></a>2.1.8 Reminder：提醒更新，不自动更新</h4><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">rounds_since_todo = <span class="number">0</span> <span class="keyword">if</span> used_todo <span class="keyword">else</span> rounds_since_todo + <span class="number">1</span></span><br><span class="line"><span class="keyword">if</span> rounds_since_todo &gt;= <span class="number">3</span>:</span><br><span class="line">    results.append(&#123;</span><br><span class="line">        <span class="string">&quot;type&quot;</span>: <span class="string">&quot;text&quot;</span>,</span><br><span class="line">        <span class="string">&quot;text&quot;</span>: <span class="string">&quot;&lt;reminder&gt;Update your todos.&lt;/reminder&gt;&quot;</span>,</span><br><span class="line">    &#125;)</span><br><span class="line">    rounds_since_todo = <span class="number">0</span></span><br></pre></td></tr></table></figure>
+
+<p>rounds_since_todo 属于 agent_loop，而不是 TodoManager。一个模型响应里即使调用五个工具，也只计一个工具调用轮次；本轮用过 todo_write 就清零，连续三轮没用就在第三轮结果中加提醒并清零。没有 tool_use 时，上方先处理 Stop，不进入这段计数。</p>
+<p>两个边界：used_todo 只按工具名判断，todo_write 返回 Error 也算使用；权限拦截提前 continue 则不算。计数器每次进入 agent_loop 重新创建，而全局 TODO.items 在本进程内跨用户轮次保留。</p>
+<p>reminder 是 type&#x3D;text 的普通内容块，与 tool_result 一起发回，不是工具结果，也不是 Hook；它不会直接调用 TODO.update，仍由模型决定是否响应提醒。</p>
+<h4 id="2-1-9-本章工程边界"><a href="#2-1-9-本章工程边界" class="headerlink" title="2.1.9 本章工程边界"></a>2.1.9 本章工程边界</h4><table>
+<thead>
+<tr>
+<th>当前实现</th>
+<th>理解与工程建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存清单，整份替换</td>
+<td>没有文件持久化或单项 ID 合并；跨进程恢复需另行设计</td>
+</tr>
+<tr>
+<td>状态由模型提交</td>
+<td>completed 不等于验证通过；真实验收应结合测试或业务证据</td>
+</tr>
+<tr>
+<td>校验后才保存</td>
+<td>有效旧状态不会被非法输入部分覆盖；新增能力需保持此顺序</td>
+</tr>
+<tr>
+<td>提示词与 reminder 引导</td>
+<td>不保证首次调用一定是 todo_write，也不保证及时更新</td>
+</tr>
+<tr>
+<td>宽松规范化</td>
+<td>content 非字符串会被 str 转换，status 缺省可为 pending；与 schema 的严格字段要求有差别</td>
+</tr>
+<tr>
+<td>异常转成 Error 文本</td>
+<td>工具结果未设置 is_error 字段；错误反馈与成功输出使用同一路径</td>
+</tr>
+<tr>
+<td>模型历史保存计划文本</td>
+<td>没有每轮独立注入 TODO.items；以后压缩历史时需考虑计划保留</td>
+</tr>
+</tbody></table>
+<p>架构上，TodoManager 封装状态、校验与展示，run_todo_write 连接工具协议与管理器，agent_loop 负责调用与消息回传。这里无需再引入一个固定流程来决定每项状态；若业务需要强制迁移或客观完成验证，需另设宿主规则。</p>
+<h4 id="2-1-10-课程练习与自拟实验（待补运行证据）"><a href="#2-1-10-课程练习与自拟实验（待补运行证据）" class="headerlink" title="2.1.10 课程练习与自拟实验（待补运行证据）"></a>2.1.10 课程练习与自拟实验（待补运行证据）</h4><p>本地 README 的三项“试一下”已核对，以下尚未记录 Trace；存在被修改的 example&#x2F;hello.py 不足以证明执行过程与成功结果。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>任务</th>
+<th>观察 &#x2F; 验收重点</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>官方练习 1</td>
+<td>给 example&#x2F;hello.py 增加类型提示、文档字符串和 main guard</td>
+<td>第一次工具是否为 todo_write；清单与实际改动对应</td>
+<td>待补证据</td>
+</tr>
+<tr>
+<td>官方练习 2</td>
+<td>创建 demo_pkg，含 <strong>init</strong>.py、utils.py、tests&#x2F;test_utils.py</td>
+<td>计划是否覆盖文件与测试，completed 是否有实际证据</td>
+<td>待补证据</td>
+</tr>
+<tr>
+<td>官方练习 3</td>
+<td>检查 example 下 Python 文件并修复风格问题</td>
+<td>记录检查发现、清单更新与修改结果</td>
+<td>待补证据</td>
+</tr>
+<tr>
+<td>自拟修改</td>
+<td>给本地模拟清单加入简单保存 &#x2F; 重载能力</td>
+<td>进程重启前后状态是否一致；不把此能力写成课程已有</td>
+<td>待运行</td>
+</tr>
+<tr>
+<td>自拟失败</td>
+<td>已有合法清单后提交两个 in_progress 或空描述</td>
+<td>返回 Error，原 self.items 保留</td>
+<td>待运行</td>
+</tr>
+<tr>
+<td>自拟边界</td>
+<td>只提交一个任务 &#x2F; 提交空列表</td>
+<td>观察整份替换导致其他任务移除 &#x2F; 全部清空</td>
+<td>待运行</td>
+</tr>
+<tr>
+<td>自拟提醒</td>
+<td>使用模拟模型连续三轮只调用其他工具</td>
+<td>第三轮出现 type&#x3D;text 提醒；多工具一轮仍只加 1</td>
+<td>待运行</td>
+</tr>
+</tbody></table>
+<p>建议断点按顺序放在 client.messages.create 返回后、handler 调用、TODO.update 的赋值、results.append、messages.append。至少记录一次初始计划、一次读文件结果和一次后续更新的调用 ID、输入、内存状态及回写消息；参数不合法时检查旧清单是否保持不变。运行信息按本笔记第 4 节与 AGENTS.md 字段保存。</p>
+<h4 id="2-1-11-自测与问答回看"><a href="#2-1-11-自测与问答回看" class="headerlink" title="2.1.11 自测与问答回看"></a>2.1.11 自测与问答回看</h4><ol>
+<li>字典取值会增加键吗？不会；}[todo[“status”]] 用状态查出展示符号，marker 是字符串（2.1.3）。</li>
+<li>TodoManager 会调用 LLM 吗？不会；它负责本地解析、校验、保存和展示（2.1.2）。</li>
+<li>用户指出的 handler 调用是否是模型交互入口？它是本地执行部分；真正请求在 client.messages.create，结果下一轮再发送（2.1.4）。</li>
+<li>谁把任务从 pending 改为 completed？模型提交新状态，本地校验并整份保存；文件工具不会自动修改它（2.1.5）。</li>
+<li>每次 todo_write 只提交改动项可以吗？会丢失未提交项，应提交完整保留清单（2.1.5）。</li>
+<li>results 是整个会话字典吗？是当前轮结果列表；跨轮历史在 messages 中（2.1.6）。</li>
+<li>Todo 与读文件结果能一起发送吗？同轮多个调用的结果可以放在同一条 user 消息里，再交给模型判断下一步（2.1.6）。</li>
+<li>三轮提醒会直接改 Todo 吗？不会；只追加提醒文本，仍需模型主动调用工具（2.1.8）。</li>
+</ol>
+<h4 id="2-1-12-复习：计划状态、模型交互、循环结束是三件事"><a href="#2-1-12-复习：计划状态、模型交互、循环结束是三件事" class="headerlink" title="2.1.12 复习：计划状态、模型交互、循环结束是三件事"></a>2.1.12 复习：计划状态、模型交互、循环结束是三件事</h4><table>
+<thead>
+<tr>
+<th>主线</th>
+<th>谁决定 &#x2F; 谁保存</th>
+<th>核心位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>计划状态</td>
+<td>模型提交完整 todos，本地校验后替换内存清单</td>
+<td>todo_write → TodoManager.update</td>
+</tr>
+<tr>
+<td>模型交互</td>
+<td>当前结果先加入历史，下一次模型请求才真正发送</td>
+<td>results → messages → client.messages.create</td>
+</tr>
+<tr>
+<td>循环结束</td>
+<td>当前响应没有 tool_use，且 Stop Hook 不要求续跑</td>
+<td>agent_loop 的 if not tool_calls &#x2F; if force</td>
+</tr>
+</tbody></table>
+<p>s05 没有把“全部 Todo 标记 completed”作为退出条件。即使清单还有 pending，模型不再请求工具且 Stop 不要求继续，循环也会返回；即使全部 completed，模型仍可继续提出工具调用。因此清单进度、循环停止和实际任务验收要分别看。当前 s05 的父循环没有 s06 子循环的 30 轮上限。</p>
+<h3 id="s06-Subagent"><a href="#s06-Subagent" class="headerlink" title="s06 Subagent"></a>s06 Subagent</h3><h4 id="2-2-1-本节先理解什么"><a href="#2-2-1-本节先理解什么" class="headerlink" title="2.2.1 本节先理解什么"></a>2.2.1 本节先理解什么</h4><p>父 Agent 探索大量文件时，中间工具结果会占用父历史。s06 让一个明确子任务在独立 messages 中运行；结束后，只把该子循环最终响应的文本作为父 task 的工具结果返回。父模型继续据这个结论决定下一步。</p>
+<p><img src="/img/notes/learnclaude-03/local/6e1cf137bc71-subagent-overview.svg" alt="s06 本地教学框架图：父子消息上下文与结果返回"></p>
+<p>来源：本地 s06_subagent&#x2F;images&#x2F;subagent-overview.svg。重点看新建的子消息列表和返回父上下文的最终文本。图中的父子分栏表达职责和消息隔离；当前执行方式是同步嵌套函数，不是并发线程或独立进程。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">父模型提出 task，input = &#123;&quot;prompt&quot;: &quot;明确的子任务说明&quot;&#125;</span><br><span class="line">  → 父 execute_tool(block, TOOL_HANDLERS)</span><br><span class="line">  → run_subagent(prompt)</span><br><span class="line">      → 新建子 messages，只包含 prompt</span><br><span class="line">      → 子模型调用 → 基础工具执行 → 子 tool_result → 子模型</span><br><span class="line">      → 无工具请求时，Stop 判断后提取最终文本</span><br><span class="line">  → 父 task 的 tool_result，关联父 block.id</span><br><span class="line">  → 写入父 messages，下一轮父模型读取结论</span><br></pre></td></tr></table></figure>
+
+<p>当前 s06 没有 s05 的 TodoManager、todo_write 或 reminder；各章示例不必逐字累积。不要把 TODO 的状态更新路径直接套到本章。</p>
+<h4 id="2-2-2-重点代码与阅读顺序"><a href="#2-2-2-重点代码与阅读顺序" class="headerlink" title="2.2.2 重点代码与阅读顺序"></a>2.2.2 重点代码与阅读顺序</h4><table>
+<thead>
+<tr>
+<th>顺序 &#x2F; 源码入口（本次行号）</th>
+<th>必须回答的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. TASK_TOOL &#x2F; TOOLS &#x2F; TOOL_HANDLERS（320–331）</td>
+<td>父模型怎样知道 task？prompt 怎样传给 run_subagent？</td>
+</tr>
+<tr>
+<td>2. run_subagent 的局部 messages（278–280）</td>
+<td>是否复制父历史？子任务所需背景来自哪里？</td>
+</tr>
+<tr>
+<td>3. 子模型请求与工具循环（282–314）</td>
+<td>子模型收到哪个 SYSTEM、messages、tools？结果回写到哪份历史？</td>
+</tr>
+<tr>
+<td>4. extract_text 与返回分支（268–303）</td>
+<td>返回的是最终响应文本还是整个子历史？</td>
+</tr>
+<tr>
+<td>5. execute_tool（245–257）</td>
+<td>父子如何复用权限和执行逻辑？谁选择 handler 集合？</td>
+</tr>
+<tr>
+<td>6. 父 agent_loop（336 行起）</td>
+<td>子循环运行时父流程停在哪？结论怎样回到父模型？</td>
+</tr>
+</tbody></table>
+<p>基础读写工具和已有 Hook 第一遍只确认复用关系，不必重复逐行阅读。新增功能处的中文注释已写入 code.py；标注浅复制、列表 &#x2F; 字典展开、轮次上限与父子调用 ID 的区别。</p>
+<p>最重要的一行是 messages &#x3D; [{“role”: “user”, “content”: prompt}]：每次调用创建新列表，父对话不自动带入；父模型应在 prompt 中明确目标、背景、文件范围和返回格式。父子都叫 messages，但属于不同函数的局部变量，不是同一个列表。</p>
+<h4 id="2-2-3-学习与调试路线（待运行）"><a href="#2-2-3-学习与调试路线（待运行）" class="headerlink" title="2.2.3 学习与调试路线（待运行）"></a>2.2.3 学习与调试路线（待运行）</h4><ol>
+<li>先读中文 README 的框架图，再按上表追踪 task → 子循环 → 父结果，口头说明一次完整调用。</li>
+<li>用本地课程第一个练习开始：Use a subtask to find what testing framework this project uses。可以进一步要求只读分析、列出判断依据的文件名，让父模型检查依据。</li>
+<li>断点放在父 execute_tool、子 messages 初始化后的模型请求、子 results.append、extract_text 返回处和父 messages.append。观察父 block.input[“prompt”]、父 &#x2F; 子 messages、SUB_TOOLS 与 output。</li>
+<li>在调试器分别查看父子栈帧的 id(messages) 和 len(messages)：对象应不同；子循环读文件会增长子历史，父历史在同步等待期间不追加这些子消息。返回后父结果出现 task 的最终文本。</li>
+<li>再做本地第三个练习：由 task 创建 example&#x2F;string_tools.py 的 slugify 函数，并让父模型读文件或运行检查，验证共享文件副作用和实际完成证据。</li>
+</ol>
+<p>本地 README 另外一项练习是委派阅读 agents&#x2F; 下全部 .py 并逐个总结；这是旧版目录的只读分析样例，不替代本轮根目录 s01–s17 主线。以上均未由助手执行，记录日志后再更新实践状态。</p>
+<p>第一遍要能回答：谁生成 prompt？子模型怎样看见工具结果？父模型究竟收到什么？第二遍再观察权限拒绝、无文本结果与上限退出。上限场景建议用模拟模型验证，避免把 30 次真实请求当成默认学习步骤。</p>
+<h4 id="2-2-4-当前实现的关键边界"><a href="#2-2-4-当前实现的关键边界" class="headerlink" title="2.2.4 当前实现的关键边界"></a>2.2.4 当前实现的关键边界</h4><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>已确认行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>消息隔离</td>
+<td>不复制父历史，最终文本回传；不会自动把子工具日志全部拼回父 messages</td>
+</tr>
+<tr>
+<td>共享资源</td>
+<td>同一 client &#x2F; MODEL、进程、WORKDIR 和 Hook 注册表；子文件修改对父可见</td>
+</tr>
+<tr>
+<td>同步执行</td>
+<td>父 handler 等待子函数返回，多个 task 仍在 for 中逐个执行</td>
+</tr>
+<tr>
+<td>工具能力</td>
+<td>子只有五个基础工具，没有 task；父多一个 task，本章只提供一层委派</td>
+</tr>
+<tr>
+<td>30 轮上限</td>
+<td>最多 30 次子模型请求，不是 30 个工具，也不是全任务 token 预算</td>
+</tr>
+<tr>
+<td>最终文本</td>
+<td>extract_text 只拼接最后响应的 text 块，没有额外调用 LLM 摘要，也不验证完成</td>
+</tr>
+<tr>
+<td>超限 &#x2F; 失败</td>
+<td>上限返回停止说明；API 等异常可由父 execute_tool 转成 Error 文本，未另设成功状态</td>
+</tr>
+<tr>
+<td>生命周期</td>
+<td>子基础工具共用 Pre &#x2F; Post Hook；Stop 接收子历史，UserPromptSubmit 不在子入口再次触发</td>
+</tr>
+</tbody></table>
+<p>SUB_TOOLS &#x3D; list(BASE_TOOLS) 与 SUB_HANDLERS &#x3D; dict(BASE_HANDLERS) 是容器浅复制；共享 handler 仍操作同一文件系统，不构成权限或进程隔离。子工具结果使用子 block.id，返回父 task 的结果则使用父 task 调用 ID，两者不要混淆。</p>
+<p>阅读状态：学习中；源码注释与重点路线已完成，真实调用 Trace、自制修改与失败场景待补。</p>
+<h4 id="2-2-5-问答：子-Agent-是否就是父的工具？结果怎样传回？"><a href="#2-2-5-问答：子-Agent-是否就是父的工具？结果怎样传回？" class="headerlink" title="2.2.5 问答：子 Agent 是否就是父的工具？结果怎样传回？"></a>2.2.5 问答：子 Agent 是否就是父的工具？结果怎样传回？</h4><p>是。父模型通过 TASK_TOOL 看到 task 能力，TOOL_HANDLERS 的 task 键指向 run_subagent。子 Agent 包装成一个普通工具调用；内部虽然可以多次请求模型，但对父循环来说最终拿到的仍是 handler 返回值。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 下面是实际分发关系的展开示意</span></span><br><span class="line">handler = TOOL_HANDLERS[<span class="string">&quot;task&quot;</span>]  <span class="comment"># 即 run_subagent</span></span><br><span class="line">output = handler(prompt=block.<span class="built_in">input</span>[<span class="string">&quot;prompt&quot;</span>])</span><br></pre></td></tr></table></figure>
+
+<p>整个返回链是：子模型最终响应 → extract_text 提取文本 → run_subagent return → execute_tool return → 父 output → 父 tool_result → 父 messages → 下一次父模型请求。</p>
+<p>这里通过普通 Python 函数返回传递，不是子 Agent 主动向另一个进程发消息。父流程同步等待子函数返回，父模型下一轮才能看见工具结果；子 messages 中的中间工具请求与结果不整体复制到父历史。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 父循环收到 output 后的实际结构</span></span><br><span class="line">results.append(&#123;</span><br><span class="line">    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>,</span><br><span class="line">    <span class="string">&quot;tool_use_id&quot;</span>: block.<span class="built_in">id</span>,  <span class="comment"># 父 task 的请求 ID</span></span><br><span class="line">    <span class="string">&quot;content&quot;</span>: output,</span><br><span class="line">&#125;)</span><br><span class="line">messages.append(&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: results&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>子任务内部 read_file 等结果对应子工具调用 ID，最终 task 的结果对应父 task ID；不要把这两个层次混成同一个调用。</p>
+<h4 id="2-2-6-问答：force-trigger-hooks-“Stop”-messages-做什么？"><a href="#2-2-6-问答：force-trigger-hooks-“Stop”-messages-做什么？" class="headerlink" title="2.2.6 问答：force &#x3D; trigger_hooks(“Stop”, messages) 做什么？"></a>2.2.6 问答：force &#x3D; trigger_hooks(“Stop”, messages) 做什么？</h4><p>这是宿主在子模型不再请求工具时触发的收尾扩展点，用来检查是否要求继续。Stop 选择 HOOKS[“Stop”] 中的回调，messages 传入的是子历史，force 接收回调返回值。</p>
+<p>当前只注册 summary_hook：它统计这份历史中的工具结果、打印日志、返回 None。因此默认 force 为 None，不要求续跑；它不会验证任务完成，也不会为父模型生成摘要。</p>
+<p>核心分支如下，省略了调试打印：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> <span class="keyword">not</span> tool_calls:</span><br><span class="line">    force = trigger_hooks(<span class="string">&quot;Stop&quot;</span>, messages)</span><br><span class="line">    <span class="keyword">if</span> force:</span><br><span class="line">        messages.append(&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: force&#125;)</span><br><span class="line">        <span class="keyword">continue</span></span><br><span class="line">    <span class="keyword">return</span> extract_text(response.content) <span class="keyword">or</span> <span class="string">&quot;(no summary)&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>若自制回调返回非空字符串，例如“请补充判断依据的文件路径”，字符串会成为子历史的新 user 消息，下一轮子模型继续处理，仍受 30 轮上限限制。force 不是模型返回的完成标志，也不是成功布尔值；具体行为来自宿主的 if force 和消息追加逻辑。</p>
+<p>返回值边界与 s04 一致：trigger_hooks 遇到任意非 None 会短路回调列表，但调用方判断真值。回调返回空字符串或 False 时，后续回调被短路，却不会进入续跑分支；当前约定应使用 None 或非空续跑文本。</p>
+<p>当前用户添加的调试输出里，len(tool_calls) 位于 if not tool_calls 分支，所以这里会是 0，表示最后响应没有工具请求，不是子历史累计调用数。summary_hook 的统计才遍历历史结果。打印 [Subagent done] 只说明到达该分支，不是完成判定依据。</p>
+<h4 id="2-2-7-问答：子循环耗尽-30-轮，后面的-return-会怎样？"><a href="#2-2-7-问答：子循环耗尽-30-轮，后面的-return-会怎样？" class="headerlink" title="2.2.7 问答：子循环耗尽 30 轮，后面的 return 会怎样？"></a>2.2.7 问答：子循环耗尽 30 轮，后面的 return 会怎样？</h4><p>这里耗尽的是 for _ in range(30) 的迭代次数。若始终没有从正常结束分支返回，for 完成后执行：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">return</span> <span class="string">&quot;Subagent stopped after 30 turns without a final answer.&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>它正常返回一个停止说明字符串，不抛异常，也不结束整个 CLI。返回路径与最终文本一致，父循环继续把它包装为 task 的 tool_result；父模型可据此选择自己继续、重新委派或告知用户，代码没有自动重试机制。</p>
+<p>下面展示正常返回与上限返回的两种替代结果，都是理解用示例，不是实测日志：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">parent_result_examples = &#123;</span><br><span class="line">    <span class="string">&quot;normal_return&quot;</span>: &#123;</span><br><span class="line">        <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>,</span><br><span class="line">        <span class="string">&quot;tool_use_id&quot;</span>: <span class="string">&quot;call_task_1&quot;</span>,</span><br><span class="line">        <span class="string">&quot;content&quot;</span>: <span class="string">&quot;项目使用 pytest，依据是 pyproject.toml 中的配置。&quot;</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="string">&quot;turn_limit_return&quot;</span>: &#123;</span><br><span class="line">        <span class="string">&quot;type&quot;</span>: <span class="string">&quot;tool_result&quot;</span>,</span><br><span class="line">        <span class="string">&quot;tool_use_id&quot;</span>: <span class="string">&quot;call_task_2&quot;</span>,</span><br><span class="line">        <span class="string">&quot;content&quot;</span>: <span class="string">&quot;Subagent stopped after 30 turns without a final answer.&quot;</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>当前工具结果没有另设成功 &#x2F; 失败状态，也没有 is_error 字段，上限情况靠文本说明。这里返回的不是最后一轮部分结果或自动生成的摘要；子中间历史不整体返回。已经发生的文件修改仍保留，停止不会撤销操作。</p>
+<p>若第 30 次响应仍有工具请求，本地会执行这些工具并回写子历史，随后迭代耗尽；没有第 31 次子模型请求来读取这批结果。上限后的 return 也没有再次触发 Stop Hook。最后一轮如果正常满足无工具请求且 Stop 不续跑，仍优先从正常分支返回，不会走上限说明。</p>
+<h4 id="2-2-8-问答：父子是否都通过-tool-use-判断结束？"><a href="#2-2-8-问答：父子是否都通过-tool-use-判断结束？" class="headerlink" title="2.2.8 问答：父子是否都通过 tool_use 判断结束？"></a>2.2.8 问答：父子是否都通过 tool_use 判断结束？</h4><p>正常路径基本相同：检查当前模型响应有没有 tool_use，再检查 Stop 是否要求续跑。程序检查的是已返回的这一份响应，不是预测模型以后会不会调用工具。</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    A[收到当前模型响应] --&gt; B&#123;有 tool_use？&#125;</span><br><span class="line">    B --&gt;|有| C[执行工具并回写结果]</span><br><span class="line">    C --&gt; D[下一轮请求模型]</span><br><span class="line">    B --&gt;|无| E[触发 Stop Hook]</span><br><span class="line">    E --&gt; F&#123;force 为真？&#125;</span><br><span class="line">    F --&gt;|是| G[追加续跑消息]</span><br><span class="line">    G --&gt; D</span><br><span class="line">    F --&gt;|否| H[当前 Agent Loop 返回]</span><br></pre></td></tr></table></figure>
+
+<p>这张图表达父子共用的正常控制流；子循环还有 30 轮上限，异常或上限退出是额外路径。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>父 Agent</th>
+<th>子 Agent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>有工具请求</td>
+<td>执行父工具，结果写入父历史</td>
+<td>执行基础工具，结果写入子历史</td>
+</tr>
+<tr>
+<td>无工具且 Stop 不续跑</td>
+<td>agent_loop 返回，外层 CLI 显示回答并等待下一次输入</td>
+<td>run_subagent 返回文本给父 task</td>
+</tr>
+<tr>
+<td>本章是否有 30 轮上限</td>
+<td>没有显式模型轮次上限</td>
+<td>有，最多 30 次子模型请求</td>
+</tr>
+<tr>
+<td>正常返回是否证明任务成功</td>
+<td>不证明</td>
+<td>不证明</td>
+</tr>
+</tbody></table>
+<p>一次 API 响应结束、一次任务的 Agent Loop 返回、CLI 会话退出和真实目标完成是不同层次。父循环返回不会自动退出外层输入循环；只有输入 q&#x2F;exit&#x2F;空字符串等外层退出路径才结束当前 CLI 输入循环。</p>
+<h4 id="2-2-9-本次问答自测"><a href="#2-2-9-本次问答自测" class="headerlink" title="2.2.9 本次问答自测"></a>2.2.9 本次问答自测</h4><ol>
+<li>子 Agent 对父来说是什么？是 task 工具的实现，内部执行同步嵌套 Agent Loop。</li>
+<li>最终文本在哪返回？run_subagent 的无工具请求分支经 Stop 判断后 return extract_text(…)。</li>
+<li>父模型什么时候收到？父包装 tool_result 并追加 messages 后，在下一次 client.messages.create 请求中。</li>
+<li>summary_hook 会判断工作真的完成吗？不会；它只统计工具结果并返回 None。</li>
+<li>上限 return 会让父程序报错或退出吗？不会；默认是正常文本结果，父循环还会继续。</li>
+<li>停止是否回滚子文件修改？不会，父子共享 WORKDIR，副作用仍然存在。</li>
+<li>无 tool_use 就一定结束吗？还要检查 Stop 是否要求续跑，子循环也可能因轮次上限结束。</li>
+</ol>
+<p>本章下一项证据：分别记录一次正常 task 返回与一次模拟上限返回，关联父 task ID，确认父历史内容；用文件检查或测试说明“子循环结束”和“目标完成”的区别。</p>
+<h3 id="s07-Skills"><a href="#s07-Skills" class="headerlink" title="s07 Skills"></a>s07 Skills</h3><h4 id="2-3-1-核心问题：让模型先知道有哪些技能，再按需接收全文"><a href="#2-3-1-核心问题：让模型先知道有哪些技能，再按需接收全文" class="headerlink" title="2.3.1 核心问题：让模型先知道有哪些技能，再按需接收全文"></a>2.3.1 核心问题：让模型先知道有哪些技能，再按需接收全文</h4><p>技能文件描述某类任务的做法。s07 不把所有技能全文预先塞进 SYSTEM，而是先提供名称与描述，让模型按需要调用 load_skill。全文作为工具结果进入 messages，下一次请求模型才真正发送。</p>
+<p><img src="/img/notes/learnclaude-03/local/cf61b7bc46c7-skill-overview.svg" alt="s07 本地教学框架图：目录与技能全文的两层加载"></p>
+<p>来源：本地 s07_skill_loading&#x2F;images&#x2F;skill-overview.svg。重点看目录进入 SYSTEM、全文进入 tool_result、结果追加后继续请求模型。它描述的是模型输入路径，并不表示程序启动时只读取了文件头。当前代码已在 scan 中读取所有扫描到的 SKILL.md 全文到本地缓存。</p>
+<p>Skill 是任务说明与知识，load_skill 是返回这些说明的工具；加载不等于自动执行脚本。模型读过说明后，仍通过已有文件 &#x2F; Shell 工具执行后续工作。当前本地 s07 有五个基础工具加 load_skill，不含 s05 的 Todo 或 s06 的 task &#x2F; 子循环。</p>
+<h4 id="2-3-2-问答：SkillLoader-各函数做什么，怎样配合？"><a href="#2-3-2-问答：SkillLoader-各函数做什么，怎样配合？" class="headerlink" title="2.3.2 问答：SkillLoader 各函数做什么，怎样配合？"></a>2.3.2 问答：SkillLoader 各函数做什么，怎样配合？</h4><table>
+<thead>
+<tr>
+<th>函数 &#x2F; 入口（本次行号）</th>
+<th>作用</th>
+<th>配合关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>init</strong>（63）</td>
+<td>保存 skills_dir，建立空 self.skills</td>
+<td>立即调用 scan</td>
+</tr>
+<tr>
+<td>parse_frontmatter（69）</td>
+<td>将原文拆成 metadata 字典与 body 字符串</td>
+<td>scan 用它识别名称、描述及备用描述</td>
+</tr>
+<tr>
+<td>scan（92）</td>
+<td>查找文件、读全文、整理名称与描述、缓存内容</td>
+<td>填充供 catalog 与 load 共用的注册表</td>
+</tr>
+<tr>
+<td>catalog（122）</td>
+<td>输出每个技能的名称与描述</td>
+<td>build_system_prompt 调用它</td>
+</tr>
+<tr>
+<td>load（130）</td>
+<td>按技能名查表，返回完整原文或错误说明</td>
+<td>注册为 load_skill 的 handler</td>
+</tr>
+<tr>
+<td>SKILL_LOADER（138）</td>
+<td>创建全局加载器实例</td>
+<td>启动时完成扫描</td>
+</tr>
+<tr>
+<td>build_system_prompt &#x2F; SYSTEM（141 &#x2F; 151）</td>
+<td>组装固定提示与技能目录</td>
+<td>启动时生成一次，不自动监听后续变化</td>
+</tr>
+<tr>
+<td>TOOL_HANDLERS &#x2F; agent_loop</td>
+<td>执行绑定方法并回写结果</td>
+<td>连接加载器与模型交互</td>
+</tr>
+</tbody></table>
+<p>启动配合：创建实例 → <strong>init</strong> → scan → read_text → parse_frontmatter → self.skills；随后 build_system_prompt → catalog → SYSTEM。</p>
+<p>运行配合：模型提出 load_skill，input&#x3D;{“name”: “code-review”} → execute_tool → SKILL_LOADER.load(name&#x3D;…) → output → tool_result → messages → 下一次模型请求。</p>
+<p>SKILL_LOADER.load 是绑定方法，注册时没有括号，也没有立即执行；handler(**block.input) 调用时实例 self 已绑定，模型只需提供 name。技能选择由模型结合目录与任务决定，不是 SkillLoader 自动匹配请求。</p>
+<h4 id="2-3-3-问答：为什么解析-YAML，明明已经读了全文？"><a href="#2-3-3-问答：为什么解析-YAML，明明已经读了全文？" class="headerlink" title="2.3.3 问答：为什么解析 YAML，明明已经读了全文？"></a>2.3.3 问答：为什么解析 YAML，明明已经读了全文？</h4><p>确实先读全文。parse_frontmatter 是对原文做分析，提取便于生成目录的信息，不是丢弃原文或再次读文件。</p>
+<p>例如下面是自拟文件内容：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">---</span><br><span class="line">name: code-review</span><br><span class="line"><span class="section">description: 检查代码质量</span></span><br><span class="line"><span class="section">---</span></span><br><span class="line"><span class="section"># 审查步骤</span></span><br><span class="line"><span class="bullet">1.</span> 检查错误处理。</span><br><span class="line"><span class="bullet">2.</span> 检查测试覆盖。</span><br></pre></td></tr></table></figure>
+
+<p>拆分后可得到：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">metadata = &#123;<span class="string">&quot;name&quot;</span>: <span class="string">&quot;code-review&quot;</span>, <span class="string">&quot;description&quot;</span>: <span class="string">&quot;检查代码质量&quot;</span>&#125;</span><br><span class="line">body = <span class="string">&quot;# 审查步骤\n1. 检查错误处理。\n2. 检查测试覆盖。&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>scan 从 metadata 取名称和描述；名称缺失时用目录名，描述缺失时用 body 第一行。随后仍把最初完整 content 存入字典，包含 YAML 文件头；load 返回的是 content，不是只返回 body。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">content = manifest.read_text(encoding=<span class="string">&quot;utf-8&quot;</span>)</span><br><span class="line">metadata, body = self.parse_frontmatter(content)</span><br><span class="line">self.skills[name] = &#123;</span><br><span class="line">    <span class="string">&quot;name&quot;</span>: name,</span><br><span class="line">    <span class="string">&quot;description&quot;</span>: description,</span><br><span class="line">    <span class="string">&quot;content&quot;</span>: content,</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>parse_frontmatter 是静态方法，不依赖 self。它识别文件第一行的 — 和下一条结束标记；没有完整标记就返回空元数据与原文。YAML 格式错误或解析结果不是字典时，元数据回退为空，正文仍可用于描述。它不是完整技能规范的校验器。</p>
+<h4 id="2-3-4-问答：全文存在字典里，占用内存吗？"><a href="#2-3-4-问答：全文存在字典里，占用内存吗？" class="headerlink" title="2.3.4 问答：全文存在字典里，占用内存吗？"></a>2.3.4 问答：全文存在字典里，占用内存吗？</h4><p>会。self.skills 的每条记录包含 name、description、content，扫描到的全文字符串在 Python 进程中保持引用。它缓存的是这些 SKILL.md，不会自动读取整个技能目录中所有 references、scripts 或 assets 文件。</p>
+<table>
+<thead>
+<tr>
+<th>数据位置</th>
+<th>保存什么</th>
+<th>何时出现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>磁盘</td>
+<td>原始 SKILL.md 文件</td>
+<td>文件已存在</td>
+</tr>
+<tr>
+<td>本地 RAM：self.skills</td>
+<td>名称、描述、完整原文</td>
+<td>启动 scan 后</td>
+</tr>
+<tr>
+<td>模型 SYSTEM</td>
+<td>名称与描述目录</td>
+<td>第一次及后续模型请求</td>
+</tr>
+<tr>
+<td>模型 messages</td>
+<td>选中技能的完整工具结果</td>
+<td>load_skill 执行后，下一次模型请求</td>
+</tr>
+</tbody></table>
+<p><strong>本地有全文，不等于模型已经收到全文。</strong> 当前“按需加载”主要控制发送给模型的时机，并没有把本地读盘也改为按需。加载结果留在历史中后，后续请求仍会携带它；不是只花一次输入成本就永久免费。</p>
+<h4 id="2-3-5-问答：为什么不只保存名称、描述和来源路径？"><a href="#2-3-5-问答：为什么不只保存名称、描述和来源路径？" class="headerlink" title="2.3.5 问答：为什么不只保存名称、描述和来源路径？"></a>2.3.5 问答：为什么不只保存名称、描述和来源路径？</h4><p>索引式设计完全可行，但目前尚未把课程加载器改成这种方式。当前缓存实现只读盘一次，后续直接查表，并在进程内使用缓存版本；代价是常驻全文与更新需重新扫描。这是从源码可见的取舍，不推断作者未说明的动机。</p>
+<p>另一种实现可以保存如下记录（设计示意，不是当前代码）：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">index_record = &#123;</span><br><span class="line">    <span class="string">&quot;name&quot;</span>: <span class="string">&quot;code-review&quot;</span>,</span><br><span class="line">    <span class="string">&quot;description&quot;</span>: <span class="string">&quot;检查代码质量&quot;</span>,</span><br><span class="line">    <span class="string">&quot;path&quot;</span>: <span class="string">&quot;/example/skills/code-review/SKILL.md&quot;</span>,  <span class="comment"># 示例路径</span></span><br><span class="line">&#125;</span><br><span class="line"><span class="comment"># 调用 load 时才执行：Path(index_record[&quot;path&quot;]).read_text(encoding=&quot;utf-8&quot;)</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>当前全文缓存</th>
+<th>只存元数据与路径</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>常驻内存</td>
+<td>包含所有扫描到的全文</td>
+<td>主要是元数据与路径</td>
+</tr>
+<tr>
+<td>调用 load</td>
+<td>直接返回缓存文本</td>
+<td>读取所选文件，需要处理文件删除 &#x2F; 编码错误等情况</td>
+</tr>
+<tr>
+<td>只修改正文</td>
+<td>重新 scan 后才更新返回内容</td>
+<td>下次读盘即可取得新正文</td>
+</tr>
+<tr>
+<td>修改名称 &#x2F; 描述</td>
+<td>重新 scan 并重建 SYSTEM</td>
+<td>同样需要更新索引与目录提示</td>
+</tr>
+</tbody></table>
+<p>“只存索引”也需要读取元数据。可以临时读全文、解析后不保留 content；进一步优化才是只读文件头。不要把“只存元数据”和“从未读取过全文”混为一谈。</p>
+<h4 id="2-3-6-问答：为什么技能没找到？当前路径怎样修复？"><a href="#2-3-6-问答：为什么技能没找到？当前路径怎样修复？" class="headerlink" title="2.3.6 问答：为什么技能没找到？当前路径怎样修复？"></a>2.3.6 问答：为什么技能没找到？当前路径怎样修复？</h4><p>用户运行时的工作目录是章节目录，但课程原版代码是：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">WORKDIR = Path.cwd()</span><br><span class="line">SKILLS_DIR = WORKDIR / <span class="string">&quot;skills&quot;</span>  <span class="comment"># 原版：从仓库根目录启动时匹配课程布局</span></span><br></pre></td></tr></table></figure>
+
+<p>因此原版在章节目录启动时，会扫描不存在的 s07_skill_loading&#x2F;skills。用户要求后，实际代码已改为：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">WORKDIR = Path.cwd()</span><br><span class="line">SKILLS_DIR = WORKDIR.parent / <span class="string">&quot;skills&quot;</span>  <span class="comment"># 当前：从章节目录启动，扫描仓库 skills</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>本地位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>当前启动工作目录</td>
+<td>&#x2F;Users&#x2F;cyt&#x2F;projects&#x2F;i&#x2F;agent-framework&#x2F;learn-claude-code&#x2F;s07_skill_loading</td>
+</tr>
+<tr>
+<td>当前 SKILLS_DIR</td>
+<td>&#x2F;Users&#x2F;cyt&#x2F;projects&#x2F;i&#x2F;agent-framework&#x2F;learn-claude-code&#x2F;skills</td>
+</tr>
+<tr>
+<td>已核对文件数</td>
+<td>匹配 4 个 *&#x2F;SKILL.md；不等于已验证模型成功加载 4 个技能</td>
+</tr>
+</tbody></table>
+<p>当前本地版本可使用已配置好依赖的 Python 解释器，从章节目录启动：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> /Users/cyt/projects/i/agent-framework/learn-claude-code/s07_skill_loading</span><br><span class="line">python code.py</span><br></pre></td></tr></table></figure>
+
+<p>PyCharm 的工作目录也设为该章节目录。<strong>课程 README 的“从仓库根目录启动”命令适用于原版路径，不应直接套用到当前修改版。</strong> Path.cwd() 是启动工作目录，不是脚本所在目录；若以后希望不受启动目录影响，可另行设计基于 <strong>file</strong> 的路径，当前未做此修改。</p>
+<p>重启后重新 scan 和生成 SYSTEM。仅改变文件或外部目录并不会自动更新已经运行的缓存。</p>
+<h4 id="2-3-7-问答：网页流程图与代码一致吗？Read-SKILL-md-指什么？"><a href="#2-3-7-问答：网页流程图与代码一致吗？Read-SKILL-md-指什么？" class="headerlink" title="2.3.7 问答：网页流程图与代码一致吗？Read SKILL.md 指什么？"></a>2.3.7 问答：网页流程图与代码一致吗？Read SKILL.md 指什么？</h4><p>截图中的 Scan → Inject Catalog Only → LLM → load_skill → Full Skill Result → Append Result，在模型输入层面与本地代码一致。但若把运行阶段的 Read SKILL.md 理解为“现在才读磁盘”，就与当前实现不同。它在本地代码中实际是“从缓存取完整技能”。</p>
+<table>
+<thead>
+<tr>
+<th>图中步骤</th>
+<th>当前源码对应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scan skills&#x2F;</td>
+<td>scan 已读盘、解析、缓存全文</td>
+</tr>
+<tr>
+<td>Inject Catalog Only</td>
+<td>catalog 只把名称与描述拼入 SYSTEM</td>
+</tr>
+<tr>
+<td>Read SKILL.md</td>
+<td>load 查询 self.skills 并返回缓存 content</td>
+</tr>
+<tr>
+<td>Tool Result Full Skill</td>
+<td>原文作为该调用的 tool_result.content</td>
+</tr>
+<tr>
+<td>Append Result → LLM</td>
+<td>加入 messages 后，下一轮请求发送</td>
+</tr>
+</tbody></table>
+<p>下面这张流程图按当前代码明确标注“读盘”和“缓存取值”：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    A[启动 SkillLoader] --&gt; B[scan 读取 SKILL.md 全文]</span><br><span class="line">    B --&gt; C[parse_frontmatter 提取元数据]</span><br><span class="line">    C --&gt; D[self.skills 保存名称 描述 全文]</span><br><span class="line">    D --&gt; E[catalog 仅输出名称与描述]</span><br><span class="line">    E --&gt; F[build_system_prompt 生成 SYSTEM]</span><br><span class="line">    F --&gt; G[请求 LLM]</span><br><span class="line">    G --&gt; H&#123;模型调用 load_skill？&#125;</span><br><span class="line">    H --&gt;|是| I[load 从本地缓存取全文]</span><br><span class="line">    H --&gt;|其他工具| J[执行其他 handler]</span><br><span class="line">    I --&gt; K[包装 tool_result 并追加 messages]</span><br><span class="line">    J --&gt; K</span><br><span class="line">    K --&gt; G</span><br><span class="line">    H --&gt;|无工具| L[Stop 判断后结束或续跑]</span><br></pre></td></tr></table></figure>
+
+<p>网页当前使用 SKILL_REGISTRY &#x2F; _scan_skills 等符号，并保留 Todo &#x2F; 子任务工具；本地这一章使用 SkillLoader，未包含那些工具。网页的概念可对照，不能直接照搬工具数量和符号名。<a target="_blank" rel="noopener" href="https://learn.shareai.run/zh/s07/">网页版 s07</a>（2026-10-13 检查）。</p>
+<h4 id="2-3-8-问答：Claude-Code-本身是不是只存索引，不缓存全文？"><a href="#2-3-8-问答：Claude-Code-本身是不是只存索引，不缓存全文？" class="headerlink" title="2.3.8 问答：Claude Code 本身是不是只存索引，不缓存全文？"></a>2.3.8 问答：Claude Code 本身是不是只存索引，不缓存全文？</h4><p>要区分官方承诺的模型上下文行为和未核验的客户端 RAM 策略。官方说明普通会话先提供技能描述，调用时技能正文进入对话；子 Agent 预加载技能是不同情况，可在启动时收到全文。已调用的内容会在后续对话中保留，受上下文管理影响。<a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/skills#skill-content-lifecycle">Claude Code 官方文档</a>（2026-10-13 检查）。</p>
+<p>这不能证明整个客户端从未缓存正文。截图所说的 Command 对象只包含元数据，也不能排除其他缓存、加载器或闭包持有文本。客户端实际 RAM 行为需核对对应版本的实现或运行证据，本笔记不将其写成已确认事实。</p>
+<p>网页关于 Skill &#x2F; getPromptForCommand &#x2F; newMessages 的描述属于教程引用的实现分析；不能将当前教学版 tool_result 直接视为 Claude Code 的所有消息协议。两者可共同说明按需进入上下文的思想，但不是同一份代码。</p>
+<h4 id="2-3-9-运行证据与边界"><a href="#2-3-9-运行证据与边界" class="headerlink" title="2.3.9 运行证据与边界"></a>2.3.9 运行证据与边界</h4><p><strong>用户提供的空目录日志（部分复现：负例已观察；日志未附精确时间，记录日期为 2026-10-13）</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">输入：What skills are available?</span><br><span class="line">WORKDIR：/Users/cyt/projects/i/agent-framework/learn-claude-code/s07_skill_loading</span><br><span class="line">工具日志：bash × 3，read_file × 1，没有出现 load_skill</span><br><span class="line">Stop：session used 4 tool calls</span><br><span class="line">最终回答：No skills are currently available.</span><br></pre></td></tr></table></figure>
+
+<p>以上是对用户日志的摘要，命令原文有截断，不伪装为完整 Trace。它说明原版路径下模型看到无技能并通过文件工具排查，不是整个 Agent Loop 崩溃，也不是成功加载了正文。模型名 &#x2F; Provider、完整请求、退出码与精确时间未提供。</p>
+<p>根因已由路径定义和本地目录核对支持：章节目录下没有 skills，仓库根目录下存在 4 个 SKILL.md。助手随后按授权修改 SKILLS_DIR，并检查语法及按当前工作目录计算的路径；没有重跑模型。因此修复后的成功加载仍待用户日志验证。</p>
+<table>
+<thead>
+<tr>
+<th>其他已确认边界</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>仅扫描 *&#x2F;SKILL.md</td>
+<td>一级子目录，未自动遍历整个技能资源树</td>
+</tr>
+<tr>
+<td>注册表按 name 建键</td>
+<td>重名时后扫描项覆盖；load 精确匹配名称，不解析 name 为路径</td>
+</tr>
+<tr>
+<td>全文含 YAML 文件头</td>
+<td>body 只用于解析与备用描述，load 不只返回 body</td>
+</tr>
+<tr>
+<td>未知技能返回 Error 字符串</td>
+<td>当前没有结构化失败状态，模型可据此修正</td>
+</tr>
+<tr>
+<td>scan 不自动监听文件</td>
+<td>缓存和 SYSTEM 都需明确刷新</td>
+</tr>
+<tr>
+<td>文件读盘异常未在 scan 捕获</td>
+<td>启动扫描可能中断，与“目录不存在时返回空”不同</td>
+</tr>
+</tbody></table>
+<h4 id="2-3-10-课程练习、自制实验与下一步"><a href="#2-3-10-课程练习、自制实验与下一步" class="headerlink" title="2.3.10 课程练习、自制实验与下一步"></a>2.3.10 课程练习、自制实验与下一步</h4><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>内容</th>
+<th>状态 &#x2F; 观察重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>官方练习 1</td>
+<td>What skills are available?</td>
+<td>原版路径下空目录负例已有日志；当前路径下正确目录待验证</td>
+</tr>
+<tr>
+<td>官方练习 2</td>
+<td>Load the code-review skill and follow its instructions</td>
+<td>待验证 load_skill 请求、名称、调用 ID 与全文回写</td>
+</tr>
+<tr>
+<td>官方练习 3</td>
+<td>Review README.md and load the relevant skill first</td>
+<td>待验证目录选择与输出是否遵循技能</td>
+</tr>
+<tr>
+<td>自拟修改</td>
+<td>创建用于学习复盘的 SKILL.md</td>
+<td>在临时实验目录测试元数据、目录展示和全文返回，尚未创建</td>
+</tr>
+<tr>
+<td>自拟失败</td>
+<td>不存在的技能名、非法 YAML、缺少文件头</td>
+<td>检查 Error 或回退行为，尚未运行</td>
+</tr>
+<tr>
+<td>自拟缓存</td>
+<td>启动后修改技能正文，比较刷新前后 load</td>
+<td>验证当前 load 返回缓存，不会自动读新正文</td>
+</tr>
+<tr>
+<td>自拟索引</td>
+<td>将缓存记录改为元数据 + 路径</td>
+<td>另做实验版本，验证常驻内容与读盘时机；未改当前加载器</td>
+</tr>
+</tbody></table>
+<p>断点顺序：scan 读盘后 → self.skills 赋值 → catalog &#x2F; SYSTEM → 模型返回 tool_use → load → results.append → 下一次 client.messages.create。至少记录同一个技能的名称、缓存内容、SYSTEM 目录片段和关联 ID 的 tool_result，证明每一阶段实际保存或发送的内容。</p>
+<p>阅读已总结；成功加载、修改实验及失败覆盖仍待证据。下一步先完成路径修复后的目录与全文加载验证，再进入 s08 上下文压缩，观察已加载技能怎样随历史累积。</p>
+<h4 id="2-3-11-自测与问答回看"><a href="#2-3-11-自测与问答回看" class="headerlink" title="2.3.11 自测与问答回看"></a>2.3.11 自测与问答回看</h4><ol>
+<li>SkillLoader 自动调用模型吗？不调用；模型选择技能，加载器准备数据并查表。</li>
+<li>为什么读全文后还拆 YAML？提取 name &#x2F; description 生成目录；完整 content 仍保留。</li>
+<li>解析后缓存的是 body 吗？缓存原始全文，load 包括文件头一起返回。</li>
+<li>本地 RAM 有全文，模型是否已经收到？没有；模型只有实际发送的 SYSTEM &#x2F; messages。</li>
+<li>能否只保存索引？可以；当前仍是全文缓存，实现改造待自拟实验。</li>
+<li>技能找不到为何没有程序报错？目录不存在时 scan 返回空注册表，模型仍可调用基础工具。</li>
+<li>当前路径配置怎么启动？从 s07_skill_loading 工作目录启动，SKILLS_DIR 指向父目录 skills。</li>
+<li>图中的 Read SKILL.md 和代码逐字一致吗？当前 load 从缓存取值，不再读盘；模型输入路径一致。</li>
+<li>官方按需进入上下文是否证明客户端不缓存全文？不能；RAM 行为需额外证据。</li>
+<li>加载后技能不再占上下文吗？仍留在 messages，后续请求会继续携带，直到相应历史被移除或管理。</li>
+</ol>
+<h2 id="3-阅读时先回答的问题"><a href="#3-阅读时先回答的问题" class="headerlink" title="3. 阅读时先回答的问题"></a>3. 阅读时先回答的问题</h2><ol>
+<li>Todo 清单与 s10 持久任务系统分别解决什么问题？</li>
+<li>s06 为什么能减少父上下文内容？共享文件副作用怎样暴露？</li>
+<li>Skill 的目录、说明和正文分别什么时候进入上下文？</li>
+</ol>
+<h2 id="4-实验计划与证据"><a href="#4-实验计划与证据" class="headerlink" title="4. 实验计划与证据"></a>4. 实验计划与证据</h2><p>以下均为待运行方案；实际实验采用 AGENTS.md 的记录字段，逐项保存环境、命令、输入、状态变化、结果与失败分析。</p>
+<ol>
+<li>原示例：记录 Todo 更新；让子 Agent 在临时资料中做只读分析；观察 Skill 的加载过程。</li>
+<li>修改：编写一个用于学习复盘的 Skill，比较只加载目录与加载正文时的模型输入。</li>
+<li>失败：请求不存在的 Skill，或让子 Agent 达到轮次上限；检查返回是否代表任务完成。</li>
+</ol>
+<p>当前证据：s05 已总结，s06 注释与问答已保存；s07 有用户提供的空目录负例日志和助手的路径检查，修复后成功加载全文待验证，详见 2.3.9。本轮只维护文档，未运行模型或课程。s05 练习见 2.1.10，s06 路线见 2.2.3，s07 练习见 2.3.10。</p>
+<h2 id="5-工程边界与-HelloAgents-对照"><a href="#5-工程边界与-HelloAgents-对照" class="headerlink" title="5. 工程边界与 HelloAgents 对照"></a>5. 工程边界与 HelloAgents 对照</h2><ul>
+<li>阅读前需注意的课程边界：s06 是同步嵌套循环；隔离消息，不隔离进程和文件系统。独立上下文不意味着并行执行或安全隔离。</li>
+<li>工程迁移方向（建议）：用清单展示计划，用隔离上下文处理明确子任务，用按需加载控制知识输入；分别评估成本。</li>
+<li>HelloAgents 对照：待回查已有笔记，链接相关概念，重点补充本课程的实现差异。</li>
+<li>设计模式 &#x2F; 架构思想：s05 封装清单状态，时序关系见 2.1.7；s06 把嵌套循环包装为 task 工具，消息流见 2.2.1；s07 用 SkillLoader 封装注册表与缓存，catalog &#x2F; load 分别服务目录和全文，流程见 2.3.7。</li>
+</ul>
+<h2 id="6-总结、验收与自测"><a href="#6-总结、验收与自测" class="headerlink" title="6. 总结、验收与自测"></a>6. 总结、验收与自测</h2><p>总结：s05 用完整清单更新维护计划；s06 在独立消息循环处理子任务；s07 先发送目录，再将所选全文放入工具结果。s07 当前启动时缓存全文，模型按需接收；索引方案和 Claude Code RAM 策略不能冒充已实现或已核验。s05 &#x2F; s07 已总结，s06 问答已整理，实践仍待补；本分类尚未完成验收。</p>
+<ul>
+<li><input disabled="" type="checkbox"> 用日志追踪一次 Todo 初始计划与后续更新，关联 tool_use_id。</li>
+<li><input disabled="" type="checkbox"> 验证非法更新保留旧清单，并记录一次修改实验与失败场景。</li>
+<li><input disabled="" type="checkbox"> 说明三种机制的职责并画出父子消息流。</li>
+<li><input disabled="" type="checkbox"> 实际加载自制 Skill，记录模型输入的变化。</li>
+<li><input disabled="" type="checkbox"> 用证据说明子任务执行、返回摘要和完成状态之间的差异。</li>
+</ul>
+<p>自测题为本分类自拟，未冒充官方习题；s05 问答见 2.1.11–2.1.12，s06 问答见 2.2.5–2.2.9，s07 问答见 2.3.11，跨章节问题继续保留：</p>
+<ol>
+<li>Todo 清单与 s10 持久任务系统分别解决什么问题？答题思路：s05 已确认是模型提交的进程内计划，未提供持久化；s10 具体状态与恢复机制待阅读对照。</li>
+<li>s06 为什么能减少父上下文内容？共享文件副作用怎样暴露？答题思路：子中间消息留在局部 messages，父收到最终文本；WORKDIR 共享，所以父可读到子写的文件，见 2.2.1–2.2.4。</li>
+<li>Skill 的目录、说明和正文分别什么时候进入上下文？答题思路：技能名称与描述启动时进入 SYSTEM；全文在 load_skill 的工具结果中进入 messages。启动时读盘缓存，不等于启动时向模型发送全文。</li>
+</ol>
+<h2 id="7-TODO-与会话交接"><a href="#7-TODO-与会话交接" class="headerlink" title="7. TODO 与会话交接"></a>7. TODO 与会话交接</h2><ul>
+<li>最后学习位置：s07 的 parse_frontmatter &#x2F; scan &#x2F; catalog &#x2F; load、路径修复与图示对照。</li>
+<li>本次完成：合并全部 s07 问题，补充函数协作、YAML 拆分、RAM &#x2F; 上下文区别、索引方案、Claude Code 证据边界、课程原图与当前代码流程图；保存用户负例摘要，同步 README。</li>
+<li>已验证证据：静态核对当前源码与网页差异、文档链接和示例结构；本轮仅修改文档，没有重跑模型。此前路径检查匹配 4 个 SKILL.md；用户负例不等于修复后成功加载。</li>
+<li>当前问题：s07 load_skill 的完整请求 &#x2F; 返回证据待补；索引式加载尚未实现；s05 &#x2F; s06 既有实验证据继续补齐。</li>
+<li>下次第一步：从章节目录重启后记录技能目录，再请求加载 code-review，关联工具 ID、全文结果与下一轮请求；确认成功后学习 s08。</li>
+<li>需要用户补充：无；实际运行时若配置不齐再按需处理。</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://youcyt.ltd">cyt</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://youcyt.ltd/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html">https://youcyt.ltd/post/agent/learnclaude-code/03-计划子Agent与技能加载.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://youcyt.ltd" target="_blank">cyt的笔记屋</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/Agent/">Agent</a><a class="post-meta__tags" href="/tags/Claude-Code/">Claude Code</a><a class="post-meta__tags" href="/tags/%E8%AE%A1%E5%88%92%E3%80%81%E5%AD%90-Agent/">计划、子 Agent </a></div><div class="post-share"><div class="social-share" data-image="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>赞助</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/img/wechat.jpg" alt="微信"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/img/alipay.jpg" alt="支付宝"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/post/agent/learnclaude-code/06-%E5%AE%9A%E6%97%B6%E8%B0%83%E5%BA%A6%E4%B8%8E%E5%A4%9AAgent%E5%8D%8F%E4%BD%9C.html" title="定时调度与多 Agent 协作"><img class="cover" src="/img/notes/learnclaude-06/local/4607e98ff7a8-cron-scheduler-overview.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">定时调度与多 Agent 协作</div></div><div class="info-2"><div class="info-item-1">定时调度与多 Agent 协作 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-26 20:02:20 +08:00状态：s12 学习中，源码注释与细化流程图已补；s13 学习中，注释、协作流程图、协议图与用户问答已补实践状态：未运行学习优先级：第一轮概览，深入实践后置说明：s12 调度交付与恢复、s13 组队 &#x2F; 队友循环 &#x2F; 消息投递 &#x2F; 控制协议已静态整理；本分类尚无运行复现证据  1. 本分类目标与来源目标：到期入队、交付、持久化与宿主运行边界；消息通信、原子认领、控制协议与任务绑定工作区。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次核对：2026-10-26，本地 HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据 s12 &#x2F; s13 的 code.py、中文 README、s06 子 Agent 实现与用户提供截图，图示细节以本地源码为准。未读取网...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img class="cover" src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">权限控制与生命周期 Hooks</div></div><div class="info-2"><div class="info-item-1">权限控制与生命周期 Hooks 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-12 21:01:56 +08:00状态：s03 &#x2F; s04 已总结；实践待补证据实践状态：未记录运行证据（助手本轮未运行课程；用户 Trace 待补）学习优先级：重点深入说明：按本地源码合并 s03 &#x2F; s04 问答并引用课程原图；静态阅读与运行复现分别记录  1. 本分类目标与来源目标：权限判断的顺序、允许&#x2F;拒绝&#x2F;询问以及执行边界；权限与日志怎样挂在生命周期位置。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次检查：2026-10-12，HEAD 为 cafaacbc37e8dd293ea0d0a978e686219cc84301；以下按当前工作区 s03_permission&#x2F;code.py 与 s04_hooks&#x2F;code.py 分析，包含本地修改，行号仅辅助定位。 s03 来源：本地中文教程、实现、本...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img class="cover" src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">Agent 循环与工具调用</div></div><div class="info-2"><div class="info-item-1">Agent 循环与工具调用 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-12 18:09:06 +08:00状态：已总结（s01 核心源码与日志、s02 工具分发及本次问答；实践仍待补全）实践状态：部分复现（用户提供 s01 工具调用日志；其他实验未运行）学习优先级：快速复习，必须实作说明：已合并本次源码学习问答与用户运行日志；助手未重跑模型调用，不将单个样例标为全分类完成  1. 本分类目标与来源目标：调用模型、收集工具请求、关联结果、决定退出；工具 schema、handler 分发、文件路径与工具错误。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次检查：2026-10-12，HEAD 为 cafaacbc37e8dd293ea0d0a978e686219cc84301；工作区 s01_agent_loop/code.py 已有用户未提交的日志改动。本文按当前工作区解释，行号可能随编辑变化。 运行证据：用户在本会话提供的 2026-10-...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img class="cover" src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">上下文压缩与长期记忆</div></div><div class="info-2"><div class="info-item-1">上下文压缩与长期记忆 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-21 19:51:57 +08:00状态：s08 &#x2F; s09 阅读与问答已总结；实践验收待补实践状态：未记录课程运行证据；已有 s08 三张算法图，s09 中文注释通过静态一致性检查学习优先级：重点深入说明：按知识主线、星级重点、提问索引和三道复习题整理；保留全部教学图、源码定位与数据案例  星级只表示复习优先级，不代表掌握程度：★★★★★ 核心主线，需能解释并推演；★★★★ 重要机制与边界；★★★ 辅助函数 &#x2F; 调试；★★ 图示与背景；★ 术语查阅。每个标题最多五颗。 复习时先看本表，再按需进入逐函数说明与完整案例：    重点 记住的一句话 对应位置    ★★★★★ 压缩主线 L3 → L1 → 条件成立时 L2 → fit → L4；先本地保存与缩短，最后才调用模型摘要 2.1.3   ★★★★★ 裁剪与配对 调整头尾切点，避免把相邻的工具请求和结果拆开；50 条不是调整后的硬上限 2.1.8   ★★★★★ micro 数据 results ...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img class="cover" src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">权限控制与生命周期 Hooks</div></div><div class="info-2"><div class="info-item-1">权限控制与生命周期 Hooks 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-12 21:01:56 +08:00状态：s03 &#x2F; s04 已总结；实践待补证据实践状态：未记录运行证据（助手本轮未运行课程；用户 Trace 待补）学习优先级：重点深入说明：按本地源码合并 s03 &#x2F; s04 问答并引用课程原图；静态阅读与运行复现分别记录  1. 本分类目标与来源目标：权限判断的顺序、允许&#x2F;拒绝&#x2F;询问以及执行边界；权限与日志怎样挂在生命周期位置。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次检查：2026-10-12，HEAD 为 cafaacbc37e8dd293ea0d0a978e686219cc84301；以下按当前工作区 s03_permission&#x2F;code.py 与 s04_hooks&#x2F;code.py 分析，包含本地修改，行号仅辅助定位。 s03 来源：本地中文教程、实现、本...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/06-%E5%AE%9A%E6%97%B6%E8%B0%83%E5%BA%A6%E4%B8%8E%E5%A4%9AAgent%E5%8D%8F%E4%BD%9C.html" title="定时调度与多 Agent 协作"><img class="cover" src="/img/notes/learnclaude-06/local/4607e98ff7a8-cron-scheduler-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">定时调度与多 Agent 协作</div></div><div class="info-2"><div class="info-item-1">定时调度与多 Agent 协作 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-26 20:02:20 +08:00状态：s12 学习中，源码注释与细化流程图已补；s13 学习中，注释、协作流程图、协议图与用户问答已补实践状态：未运行学习优先级：第一轮概览，深入实践后置说明：s12 调度交付与恢复、s13 组队 &#x2F; 队友循环 &#x2F; 消息投递 &#x2F; 控制协议已静态整理；本分类尚无运行复现证据  1. 本分类目标与来源目标：到期入队、交付、持久化与宿主运行边界；消息通信、原子认领、控制协议与任务绑定工作区。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次核对：2026-10-26，本地 HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据 s12 &#x2F; s13 的 code.py、中文 README、s06 子 Agent 实现与用户提供截图，图示细节以本地源码为准。未读取网...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/05-%E4%BB%BB%E5%8A%A1%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%90%8E%E5%8F%B0%E6%89%A7%E8%A1%8C.html" title="任务系统与后台执行"><img class="cover" src="/img/notes/learnclaude-05/local/cd3e0d5e1e8d-task-system-overview.svg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">任务系统与后台执行</div></div><div class="info-2"><div class="info-item-1">任务系统与后台执行 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-10-22 20:05:03 +08:00状态：s10 &#x2F; s11 学习中，类关系、后台执行时序与当前问答已静态整理实践状态：未运行学习优先级：重点深入说明：s10 已补类图；s11 已补中文注释、启动时序图与线程 &#x2F; 锁 &#x2F; global 问答；均无真实课程运行证据  1. 本分类目标与来源目标：稳定 ID、依赖、状态与持久化；启动 ID、后台执行、完成队列和结果注入。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本次核对：2026-10-22，HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据本地 s10&#x2F;code.py 与中文 README，静态核对对象关系、依赖检查和工具入口。 网页辅助：教程入口，按主题查找对应页，记录实际页面 URL 与日期；不照搬网页版编号。     本地章节 阅读材料 实现...</div></div></div></a><a class="pagination-related" href="/post/agent/learnclaude-code/07-MCP%E6%8E%A5%E5%85%A5%E4%B8%8EHarness%E9%9B%86%E6%88%90.html" title="MCP 接入与 Harness 集成"><img class="cover" src="/img/notes/learnclaude-07/local/6fc7bea53fa9-s14-mcp-runtime-flow.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-12</div><div class="info-item-2">MCP 接入与 Harness 集成</div></div><div class="info-2"><div class="info-item-1">MCP 接入与 Harness 集成 创建时间：2026-10-12 15:50:55 +08:00更新时间：2026-11-02 17:19:58 +08:00状态：s14 学习中，核心行尾注释、MCP 流程图与用户问答已补；s15 待读实践状态：未运行学习优先级：重点读接入与集成路径说明：已静态整理工具发现、动态组装、模型选择、宿主分发与结果写回；尚无课程运行证据  1. 本分类目标与来源目标：发现、命名、动态工具池与宿主策略；多种机制在模型调用与工具执行前后的接入位置。  总入口：学习计划；协作规则：AGENTS.md。 本地基线：ce8f9f1；实际学习时重新记录 HEAD，定位符号后再解释调用关系。 本轮核对：2026-11-02，本地 HEAD 02bc90d59c29702e373724f35fe5ff1e117f1401；依据 s14&#x2F;code.py、本地中文 README 与 s07 的 SkillLoader.load，静态核对问答和图示。此前 2026-10-26 的源码注释校验证据保留；本轮不运行课程。 网页辅助：教程入口，按主题查找对应页，记录...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/other/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">cyt</div><div class="author-info-description">归途也还可爱</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">69</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">103</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">13</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/yigeyouzia" target="_blank" title="Github"><i class="fab fa-github"></i></a><a class="social-icon" href="https://blog.csdn.net/c_cjwkwjsnsj" target="_blank" title="CSDN"><i class="fa fa-book-open"></i></a><a class="social-icon" href="tencent://AddContact/?fromId=45&amp;fromSubId=1&amp;subcmd=all&amp;uin=1793402316&amp;website=www.oicqzone.com" target="_blank" title="QQ"><i class="fab fa-qq"></i></a><a class="social-icon" href="mailto:1793402316@qq.com" target="_blank" title="Email"><i class="fas fa-envelope-open-text"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%AE%A1%E5%88%92%E3%80%81%E5%AD%90-Agent-%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD"><span class="toc-number">1.</span> <span class="toc-text">计划、子 Agent 与技能加载</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%9C%AC%E5%88%86%E7%B1%BB%E7%9B%AE%E6%A0%87%E4%B8%8E%E6%9D%A5%E6%BA%90"><span class="toc-number">1.1.</span> <span class="toc-text">1. 本分类目标与来源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E9%80%90%E7%AB%A0%E5%AD%A6%E4%B9%A0%E5%8C%BA"><span class="toc-number">1.2.</span> <span class="toc-text">2. 逐章学习区</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#s05-TodoWrite"><span class="toc-number">1.2.1.</span> <span class="toc-text">s05 TodoWrite</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-1-%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98%E4%B8%8E%E7%9B%B8%E5%AF%B9-s04-%E7%9A%84%E5%8F%98%E5%8C%96"><span class="toc-number">1.2.1.1.</span> <span class="toc-text">2.1.1 核心问题与相对 s04 的变化</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-2-TodoManager-%E7%9A%84%E4%BD%9C%E7%94%A8%E4%B8%8E%E5%8E%9F%E7%90%86"><span class="toc-number">1.2.1.2.</span> <span class="toc-text">2.1.2 TodoManager 的作用与原理</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-3-%E9%97%AE%E7%AD%94%EF%BC%9A-todo-%E2%80%9Cstatus%E2%80%9D-%E6%98%AF%E4%BB%80%E4%B9%88%E8%AF%AD%E6%B3%95%EF%BC%9F%E5%AD%97%E5%85%B8%E4%BC%9A%E6%94%B9%E5%8F%98%E5%90%97%EF%BC%9F"><span class="toc-number">1.2.1.3.</span> <span class="toc-text">2.1.3 问答：}[todo[“status”]] 是什么语法？字典会改变吗？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-4-%E9%97%AE%E7%AD%94%EF%BC%9A%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%88%B6%E5%AE%9A%E4%B8%8E%E5%90%8E%E7%BB%AD%E6%9B%B4%E6%96%B0%E5%9C%A8%E5%93%AA%E9%87%8C%E5%92%8C-LLM-%E4%BA%A4%E4%BA%92%EF%BC%9F"><span class="toc-number">1.2.1.4.</span> <span class="toc-text">2.1.4 问答：第一次制定与后续更新在哪里和 LLM 交互？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-5-%E9%97%AE%E7%AD%94%EF%BC%9A%E6%AF%8F%E4%B8%AA-Todo-%E7%9A%84%E7%8A%B6%E6%80%81%E7%94%B1%E8%B0%81%E4%BF%AE%E6%94%B9%EF%BC%9F%E6%98%AF%E4%B8%8D%E6%98%AF%E6%AF%8F%E6%AC%A1%E5%8F%91%E5%AE%8C%E6%95%B4%E6%B8%85%E5%8D%95%EF%BC%9F"><span class="toc-number">1.2.1.5.</span> <span class="toc-text">2.1.5 问答：每个 Todo 的状态由谁修改？是不是每次发完整清单？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-6-%E9%97%AE%E7%AD%94%EF%BC%9ATodo-%E5%92%8C%E8%AF%BB%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%9C%E6%98%AF%E5%90%A6%E4%B8%80%E8%B5%B7%E7%BB%99%E6%A8%A1%E5%9E%8B%EF%BC%9Fresults-%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">1.2.1.6.</span> <span class="toc-text">2.1.6 问答：Todo 和读文件结果是否一起给模型？results 是什么？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-7-%E8%87%AA%E5%88%B6%E6%97%B6%E5%BA%8F%E5%9B%BE%EF%BC%9A%E9%A6%96%E6%AC%A1%E8%AE%A1%E5%88%92%E4%B8%8E%E5%90%8E%E7%BB%AD%E6%9B%B4%E6%96%B0"><span class="toc-number">1.2.1.7.</span> <span class="toc-text">2.1.7 自制时序图：首次计划与后续更新</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-8-Reminder%EF%BC%9A%E6%8F%90%E9%86%92%E6%9B%B4%E6%96%B0%EF%BC%8C%E4%B8%8D%E8%87%AA%E5%8A%A8%E6%9B%B4%E6%96%B0"><span class="toc-number">1.2.1.8.</span> <span class="toc-text">2.1.8 Reminder：提醒更新，不自动更新</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-9-%E6%9C%AC%E7%AB%A0%E5%B7%A5%E7%A8%8B%E8%BE%B9%E7%95%8C"><span class="toc-number">1.2.1.9.</span> <span class="toc-text">2.1.9 本章工程边界</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-10-%E8%AF%BE%E7%A8%8B%E7%BB%83%E4%B9%A0%E4%B8%8E%E8%87%AA%E6%8B%9F%E5%AE%9E%E9%AA%8C%EF%BC%88%E5%BE%85%E8%A1%A5%E8%BF%90%E8%A1%8C%E8%AF%81%E6%8D%AE%EF%BC%89"><span class="toc-number">1.2.1.10.</span> <span class="toc-text">2.1.10 课程练习与自拟实验（待补运行证据）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-11-%E8%87%AA%E6%B5%8B%E4%B8%8E%E9%97%AE%E7%AD%94%E5%9B%9E%E7%9C%8B"><span class="toc-number">1.2.1.11.</span> <span class="toc-text">2.1.11 自测与问答回看</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-1-12-%E5%A4%8D%E4%B9%A0%EF%BC%9A%E8%AE%A1%E5%88%92%E7%8A%B6%E6%80%81%E3%80%81%E6%A8%A1%E5%9E%8B%E4%BA%A4%E4%BA%92%E3%80%81%E5%BE%AA%E7%8E%AF%E7%BB%93%E6%9D%9F%E6%98%AF%E4%B8%89%E4%BB%B6%E4%BA%8B"><span class="toc-number">1.2.1.12.</span> <span class="toc-text">2.1.12 复习：计划状态、模型交互、循环结束是三件事</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#s06-Subagent"><span class="toc-number">1.2.2.</span> <span class="toc-text">s06 Subagent</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-1-%E6%9C%AC%E8%8A%82%E5%85%88%E7%90%86%E8%A7%A3%E4%BB%80%E4%B9%88"><span class="toc-number">1.2.2.1.</span> <span class="toc-text">2.2.1 本节先理解什么</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-2-%E9%87%8D%E7%82%B9%E4%BB%A3%E7%A0%81%E4%B8%8E%E9%98%85%E8%AF%BB%E9%A1%BA%E5%BA%8F"><span class="toc-number">1.2.2.2.</span> <span class="toc-text">2.2.2 重点代码与阅读顺序</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-3-%E5%AD%A6%E4%B9%A0%E4%B8%8E%E8%B0%83%E8%AF%95%E8%B7%AF%E7%BA%BF%EF%BC%88%E5%BE%85%E8%BF%90%E8%A1%8C%EF%BC%89"><span class="toc-number">1.2.2.3.</span> <span class="toc-text">2.2.3 学习与调试路线（待运行）</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-4-%E5%BD%93%E5%89%8D%E5%AE%9E%E7%8E%B0%E7%9A%84%E5%85%B3%E9%94%AE%E8%BE%B9%E7%95%8C"><span class="toc-number">1.2.2.4.</span> <span class="toc-text">2.2.4 当前实现的关键边界</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-5-%E9%97%AE%E7%AD%94%EF%BC%9A%E5%AD%90-Agent-%E6%98%AF%E5%90%A6%E5%B0%B1%E6%98%AF%E7%88%B6%E7%9A%84%E5%B7%A5%E5%85%B7%EF%BC%9F%E7%BB%93%E6%9E%9C%E6%80%8E%E6%A0%B7%E4%BC%A0%E5%9B%9E%EF%BC%9F"><span class="toc-number">1.2.2.5.</span> <span class="toc-text">2.2.5 问答：子 Agent 是否就是父的工具？结果怎样传回？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-6-%E9%97%AE%E7%AD%94%EF%BC%9Aforce-trigger-hooks-%E2%80%9CStop%E2%80%9D-messages-%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">1.2.2.6.</span> <span class="toc-text">2.2.6 问答：force &#x3D; trigger_hooks(“Stop”, messages) 做什么？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-7-%E9%97%AE%E7%AD%94%EF%BC%9A%E5%AD%90%E5%BE%AA%E7%8E%AF%E8%80%97%E5%B0%BD-30-%E8%BD%AE%EF%BC%8C%E5%90%8E%E9%9D%A2%E7%9A%84-return-%E4%BC%9A%E6%80%8E%E6%A0%B7%EF%BC%9F"><span class="toc-number">1.2.2.7.</span> <span class="toc-text">2.2.7 问答：子循环耗尽 30 轮，后面的 return 会怎样？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-8-%E9%97%AE%E7%AD%94%EF%BC%9A%E7%88%B6%E5%AD%90%E6%98%AF%E5%90%A6%E9%83%BD%E9%80%9A%E8%BF%87-tool-use-%E5%88%A4%E6%96%AD%E7%BB%93%E6%9D%9F%EF%BC%9F"><span class="toc-number">1.2.2.8.</span> <span class="toc-text">2.2.8 问答：父子是否都通过 tool_use 判断结束？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-2-9-%E6%9C%AC%E6%AC%A1%E9%97%AE%E7%AD%94%E8%87%AA%E6%B5%8B"><span class="toc-number">1.2.2.9.</span> <span class="toc-text">2.2.9 本次问答自测</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#s07-Skills"><span class="toc-number">1.2.3.</span> <span class="toc-text">s07 Skills</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-1-%E6%A0%B8%E5%BF%83%E9%97%AE%E9%A2%98%EF%BC%9A%E8%AE%A9%E6%A8%A1%E5%9E%8B%E5%85%88%E7%9F%A5%E9%81%93%E6%9C%89%E5%93%AA%E4%BA%9B%E6%8A%80%E8%83%BD%EF%BC%8C%E5%86%8D%E6%8C%89%E9%9C%80%E6%8E%A5%E6%94%B6%E5%85%A8%E6%96%87"><span class="toc-number">1.2.3.1.</span> <span class="toc-text">2.3.1 核心问题：让模型先知道有哪些技能，再按需接收全文</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-2-%E9%97%AE%E7%AD%94%EF%BC%9ASkillLoader-%E5%90%84%E5%87%BD%E6%95%B0%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%8C%E6%80%8E%E6%A0%B7%E9%85%8D%E5%90%88%EF%BC%9F"><span class="toc-number">1.2.3.2.</span> <span class="toc-text">2.3.2 问答：SkillLoader 各函数做什么，怎样配合？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-3-%E9%97%AE%E7%AD%94%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A7%A3%E6%9E%90-YAML%EF%BC%8C%E6%98%8E%E6%98%8E%E5%B7%B2%E7%BB%8F%E8%AF%BB%E4%BA%86%E5%85%A8%E6%96%87%EF%BC%9F"><span class="toc-number">1.2.3.3.</span> <span class="toc-text">2.3.3 问答：为什么解析 YAML，明明已经读了全文？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-4-%E9%97%AE%E7%AD%94%EF%BC%9A%E5%85%A8%E6%96%87%E5%AD%98%E5%9C%A8%E5%AD%97%E5%85%B8%E9%87%8C%EF%BC%8C%E5%8D%A0%E7%94%A8%E5%86%85%E5%AD%98%E5%90%97%EF%BC%9F"><span class="toc-number">1.2.3.4.</span> <span class="toc-text">2.3.4 问答：全文存在字典里，占用内存吗？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-5-%E9%97%AE%E7%AD%94%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%8F%AA%E4%BF%9D%E5%AD%98%E5%90%8D%E7%A7%B0%E3%80%81%E6%8F%8F%E8%BF%B0%E5%92%8C%E6%9D%A5%E6%BA%90%E8%B7%AF%E5%BE%84%EF%BC%9F"><span class="toc-number">1.2.3.5.</span> <span class="toc-text">2.3.5 问答：为什么不只保存名称、描述和来源路径？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-6-%E9%97%AE%E7%AD%94%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%8A%80%E8%83%BD%E6%B2%A1%E6%89%BE%E5%88%B0%EF%BC%9F%E5%BD%93%E5%89%8D%E8%B7%AF%E5%BE%84%E6%80%8E%E6%A0%B7%E4%BF%AE%E5%A4%8D%EF%BC%9F"><span class="toc-number">1.2.3.6.</span> <span class="toc-text">2.3.6 问答：为什么技能没找到？当前路径怎样修复？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-7-%E9%97%AE%E7%AD%94%EF%BC%9A%E7%BD%91%E9%A1%B5%E6%B5%81%E7%A8%8B%E5%9B%BE%E4%B8%8E%E4%BB%A3%E7%A0%81%E4%B8%80%E8%87%B4%E5%90%97%EF%BC%9FRead-SKILL-md-%E6%8C%87%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">1.2.3.7.</span> <span class="toc-text">2.3.7 问答：网页流程图与代码一致吗？Read SKILL.md 指什么？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-8-%E9%97%AE%E7%AD%94%EF%BC%9AClaude-Code-%E6%9C%AC%E8%BA%AB%E6%98%AF%E4%B8%8D%E6%98%AF%E5%8F%AA%E5%AD%98%E7%B4%A2%E5%BC%95%EF%BC%8C%E4%B8%8D%E7%BC%93%E5%AD%98%E5%85%A8%E6%96%87%EF%BC%9F"><span class="toc-number">1.2.3.8.</span> <span class="toc-text">2.3.8 问答：Claude Code 本身是不是只存索引，不缓存全文？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-9-%E8%BF%90%E8%A1%8C%E8%AF%81%E6%8D%AE%E4%B8%8E%E8%BE%B9%E7%95%8C"><span class="toc-number">1.2.3.9.</span> <span class="toc-text">2.3.9 运行证据与边界</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-10-%E8%AF%BE%E7%A8%8B%E7%BB%83%E4%B9%A0%E3%80%81%E8%87%AA%E5%88%B6%E5%AE%9E%E9%AA%8C%E4%B8%8E%E4%B8%8B%E4%B8%80%E6%AD%A5"><span class="toc-number">1.2.3.10.</span> <span class="toc-text">2.3.10 课程练习、自制实验与下一步</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-3-11-%E8%87%AA%E6%B5%8B%E4%B8%8E%E9%97%AE%E7%AD%94%E5%9B%9E%E7%9C%8B"><span class="toc-number">1.2.3.11.</span> <span class="toc-text">2.3.11 自测与问答回看</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%98%85%E8%AF%BB%E6%97%B6%E5%85%88%E5%9B%9E%E7%AD%94%E7%9A%84%E9%97%AE%E9%A2%98"><span class="toc-number">1.3.</span> <span class="toc-text">3. 阅读时先回答的问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E5%AE%9E%E9%AA%8C%E8%AE%A1%E5%88%92%E4%B8%8E%E8%AF%81%E6%8D%AE"><span class="toc-number">1.4.</span> <span class="toc-text">4. 实验计划与证据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%B7%A5%E7%A8%8B%E8%BE%B9%E7%95%8C%E4%B8%8E-HelloAgents-%E5%AF%B9%E7%85%A7"><span class="toc-number">1.5.</span> <span class="toc-text">5. 工程边界与 HelloAgents 对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%80%BB%E7%BB%93%E3%80%81%E9%AA%8C%E6%94%B6%E4%B8%8E%E8%87%AA%E6%B5%8B"><span class="toc-number">1.6.</span> <span class="toc-text">6. 总结、验收与自测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-TODO-%E4%B8%8E%E4%BC%9A%E8%AF%9D%E4%BA%A4%E6%8E%A5"><span class="toc-number">1.7.</span> <span class="toc-text">7. TODO 与会话交接</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/post/agent/langchain/04-%E9%A3%9E%E4%B9%A6%E8%AF%BE%E7%A8%8B%E5%85%A5%E5%8F%A3.html" title="LangChain、RAG 与 LangGraph：飞书课程笔记入口">LangChain、RAG 与 LangGraph：飞书课程笔记入口</a><time datetime="2026-12-05T09:27:04.000Z" title="发表于 2026-12-05 17:27:04">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用"><img src="/img/notes/learnclaude-01/local/43b8cfe1ea3a-s01-agent-loop.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Agent 循环与工具调用"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/01-Agent%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8.html" title="Agent 循环与工具调用">Agent 循环与工具调用</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆"><img src="/img/notes/learnclaude-04/local/5fd44cee65a3-compact-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="上下文压缩与长期记忆"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/04-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%8E%8B%E7%BC%A9%E4%B8%8E%E9%95%BF%E6%9C%9F%E8%AE%B0%E5%BF%86.html" title="上下文压缩与长期记忆">上下文压缩与长期记忆</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks"><img src="/img/notes/learnclaude-02/local/d05cf39ee952-permission-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="权限控制与生命周期 Hooks"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/02-%E6%9D%83%E9%99%90%E6%8E%A7%E5%88%B6%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9FHooks.html" title="权限控制与生命周期 Hooks">权限控制与生命周期 Hooks</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载"><img src="/img/notes/learnclaude-03/local/12741f7de00a-todo-overview.svg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计划、子 Agent 与技能加载"/></a><div class="content"><a class="title" href="/post/agent/learnclaude-code/03-%E8%AE%A1%E5%88%92%E5%AD%90Agent%E4%B8%8E%E6%8A%80%E8%83%BD%E5%8A%A0%E8%BD%BD.html" title="计划、子 Agent 与技能加载">计划、子 Agent 与技能加载</a><time datetime="2026-10-12T07:56:13.000Z" title="发表于 2026-10-12 15:56:13">2026-10-12</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By cyt</span></div><div class="footer_custom_text"><img src="https://haiyong.site/img/icp.png"><a href="https://beian.miit.gov.cn/#/Integrated/index"  style="color:white" target="_blank">蜀ICP备2023010926号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><div class="js-pjax"><script>(() => {
+  const abcjsInit = () => {
+    const abcjsFn = () => {
+      setTimeout(() => {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.children.length > 0) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.innerHTML, options)
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("https://cdn.jsdelivr.net/npm/abcjs/dist/abcjs-basic-min.min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script></div><canvas class="fireworks" mobile="true"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script defer="defer" id="fluttering_ribbon" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-fluttering-ribbon.min.js"></script><script id="canvas_nest" defer="defer" color="0,0,255" opacity="0.7" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = true;
+POWERMODE.mobile = true;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
